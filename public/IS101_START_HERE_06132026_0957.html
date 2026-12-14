@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/auth-gate.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Introduction to Computing</title>
@@ -3609,7 +3610,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // Check localStorage for existing session
   const saved = localStorage.getItem('is101_nshe');
-  if (saved && /^\d{10}$/.test(saved)) {
+  if (saved && /^(\d{10}|fb_[A-Za-z0-9]+)$/.test(saved)) {
     currentStudent = saved;
     // Re-establish a server session every load (tokens expire after 8 hours,
     // and this call needs no password — just the Student ID — so it's safe and
