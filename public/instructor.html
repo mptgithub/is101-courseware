@@ -119,7 +119,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f7f8fa;color:#1a1a2
 <div id="login-screen">
   <div class="login-box">
     <h1>Introduction to Computing Instructor Dashboard</h1>
-    <p>College of Southern Nevada<br>Sign in to view student progress and grade submissions.</p>
+    <p>Sign in to view student progress and grade submissions.</p>
     <input type="password" id="pw-input" placeholder="Instructor password" onkeydown="if(event.key==='Enter')doLogin()">
     <button onclick="doLogin()">Sign In</button>
     <div class="login-error" id="login-error"></div>
@@ -129,7 +129,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f7f8fa;color:#1a1a2
 <!-- App -->
 <div id="app">
   <div id="topbar">
-    <h1>Introduction to Computing Instructor Dashboard — College of Southern Nevada</h1>
+    <h1>Introduction to Computing Instructor Dashboard</h1>
     <button class="logout-btn" onclick="doLogout()">Sign Out</button>
   </div>
 
@@ -206,7 +206,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f7f8fa;color:#1a1a2
     <!-- STUDENTS TAB -->
     <div id="tab-students" style="display:none">
       <div class="filter-row">
-        <input type="text" id="student-search" placeholder="Search by name or NSHE ID..." oninput="filterStudents()">
+        <input type="text" id="student-search" placeholder="Search by name or Student ID..." oninput="filterStudents()">
       </div>
       <div class="card">
         <div class="card-header"><h3>All Students</h3><span id="student-count" style="font-size:12px;color:var(--muted)"></span></div>
@@ -3223,7 +3223,7 @@ function renderStudents(filter='') {
   document.getElementById('students-body').innerHTML = `
     <table class="data-table">
       <thead><tr>
-        <th>NSHE ID</th><th>Name</th><th>Section</th>
+        <th>Student ID</th><th>Name</th><th>Section</th>
         <th style="text-align:center">Skills Done</th>
         <th style="text-align:center">Submissions</th>
         <th>First Seen</th><th>Last Seen</th>

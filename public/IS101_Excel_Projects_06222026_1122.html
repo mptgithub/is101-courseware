@@ -57,8 +57,8 @@ main{max-width:980px;margin:24px auto 60px;padding:0 20px;}
   <div class="login-box">
     <div class="xicon">X</div>
     <h2>Sign in</h2>
-    <p>Enter your 10-digit NSHE ID to access the Excel projects.</p>
-    <label for="nsheInput">NSHE ID</label>
+    <p>Enter your 10-digit Student ID to access the Excel projects.</p>
+    <label for="nsheInput">Student ID</label>
     <input id="nsheInput" inputmode="numeric" maxlength="10" placeholder="e.g. 1000123456" autocomplete="off">
     <div class="login-error" id="loginError"></div>
     <button id="loginBtn">Sign in</button>
@@ -128,7 +128,7 @@ main{max-width:980px;margin:24px auto 60px;padding:0 20px;}
             <h3>Variation 1</h3>
             <span class="badge">26 tasks · 100 pts</span>
           </div>
-          <p class="proj-sub">CSN — SOC 101 Grade Book</p>
+          <p class="proj-sub">DVC — SOC 101 Grade Book</p>
           <p class="proj-desc">Formula-focused: SUM, IF, nested IF, COUNTIF, VLOOKUP, IFERROR.</p>
           <div class="proj-actions">
             <a class="pbtn pbtn-primary" href="IS101_Excel_Var1_Grader_06222026_1122.html">Open Grader &rarr;</a>
@@ -165,7 +165,7 @@ function hideLogin(){document.getElementById('loginOverlay').classList.add('hidd
 async function doLogin(){
   const nshe=(document.getElementById('nsheInput').value||'').trim();
   const err=document.getElementById('loginError');
-  if(!/^[0-9]{10}$/.test(nshe)){err.textContent='Enter a valid 10-digit NSHE ID.';return;}
+  if(!/^[0-9]{10}$/.test(nshe)){err.textContent='Enter a valid 10-digit Student ID.';return;}
   err.textContent='';
   try{
     const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nsheId:nshe})});
@@ -173,7 +173,7 @@ async function doLogin(){
     const d=await r.json();
     if(d&&d.token)localStorage.setItem(TOKEN_KEY,d.token);
     localStorage.setItem(NSHE_KEY,nshe);
-    document.getElementById('nshe').textContent='NSHE '+nshe;
+    document.getElementById('nshe').textContent='Student ID '+nshe;
     hideLogin();
   }catch(e){err.textContent='Network error. Try again.';}
 }
@@ -181,7 +181,7 @@ document.getElementById('loginBtn').addEventListener('click',doLogin);
 document.getElementById('nsheInput').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 (function init(){
   const nshe=localStorage.getItem(NSHE_KEY);
-  if(nshe){document.getElementById('nshe').textContent='NSHE '+nshe;hideLogin();}
+  if(nshe){document.getElementById('nshe').textContent='Student ID '+nshe;hideLogin();}
   else showLogin();
 })();
 </script>

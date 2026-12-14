@@ -128,7 +128,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f7f8fa;color:#1a1a2
 <div id="login-overlay">
   <div class="login-card">
     <h2>Sign In</h2>
-    <p>Enter your 10-digit NSHE ID to submit your project for grading.</p>
+    <p>Enter your 10-digit Student ID to submit your project for grading.</p>
     <input type="text" id="nshe-input" placeholder="0000000000" maxlength="10" inputmode="numeric">
     <button class="login-btn" id="login-btn">Sign In</button>
     <div class="login-error" id="login-error"></div>
@@ -253,7 +253,7 @@ const DOMAINS = {
 window.addEventListener('DOMContentLoaded', () => {
   if (token && nsheId) {
     document.getElementById('login-overlay').classList.add('hidden');
-    document.getElementById('user-label').textContent = 'NSHE: ' + nsheId;
+    document.getElementById('user-label').textContent = 'Student ID: ' + nsheId;
   }
 });
 
@@ -268,7 +268,7 @@ async function doLogin() {
   const errEl = document.getElementById('login-error');
   errEl.textContent = '';
   if (!/^\d{10}$/.test(input)) {
-    errEl.textContent = 'Please enter your 10-digit NSHE ID.';
+    errEl.textContent = 'Please enter your 10-digit Student ID.';
     return;
   }
   try {
@@ -284,7 +284,7 @@ async function doLogin() {
     localStorage.setItem('is101_token', token);
     localStorage.setItem('is101_nshe',  nsheId);
     document.getElementById('login-overlay').classList.add('hidden');
-    document.getElementById('user-label').textContent = 'NSHE: ' + nsheId;
+    document.getElementById('user-label').textContent = 'Student ID: ' + nsheId;
     toast('Signed in!', 'success');
   } catch(err) {
     document.getElementById('login-error').textContent = err.message;

@@ -89,7 +89,7 @@ function requireInstructor(req, res, next) {
 app.post('/api/login', (req, res) => {
   const { nsheId } = req.body;
   if (!nsheId || !NSHE_ID_PATTERN.test(String(nsheId).trim()))
-    return res.status(400).json({ error: 'Please enter a valid 10-digit NSHE ID number.' });
+    return res.status(400).json({ error: 'Please enter a valid 10-digit Student ID number.' });
   const id = String(nsheId).trim();
   stmts.upsertStudent.run(id);
   const token = uuid();
@@ -112,7 +112,7 @@ app.post('/api/lti/link', async (req, res) => {
     return res.status(503).json({ error: 'Canvas integration is not currently available. Please contact your instructor.' });
   const { token, nsheId } = req.body || {};
   if (!token || !nsheId || !NSHE_ID_PATTERN.test(String(nsheId).trim()))
-    return res.status(400).json({ error: 'Please enter a valid 10-digit NSHE ID number.' });
+    return res.status(400).json({ error: 'Please enter a valid 10-digit Student ID number.' });
   try {
     stmts.upsertStudent.run(String(nsheId).trim());
     const result = await completeLtiLink(token, String(nsheId).trim());
@@ -341,7 +341,7 @@ app.post('/api/instructor/roster', requireInstructor, (req, res) => {
 
 app.get('/api/instructor/export', requireInstructor, (req, res) => {
   const students = stmts.allStudents.all();
-  const rows = ['NSHE ID,Name,Section,Steps Done,Skills Done,Submissions,Exam Passed,First Seen,Last Seen'];
+  const rows = ['Student ID,Name,Section,Steps Done,Skills Done,Submissions,Exam Passed,First Seen,Last Seen'];
   students.forEach(s => {
     rows.push([
       s.nshe_id,
@@ -783,7 +783,7 @@ app.post('/api/grade/project5', requireStudent, upload.single('file'), async (re
       docXml.includes('w:pgBorders'),
       '✓ Page border found.','✗ No page border found. Fix: Design → Page Borders → Box.');
 
-    check(3,8,'Insert a hyperlink to the CSN IT Help Desk support portal',
+    check(3,8,'Insert a hyperlink to the DVC IT Help Desk support portal',
       docXml.includes('w:hyperlink')||allXml.includes('relationships/hyperlink'),
       '✓ Hyperlink found.','✗ No hyperlink found. Fix: Insert → Link → paste the support portal URL.');
 

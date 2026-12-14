@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Introduction to Computing | CSN</title>
+<title>Introduction to Computing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
@@ -1417,12 +1417,12 @@
   <div class="login-card">
     <div class="login-crest" aria-hidden="true">C</div>
     <h2>Welcome to Introduction to Computing</h2>
-    <p>Enter your 10-digit NSHE ID to access the courseware.<br>No password required.</p>
-    <label for="nsheInput" class="sr-only">NSHE ID (10 digits)</label>
+    <p>Enter your 10-digit Student ID to access the courseware.<br>No password required.</p>
+    <label for="nsheInput" class="sr-only">Student ID (10 digits)</label>
     <input type="text" class="login-input" id="nsheInput" placeholder="0000000000" maxlength="10" inputmode="numeric" autocomplete="off" aria-describedby="loginNote">
     <button class="login-submit" onclick="handleLogin()">Sign In</button>
     <div class="login-error" id="loginError" role="alert" aria-live="assertive"></div>
-    <p class="login-note" id="loginNote"><span aria-hidden="true">🔒</span> Your NSHE ID is only used to save your progress.<br>No personal information is collected or displayed to other students.</p>
+    <p class="login-note" id="loginNote"><span aria-hidden="true">🔒</span> Your Student ID is only used to save your progress.<br>No personal information is collected or displayed to other students.</p>
   </div>
 </div>
 
@@ -2223,7 +2223,7 @@ async function handleLogin() {
   const nshe = input.value.trim();
 
   if (!/^\d{10}$/.test(nshe)) {
-    errorEl.textContent = 'Please enter your full 10-digit NSHE ID.';
+    errorEl.textContent = 'Please enter your full 10-digit Student ID.';
     input.focus();
     return;
   }
@@ -2235,7 +2235,7 @@ async function handleLogin() {
   afterLogin();
 }
 
-// Logs in to the server (no password — just the NSHE ID, same as the domain
+// Logs in to the server (no password — just the Student ID, same as the domain
 // reference pages) to get a session token, so this dashboard can read/write
 // real skill progress from the database instead of only local storage.
 // Safe to call every page load: cheap, idempotent, and if the server is
@@ -2264,7 +2264,7 @@ function afterLogin() {
   document.getElementById('loginGate').classList.remove('show');
   document.getElementById('siteHeader').style.display = 'flex';
   document.getElementById('overallProgressBar').style.display = 'flex';
-  document.getElementById('studentLabel').textContent = 'NSHE: ' + currentStudent;
+  document.getElementById('studentLabel').textContent = 'Student ID: ' + currentStudent;
   loadProgress();
 }
 
@@ -2283,7 +2283,7 @@ function handleLogout() {
   showView('home');
 }
 
-// Allow Enter key on NSHE input
+// Allow Enter key on Student ID input
 document.getElementById('nsheInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') handleLogin();
 });
@@ -3147,7 +3147,7 @@ function renderUnitContent(unitNum) {
             cursor:pointer;text-decoration:none;margin-bottom:14px;
           ">⬇ Download Practice Starter File</a>
           <div style="margin-bottom:10px">
-            <input type="text" id="wp-nshe" placeholder="Your NSHE ID"
+            <input type="text" id="wp-nshe" placeholder="Your Student ID"
               style="padding:8px 12px;border:1px solid #ccd0da;border-radius:6px;font-size:13px;width:220px" />
           </div>
           <label style="
@@ -3209,7 +3209,7 @@ function renderUnitContent(unitNum) {
             cursor:pointer;text-decoration:none;margin-bottom:14px;
           ">⬇ Download Excel Practice Starter File</a>
           <div style="margin-bottom:10px">
-            <input type="text" id="ep-nshe" placeholder="Your NSHE ID"
+            <input type="text" id="ep-nshe" placeholder="Your Student ID"
               style="padding:8px 12px;border:1px solid #ccd0da;border-radius:6px;font-size:13px;width:220px" />
           </div>
           <label style="
@@ -3599,9 +3599,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   refreshUnitLocks();
 
   // LTI handoff — arriving here right after a Canvas launch (see lti/lti.js)
-  // carries the resolved NSHE ID as a query param. Stash it exactly like a
+  // carries the resolved Student ID as a query param. Stash it exactly like a
   // normal returning visit would and let the existing session logic below
-  // (which only ever needed the NSHE ID, no password) take it from there.
+  // (which only ever needed the Student ID, no password) take it from there.
   const ltiParams = new URLSearchParams(window.location.search);
   const ltiNshe = ltiParams.get('lti_nshe');
   if (ltiNshe && /^\d{10}$/.test(ltiNshe)) {
@@ -3614,7 +3614,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (saved && /^\d{10}$/.test(saved)) {
     currentStudent = saved;
     // Re-establish a server session every load (tokens expire after 8 hours,
-    // and this call needs no password — just the NSHE ID — so it's safe and
+    // and this call needs no password — just the Student ID — so it's safe and
     // cheap to refresh silently rather than try to persist the old token).
     await establishSession(saved);
     afterLogin();
@@ -3647,7 +3647,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   window.wpSubmit = async function() {
     const nshe = document.getElementById('wp-nshe').value.trim();
-    if (!nshe) { document.getElementById('wp-status').textContent = 'Enter your NSHE ID first.'; return; }
+    if (!nshe) { document.getElementById('wp-status').textContent = 'Enter your Student ID first.'; return; }
     if (!window._wpFile) { document.getElementById('wp-status').textContent = 'Please select a file first.'; return; }
 
     const btn = document.getElementById('wp-btn');
@@ -3749,7 +3749,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   window.epSubmit = async function() {
     const nshe = document.getElementById('ep-nshe').value.trim();
-    if (!nshe) { document.getElementById('ep-status').textContent = 'Enter your NSHE ID first.'; return; }
+    if (!nshe) { document.getElementById('ep-status').textContent = 'Enter your Student ID first.'; return; }
     if (!window._epFile) { document.getElementById('ep-status').textContent = 'Please select a file first.'; return; }
 
     const btn = document.getElementById('ep-btn');
