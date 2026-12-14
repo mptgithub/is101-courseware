@@ -11,6 +11,8 @@ const fs       = require('fs');
 const { v4: uuid } = require('uuid');
 const multer   = require('multer');
 const { stmts } = require('./database');
+const { verifyFirebaseIdToken } = require('./firebase-verify');
+const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'introtocomputingsignon';
 
 // The LTI 1.3 / Canvas integration (./lti/lti.js) is an optional subsystem —
 // the core courseware must boot and serve students even when it isn't
@@ -86,15 +88,28 @@ function requireInstructor(req, res, next) {
 // STUDENT API
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ── Student sign-in: Firebase email/password ─────────────────────────────────
+// The browser signs in with Firebase (public/auth-gate.js) and sends its ID
+// token here. We verify it against Google's public certificates and open a
+// normal session. Records are keyed by an anonymous id ("fb_" + Firebase uid);
+// no name, email or student ID is stored by this app.
+app.post('/api/auth/firebase', async (req, res) => {
+  try {
+    const { uid } = await verifyFirebaseIdToken(req.body && req.body.idToken, FIREBASE_PROJECT_ID);
+    const id = 'fb_' + uid;
+    stmts.upsertStudent.run(id);
+    const token = uuid();
+    stmts.createSession.run(token, id);
+    res.json({ success: true, token, studentId: id });
+  } catch (err) {
+    console.warn('[auth] Firebase sign-in rejected:', err.message);
+    res.status(401).json({ error: 'Sign-in could not be verified. Please sign in again.' });
+  }
+});
+
+// Old "type your Student ID" sign-in is retired — anyone could type any number.
 app.post('/api/login', (req, res) => {
-  const { nsheId } = req.body;
-  if (!nsheId || !NSHE_ID_PATTERN.test(String(nsheId).trim()))
-    return res.status(400).json({ error: 'Please enter a valid 10-digit Student ID number.' });
-  const id = String(nsheId).trim();
-  stmts.upsertStudent.run(id);
-  const token = uuid();
-  stmts.createSession.run(token, id);
-  res.json({ success: true, token, nsheId: id });
+  res.status(410).json({ error: 'Please sign in with your email and password.' });
 });
 
 app.post('/api/logout', (req, res) => {
