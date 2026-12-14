@@ -167,7 +167,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f7f8fa;color:#1a1a2
 <div id="login-overlay">
   <div class="login-card">
     <h2>Sign In to Track Progress</h2>
-    <p>Enter your 10-digit NSHE ID to save your skill completions across sessions.</p>
+    <p>Enter your 10-digit Student ID to save your skill completions across sessions.</p>
     <input type="text" id="nshe-input" placeholder="0000000000" maxlength="10" inputmode="numeric">
     <button class="login-btn" id="login-btn">Sign In</button>
     <div class="login-error" id="login-error"></div>
@@ -887,7 +887,7 @@ document.getElementById('main').addEventListener('click', function(e) {
 window.addEventListener('DOMContentLoaded', function() {
   if (token && nsheId) {
     document.getElementById('login-overlay').classList.add('hidden');
-    document.getElementById('user-label').textContent = 'NSHE: ' + nsheId;
+    document.getElementById('user-label').textContent = 'Student ID: ' + nsheId;
     loadProgress();
     loadLinkedInLinks();
   }
@@ -904,7 +904,7 @@ async function doLogin() {
   const errEl = document.getElementById('login-error');
   errEl.textContent = '';
   if (!/^\d{10}$/.test(input)) {
-    errEl.textContent = 'Please enter your 10-digit NSHE ID.';
+    errEl.textContent = 'Please enter your 10-digit Student ID.';
     return;
   }
   try {
@@ -920,7 +920,7 @@ async function doLogin() {
     localStorage.setItem('is101_token', token);
     localStorage.setItem('is101_nshe',  nsheId);
     document.getElementById('login-overlay').classList.add('hidden');
-    document.getElementById('user-label').textContent = 'NSHE: ' + nsheId;
+    document.getElementById('user-label').textContent = 'Student ID: ' + nsheId;
     loadProgress();
     loadLinkedInLinks();
     toast('Signed in successfully', 'success');
@@ -1024,7 +1024,7 @@ async function loadLinkedInLinks() {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 async function handleExpired() {
-  // Try to re-login automatically using stored NSHE ID
+  // Try to re-login automatically using stored Student ID
   if (nsheId) {
     try {
       const res  = await fetch('/api/login', {

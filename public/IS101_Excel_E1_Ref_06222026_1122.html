@@ -90,8 +90,8 @@ main{max-width:980px;margin:20px auto 60px;padding:0 20px;}
   <div class="login-box">
     <div class="xicon">X</div>
     <h2>Sign in to continue</h2>
-    <p>Enter your 10-digit NSHE ID to track your Excel skill progress.</p>
-    <label for="nsheInput">NSHE ID</label>
+    <p>Enter your 10-digit Student ID to track your Excel skill progress.</p>
+    <label for="nsheInput">Student ID</label>
     <input id="nsheInput" inputmode="numeric" maxlength="10" placeholder="e.g. 1000123456" autocomplete="off">
     <div class="login-error" id="loginError"></div>
     <button id="loginBtn">Sign in</button>
@@ -689,7 +689,7 @@ function hideLogin(){ document.getElementById('loginOverlay').classList.add('hid
 async function doLogin(){
   const nshe=(document.getElementById('nsheInput').value||'').trim();
   const err=document.getElementById('loginError');
-  if(!/^[0-9]{10}$/.test(nshe)){ err.textContent='Enter a valid 10-digit NSHE ID.'; return; }
+  if(!/^[0-9]{10}$/.test(nshe)){ err.textContent='Enter a valid 10-digit Student ID.'; return; }
   err.textContent='';
   try{
     const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nsheId:nshe})});
@@ -697,7 +697,7 @@ async function doLogin(){
     const data=await r.json();
     if(data && data.token){ localStorage.setItem(TOKEN_KEY,data.token); }
     localStorage.setItem(NSHE_KEY,nshe);
-    document.getElementById('nshe').textContent='NSHE '+nshe;
+    document.getElementById('nshe').textContent='Student ID '+nshe;
     hideLogin();
     loadProgress();
   }catch(e){ err.textContent='Network error. Try again.'; }
@@ -821,7 +821,7 @@ document.getElementById('nsheInput').addEventListener('keydown',e=>{ if(e.key===
 
 (function init(){
   const nshe=localStorage.getItem(NSHE_KEY);
-  if(nshe){ document.getElementById('nshe').textContent='NSHE '+nshe; hideLogin(); loadProgress(); }
+  if(nshe){ document.getElementById('nshe').textContent='Student ID '+nshe; hideLogin(); loadProgress(); }
   else { showLogin(); }
   loadLinkedIn();
 })();

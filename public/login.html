@@ -82,13 +82,13 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(
   <div class="card">
     <div class="card-icon">&#127979;</div>
     <div class="card-title">Introduction to Computing</div>
-    <div class="card-sub">Sign in with your 10-digit NSHE Student ID to access the course and save your progress.</div>
+    <div class="card-sub">Sign in with your 10-digit Student ID to access the course and save your progress.</div>
 
     <div class="field">
-      <label>NSHE Student ID Number</label>
+      <label>Student ID Number</label>
       <input type="tel" id="nshe-input" maxlength="10" placeholder="0000000000"
         oninput="onInput(this)" onkeydown="if(event.key==='Enter') doLogin()">
-      <div class="field-note">Enter your 10-digit NSHE ID (numbers only)</div>
+      <div class="field-note">Enter your 10-digit Student ID (numbers only)</div>
     </div>
 
     <div class="err-msg" id="err-msg"></div>
@@ -98,7 +98,7 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(
     </button>
 
     <div class="privacy-note">
-      &#128274; Your NSHE ID is your only identifier. No name or email is collected by this application. Your progress is saved privately and is only accessible to you and your instructor.
+      &#128274; Your Student ID is your only identifier. No name or email is collected by this application. Your progress is saved privately and is only accessible to you and your instructor.
     </div>
   </div>
 
@@ -128,7 +128,7 @@ async function doLogin() {
   var err = document.getElementById('err-msg');
 
   if (nsheId.length !== 10 || !/^\d{10}$/.test(nsheId)) {
-    err.textContent = 'Please enter your 10-digit NSHE ID number.';
+    err.textContent = 'Please enter your 10-digit Student ID number.';
     err.classList.add('show');
     return;
   }
