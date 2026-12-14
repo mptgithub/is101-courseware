@@ -783,7 +783,7 @@ app.post('/api/grade/project5', requireStudent, upload.single('file'), async (re
       docXml.includes('w:pgBorders'),
       '✓ Page border found.','✗ No page border found. Fix: Design → Page Borders → Box.');
 
-    check(3,8,'Insert a hyperlink to the CSN IT Help Desk support portal',
+    check(3,8,'Insert a hyperlink to the DVC IT Help Desk support portal',
       docXml.includes('w:hyperlink')||allXml.includes('relationships/hyperlink'),
       '✓ Hyperlink found.','✗ No hyperlink found. Fix: Insert → Link → paste the support portal URL.');
 
