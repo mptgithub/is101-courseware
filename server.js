@@ -13,6 +13,7 @@ const multer   = require('multer');
 const { stmts } = require('./database');
 const { verifyFirebaseIdToken } = require('./firebase-verify');
 const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'introtocomputingsignon';
+const accessCodes = require('./access-codes');
 
 // The LTI 1.3 / Canvas integration (./lti/lti.js) is an optional subsystem —
 // the core courseware must boot and serve students even when it isn't
@@ -75,6 +76,8 @@ function requireStudent(req, res, next) {
   const row = stmts.getSession.get(token);
   if (!row) return res.status(401).json({ error: 'Session expired — please log in again' });
   req.nsheId = row.nshe_id;
+  if (!accessCodes.isActivated(req.nsheId))
+    return res.status(403).json({ error: 'Enter your access code to unlock the course.', needsCode: true });
   next();
 }
 function requireInstructor(req, res, next) {
@@ -100,11 +103,31 @@ app.post('/api/auth/firebase', async (req, res) => {
     stmts.upsertStudent.run(id);
     const token = uuid();
     stmts.createSession.run(token, id);
-    res.json({ success: true, token, studentId: id });
+    res.json({ success: true, token, studentId: id, activated: accessCodes.isActivated(id) });
   } catch (err) {
     console.warn('[auth] Firebase sign-in rejected:', err.message);
     res.status(401).json({ error: 'Sign-in could not be verified. Please sign in again.' });
   }
+});
+
+// Redeem a one-time access code for the signed-in (but not yet unlocked) account.
+const redeemTries = new Map(); // simple brute-force brake: 10 tries per account per hour
+app.post('/api/auth/redeem', (req, res) => {
+  const row = stmts.getSession.get(req.headers['x-session-token'] || '');
+  if (!row) return res.status(401).json({ error: 'Please sign in again.' });
+  const id = row.nshe_id;
+  const now = Date.now(), t = redeemTries.get(id) || { n: 0, since: now };
+  if (now - t.since > 3600000) { t.n = 0; t.since = now; }
+  if (++t.n > 10) { redeemTries.set(id, t); return res.status(429).json({ error: 'Too many tries. Please wait an hour or ask your instructor for help.' }); }
+  redeemTries.set(id, t);
+  const result = accessCodes.redeem(req.body && req.body.code, id);
+  if (!result.ok) return res.status(400).json({ error: result.error });
+  res.json({ success: true });
+});
+
+// Instructor: which codes have been used (anonymous account ids only).
+app.get('/api/instructor/access-codes', requireInstructor, (req, res) => {
+  res.json({ enabled: accessCodes.ENABLED, redeemed: accessCodes.redemptions() });
 });
 
 // Old "type your Student ID" sign-in is retired — anyone could type any number.

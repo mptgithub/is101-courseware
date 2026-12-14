@@ -139,6 +139,36 @@
     p.catch(function (e) { setMsg(friendly(e), true); }).then(function () { var b = document.getElementById('ic-submit'); if (b) b.disabled = false; });
   }
 
+  // ── Access code step (new accounts) ───────────────────────────────────────
+  function showCodeForm(sessionToken, msg) {
+    onBody(function () {
+      ensureGate(); gate.classList.remove('ic-hidden');
+      gate.innerHTML = '<div id="ic-card"></div>'; card = document.getElementById('ic-card');
+      var email = (auth && auth.currentUser && auth.currentUser.email) || '';
+      card.innerHTML = '<h1 id="ic-title">Enter your access code</h1>' +
+        '<p class="ic-sub">One last step. Enter the access code you were given to unlock the course. You only do this once.</p>' +
+        '<form id="ic-form" novalidate><label for="ic-code">Access code</label>' +
+        '<input id="ic-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20" required>' +
+        '<button type="submit" class="ic-main" id="ic-submit">Unlock course</button></form>' +
+        '<div id="ic-msg" role="alert" aria-live="assertive"></div>' +
+        '<div class="ic-row"><span style="font-size:12.5px;color:#4a5b73">Signed in as ' + email.replace(/[<>&"]/g, '') + '</span><button class="ic-link" id="ic-out">Sign out</button></div>';
+      if (msg) setMsg(msg, true);
+      document.getElementById('ic-out').addEventListener('click', function () { signOut(); });
+      document.getElementById('ic-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var code = (document.getElementById('ic-code').value || '').trim();
+        if (!code) return setMsg('Please enter your access code.', true);
+        var btn = document.getElementById('ic-submit'); btn.disabled = true; setMsg('');
+        realFetch('/api/auth/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session-token': sessionToken }, body: JSON.stringify({ code: code }) })
+          .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'That code didn’t work.'); return d; }); })
+          .then(function () { return serverSession(true); })
+          .then(function (d) { if (d.activated === false) throw new Error('That code didn’t work.'); location.reload(); })
+          .catch(function (err) { setMsg(err.message, true); var b = document.getElementById('ic-submit'); if (b) b.disabled = false; });
+      });
+      document.getElementById('ic-code').focus();
+    });
+  }
+
   // ── Server session ────────────────────────────────────────────────────────
   var realFetch = window.fetch.bind(window);
   var sessionPromise = null;
@@ -151,6 +181,7 @@
       return realFetch('/api/auth/firebase', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: idToken }) });
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Sign-in failed'); return d; }); })
       .then(function (d) {
+        if (d.activated === false) return d;
         ls.set(K_TOKEN, d.token); ls.set(K_ID, d.studentId); ls.set(K_UID, auth.currentUser.uid); ls.set(K_EMAIL, auth.currentUser.email || '');
         try { sessionStorage.setItem('is101_session_token', d.token); sessionStorage.setItem('is101_nshe_id', d.studentId); } catch (e) {}
         return d;
@@ -166,6 +197,7 @@
     var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     if (method === 'POST' && path === '/api/login') {
       return serverSession(true).then(function (d) {
+        if (d.activated === false) { showCodeForm(d.token); return new Response(JSON.stringify({ error: 'Enter your access code to unlock the course.' }), { status: 401, headers: { 'Content-Type': 'application/json' } }); }
         return new Response(JSON.stringify({ success: true, token: d.token, nsheId: d.studentId }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }, function () {
         showForm('signin');
@@ -209,9 +241,14 @@
     auth.onAuthStateChanged(function (user) {
       authReadyResolve(user);
       if (!user) { clearKeys(); sessionPromise = null; showForm('signin'); return; }
-      if (hadSessionAtLoad && ls.get(K_UID) === user.uid) { hideGate(); ls.set(K_EMAIL, user.email || ''); onBody(function () { relabel(document.body); }); return; }
+      if (hadSessionAtLoad && ls.get(K_UID) === user.uid) {
+        hideGate(); ls.set(K_EMAIL, user.email || ''); onBody(function () { relabel(document.body); });
+        // Quietly confirm the account is still unlocked (and refresh the session).
+        serverSession(true).then(function (d) { if (d.activated === false) { clearKeys(); showCodeForm(d.token); } }, function () {});
+        return;
+      }
       onBody(function () { ensureGate(); gate.classList.remove('ic-hidden'); gate.innerHTML = '<div id="ic-loading">Signing you in…</div>'; });
-      serverSession(true).then(function () { location.reload(); }, function (e) { auth.signOut(); showForm('signin', e.message || 'Sign-in failed. Please try again.', true); });
+      serverSession(true).then(function (d) { if (d.activated === false) showCodeForm(d.token); else location.reload(); }, function (e) { auth.signOut(); showForm('signin', e.message || 'Sign-in failed. Please try again.', true); });
     });
   }).catch(function (e) {
     authReadyResolve(null);
