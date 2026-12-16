@@ -1455,7 +1455,9 @@
     color: rgba(255,255,255,0.92);
   }
 /* Sidebar stays below the sticky header and scrolls on short screens, so everything in it is reachable */
-.unit-sidebar { top: 64px; max-height: calc(100vh - 64px); overflow-y: auto; }
+@media (min-width: 901px) {
+  .unit-sidebar { top: 64px; min-height: calc(100vh - 64px); max-height: calc(100vh - 64px); overflow-y: auto; }
+}
 .self-check-note .scn-title { font-weight: 700; font-size: 13.5px; color: var(--white); margin-bottom: 4px; }
 .self-check-note p { font-size: 12.5px; line-height: 1.5; margin: 0; }
 .mid-jump-btn.locked .jp-sub { color: #bff0d2; }
