@@ -74,7 +74,17 @@ function redeem(code, studentId) {
   return { ok: true };
 }
 
-function format(c) { return c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8); }
+function format(c) { return c.startsWith('ADMIN:') ? 'ADMIN' : c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8); }
+
+// Site owner / admin accounts: emails in the ADMIN_EMAILS env var (comma-separated)
+// are unlocked automatically on sign-in, without using a code. The email is only
+// compared against the verified Firebase token; it is not stored.
+const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+function isAdminEmail(email) { return !!email && ADMIN_EMAILS.includes(String(email).trim().toLowerCase()); }
+function grantAdmin(studentId) {
+  if (q.byStudent.get(studentId)) return;
+  try { q.insert.run('ADMIN:' + studentId, studentId); } catch (e) {}
+}
 function redemptions() { return q.all.all().map(r => ({ code: format(r.code), studentId: r.student_id, redeemedAt: r.redeemed_at })); }
 
-module.exports = { ENABLED, isValid, isActivated, redeem, redemptions, normalize, format, checkPart, ALPHABET };
+module.exports = { ENABLED, isAdminEmail, grantAdmin, isValid, isActivated, redeem, redemptions, normalize, format, checkPart, ALPHABET };
