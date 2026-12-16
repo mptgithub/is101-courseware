@@ -1445,6 +1445,17 @@
     padding: 3px 10px; border-radius: 999px;
   }
 .mid-jump-btn.locked { border-color: #6fd39a; }
+.self-check-note {
+    margin-top: 20px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-left: 4px solid var(--gold-bright);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: rgba(255,255,255,0.92);
+  }
+.self-check-note .scn-title { font-weight: 700; font-size: 13.5px; color: var(--white); margin-bottom: 4px; }
+.self-check-note p { font-size: 12.5px; line-height: 1.5; margin: 0; }
 .mid-jump-btn.locked .jp-sub { color: #bff0d2; }
 </style>
 </head>
@@ -1662,6 +1673,10 @@
       </button>
       <div class="sidebar-nav-label" id="sidebarNavLabel">Skill Groups</div>
       <div id="sidebarGroupNav"><!-- filled dynamically --></div>
+<div class="self-check-note" id="selfCheckNote" style="display:none">
+<div class="scn-title"><span aria-hidden="true">✅</span> Self-check</div>
+<p>Already know a skill? Just mark it complete by clicking its circle. Low effort, but worth double-checking.</p>
+</div>
     </aside>
 
     <div class="unit-content">
@@ -2548,6 +2563,8 @@ function openUnit(unitNum) {
   jumpBtn.style.display = unit.jumpTarget ? 'block' : 'none';
 const midJumpBtn = document.getElementById('midJumpBtn');
 if (midJumpBtn) midJumpBtn.style.display = unit.midJump ? 'block' : 'none';
+const selfCheckNote = document.getElementById('selfCheckNote');
+if (selfCheckNote) selfCheckNote.style.display = unit.type === 'topics' ? 'none' : 'block';
 
   // Collapse/expand-all toolbar only makes sense for skill-group units (2 & 3)
   document.getElementById('contentToolbar').style.display = unit.type === 'topics' ? 'none' : 'flex';
@@ -3420,7 +3437,7 @@ function updateJumpProjectsLock(unitNum) {
     }
   } else {
     btn.classList.add('locked');
-    btn.innerHTML = '<span class="jp-txt">🔒 Jump to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">Complete every skill in ' + groupRangeText(unit) + ' to unlock</span><span class="jp-count">' + done + ' of ' + ids.length + ' skills done</span><span class="jp-hint">Self-check — already know it? Just mark it complete. Low effort, but worth double-checking.</span>';
+    btn.innerHTML = '<span class="jp-txt">🔒 Jump to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">Complete every skill in ' + groupRangeText(unit) + ' to unlock</span><span class="jp-count">' + done + ' of ' + ids.length + ' skills done</span>';
   }
 }
 
