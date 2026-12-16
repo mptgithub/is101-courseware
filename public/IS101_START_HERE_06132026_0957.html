@@ -1425,6 +1425,42 @@
 .breadcrumb a.home-btn:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
 .breadcrumb .sep { font-size: 20px; margin: 0 4px; }
 .breadcrumb .current { font-size: 16px; }
+
+/* ── Locked jump buttons: readable, with a clear "complete the skills first" message ── */
+.jump-projects-btn.locked {
+    background: var(--navy-light);
+    color: var(--white);
+    border: 2px dashed var(--gold-bright);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 1;
+  }
+.jump-projects-btn.locked .jp-txt { color: var(--white); font-size: 15px; }
+.jump-projects-btn.locked .jp-sub { color: var(--gold-pale); font-size: 12.5px; font-weight: 700; margin-top: 4px; }
+.jump-projects-btn.locked .jp-hint { color: rgba(255,255,255,0.85); }
+.jump-projects-btn .jp-count {
+    display: inline-block; margin-top: 8px;
+    background: rgba(255,255,255,0.14); color: var(--white);
+    font-size: 12px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px;
+  }
+.mid-jump-btn.locked { border-color: #6fd39a; }
+.self-check-note {
+    margin-top: 20px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-left: 4px solid var(--gold-bright);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: rgba(255,255,255,0.92);
+  }
+/* Sidebar stays below the sticky header and scrolls on short screens, so everything in it is reachable */
+@media (min-width: 901px) {
+  .unit-sidebar { top: 64px; min-height: calc(100vh - 64px); max-height: calc(100vh - 64px); overflow-y: auto; }
+}
+.self-check-note .scn-title { font-weight: 700; font-size: 13.5px; color: var(--white); margin-bottom: 4px; }
+.self-check-note p { font-size: 12.5px; line-height: 1.5; margin: 0; }
+.mid-jump-btn.locked .jp-sub { color: #bff0d2; }
 </style>
 </head>
 <body>
@@ -1641,6 +1677,10 @@
       </button>
       <div class="sidebar-nav-label" id="sidebarNavLabel">Skill Groups</div>
       <div id="sidebarGroupNav"><!-- filled dynamically --></div>
+<div class="self-check-note" id="selfCheckNote" style="display:none">
+<div class="scn-title"><span aria-hidden="true">✅</span> Self-check</div>
+<p>Already know a skill? Just mark it complete by clicking its circle. Low effort, but worth double-checking.</p>
+</div>
     </aside>
 
     <div class="unit-content">
@@ -1992,7 +2032,7 @@ const UNITS = {
     type: "skills",
     totalSteps: 73,
     jumpTarget: "IS101_Excel_Projects_06222026_1122.html",
-      midJump: { label: "Fun with Functions", target: "IS101_Unit3_Fun_With_Functions.html", groups: ["e-e1", "e-e2", "e-e3", "e-e4"], rangeText: "E1–E4" },
+      midJump: { label: "Fun with Functions", target: "IS101_Unit3_Fun_With_Functions.html", groups: ["e-e1", "e-e2", "e-e3", "e-e4"], rangeText: "E1 through E4" },
     groups: [
       {
         id: "e-e1",
@@ -2527,6 +2567,8 @@ function openUnit(unitNum) {
   jumpBtn.style.display = unit.jumpTarget ? 'block' : 'none';
 const midJumpBtn = document.getElementById('midJumpBtn');
 if (midJumpBtn) midJumpBtn.style.display = unit.midJump ? 'block' : 'none';
+const selfCheckNote = document.getElementById('selfCheckNote');
+if (selfCheckNote) selfCheckNote.style.display = unit.type === 'topics' ? 'none' : 'block';
 
   // Collapse/expand-all toolbar only makes sense for skill-group units (2 & 3)
   document.getElementById('contentToolbar').style.display = unit.type === 'topics' ? 'none' : 'flex';
@@ -3399,11 +3441,17 @@ function updateJumpProjectsLock(unitNum) {
     }
   } else {
     btn.classList.add('locked');
-    btn.innerHTML = '<span class="jp-txt">Jump to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">Locked until you check off every skill below as complete</span><span class="jp-hint">Self-check — already know it? Just mark it complete. Low effort, but worth double-checking.</span>';
+    btn.innerHTML = '<span class="jp-txt">🔒 Jump to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">Complete every skill in ' + groupRangeText(unit) + ' to unlock</span><span class="jp-count">' + done + ' of ' + ids.length + ' skills done</span>';
   }
 }
 
 // ── Mid-unit checkpoint button (Unit 3: Fun with Functions after E1–E4) ──
+// "E1 through E5" / "D1 through D6" from the unit's first and last skill-group codes.
+function groupRangeText(unit) {
+const codes = (unit.groups || []).map(g => (g.name.split('—')[0] || '').trim()).filter(Boolean);
+if (!codes.length || codes.some(c => c.length > 4)) return 'every skill group below';
+return codes.length === 1 ? codes[0] : codes[0] + ' through ' + codes[codes.length - 1];
+}
 function midJumpIds(unit) {
 const ids = [];
 unit.groups.filter(g => unit.midJump.groups.includes(g.id)).forEach(g => g.skills.forEach(s => ids.push(s.id)));
@@ -3429,7 +3477,7 @@ setTimeout(() => btn.classList.remove('just-unlocked'), 1900);
 }
 } else {
 btn.classList.add('locked');
-btn.innerHTML = '<span class="jp-txt">' + label + '</span><span class="jp-sub">Unlocks when you complete every skill in ' + range + '</span>';
+btn.innerHTML = '<span class="jp-txt">🔒 ' + label + '</span><span class="jp-sub">Complete every skill in ' + range + ' to unlock</span><span class="jp-count">' + done + ' of ' + ids.length + ' skills done</span>';
 }
 }
 function jumpToMid() {
