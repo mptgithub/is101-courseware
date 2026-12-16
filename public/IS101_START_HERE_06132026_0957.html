@@ -1469,17 +1469,9 @@
 <!-- ══════════════════════════════════════════════
      LOGIN GATE
 ══════════════════════════════════════════════ -->
-<div class="login-gate show" id="loginGate">
-  <div class="login-card">
-    <h2>Welcome to Introduction to Computing</h2>
-    <p>Enter your 10-digit Student ID to access the courseware.<br>No password required.</p>
-    <label for="nsheInput" class="sr-only">Student ID (10 digits)</label>
-    <input type="text" class="login-input" id="nsheInput" placeholder="0000000000" maxlength="10" inputmode="numeric" autocomplete="off" aria-describedby="loginNote">
-    <button class="login-submit" onclick="handleLogin()">Sign In</button>
-    <div class="login-error" id="loginError" role="alert" aria-live="assertive"></div>
-    <p class="login-note" id="loginNote"><span aria-hidden="true">🔒</span> Your Student ID is only used to save your progress.<br>No personal information is collected or displayed to other students.</p>
-  </div>
-</div>
+<!-- The old "type your Student ID" sign-in screen was removed (Dec 2026). Sign-in is handled by /auth-gate.js.
+     These empty placeholders only keep older page scripts from erroring. -->
+<div id="loginGate" hidden></div><input type="hidden" id="nsheInput"><div id="loginError" hidden></div>
 
 <!-- ══════════════════════════════════════════════
      SITE HEADER

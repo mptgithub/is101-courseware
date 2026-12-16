@@ -16,6 +16,13 @@
 (function () {
   'use strict';
 
+  // Hide the retired "type your Student ID" screens right away, before they can flash on screen.
+  try {
+    var early = document.createElement('style');
+    early.textContent = '#loginGate,#login-overlay,#loginOverlay{display:none!important}';
+    (document.head || document.documentElement).appendChild(early);
+  } catch (e) {}
+
   var FIREBASE_CONFIG = {
     apiKey: "AIzaSyBanJS6Th2akClRMi_EclTCV6CCxynufJ8",
     authDomain: "introtocomputingsignon.firebaseapp.com",
