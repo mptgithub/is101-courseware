@@ -1406,6 +1406,23 @@
     background:var(--gold);
     color:var(--navy);
   }
+
+/* ── Prominent Home button (breadcrumb) ── */
+.breadcrumb { font-size: 15px; margin-bottom: 28px; }
+.breadcrumb a.home-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--navy); color: var(--white);
+    border: 2px solid var(--gold); border-radius: 10px;
+    padding: 12px 24px; font-size: 18px; font-weight: 700; letter-spacing: 0.01em;
+    box-shadow: 0 4px 14px rgba(13,27,46,0.25);
+    text-decoration: none; cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+  }
+.breadcrumb a.home-btn .home-icon { font-size: 22px; line-height: 1; }
+.breadcrumb a.home-btn:hover { background: var(--gold-bright); color: var(--navy); transform: translateY(-1px); }
+.breadcrumb a.home-btn:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
+.breadcrumb .sep { font-size: 20px; margin: 0 4px; }
+.breadcrumb .current { font-size: 16px; }
 </style>
 </head>
 <body>
@@ -1625,7 +1642,7 @@
 
       <!-- Breadcrumb -->
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a onclick="showView('home')" role="link" tabindex="0"><span aria-hidden="true">🏠</span> Home</a>
+        <a class="home-btn" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home');}" role="button" tabindex="0"><span class="home-icon" aria-hidden="true">🏠</span> Back to Home</a>
         <span class="sep" aria-hidden="true">›</span>
         <span class="current" id="unitBreadcrumb" aria-current="page">Unit 1</span>
       </nav>
