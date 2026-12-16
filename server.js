@@ -98,9 +98,10 @@ function requireInstructor(req, res, next) {
 // no name, email or student ID is stored by this app.
 app.post('/api/auth/firebase', async (req, res) => {
   try {
-    const { uid } = await verifyFirebaseIdToken(req.body && req.body.idToken, FIREBASE_PROJECT_ID);
+    const { uid, email } = await verifyFirebaseIdToken(req.body && req.body.idToken, FIREBASE_PROJECT_ID);
     const id = 'fb_' + uid;
     stmts.upsertStudent.run(id);
+    if (accessCodes.isAdminEmail(email)) accessCodes.grantAdmin(id);
     const token = uuid();
     stmts.createSession.run(token, id);
     res.json({ success: true, token, studentId: id, activated: accessCodes.isActivated(id) });
