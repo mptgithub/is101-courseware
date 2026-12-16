@@ -748,7 +748,9 @@
     70% { box-shadow: 0 0 0 16px rgba(46,125,79,0); }
     100% { box-shadow: 0 0 0 0 rgba(46,125,79,0); }
   }
-  .jump-projects-btn.just-unlocked { animation: jpUnlockPulse 0.9s ease-out 2; }
+  .mid-jump-btn { margin-bottom: 12px; }
+.mid-jump-btn:not(.locked) { background: linear-gradient(90deg, #217346, #2e8b57); color: #fff; box-shadow: 0 4px 14px rgba(33,115,70,0.35); }
+.jump-projects-btn.just-unlocked { animation: jpUnlockPulse 0.9s ease-out 2; }
 
   /* sidebar group/topic navigation */
   .sidebar-nav-label {
@@ -1631,7 +1633,10 @@
 
     <!-- Sidebar: Jump to Projects + group/topic navigation -->
     <aside class="unit-sidebar">
-      <button class="jump-projects-btn" id="jumpProjectsBtn" onclick="jumpToProjects()">
+      <button class="jump-projects-btn mid-jump-btn locked" id="midJumpBtn" onclick="jumpToMid()" style="display:none">
+<span class="jp-txt">Fun with Functions</span>
+</button>
+<button class="jump-projects-btn" id="jumpProjectsBtn" onclick="jumpToProjects()">
         <span class="jp-txt">Jump to Projects</span>
       </button>
       <div class="sidebar-nav-label" id="sidebarNavLabel">Skill Groups</div>
@@ -1987,6 +1992,7 @@ const UNITS = {
     type: "skills",
     totalSteps: 73,
     jumpTarget: "IS101_Excel_Projects_06222026_1122.html",
+      midJump: { label: "Fun with Functions", target: "IS101_Unit3_Fun_With_Functions.html", groups: ["e-e1", "e-e2", "e-e3", "e-e4"], rangeText: "E1–E4" },
     groups: [
       {
         id: "e-e1",
@@ -2519,6 +2525,8 @@ function openUnit(unitNum) {
   // Show/hide jump button
   const jumpBtn = document.getElementById('jumpProjectsBtn');
   jumpBtn.style.display = unit.jumpTarget ? 'block' : 'none';
+const midJumpBtn = document.getElementById('midJumpBtn');
+if (midJumpBtn) midJumpBtn.style.display = unit.midJump ? 'block' : 'none';
 
   // Collapse/expand-all toolbar only makes sense for skill-group units (2 & 3)
   document.getElementById('contentToolbar').style.display = unit.type === 'topics' ? 'none' : 'flex';
@@ -3134,7 +3142,7 @@ function renderUnitContent(unitNum) {
           <div class="skill-group-body">
             <div class="skill-rows">${skillsHtml}</div>
             <div class="group-footer">
-              <button class="btn-go-project" onclick="jumpToProjects()">Go to Project →</button>
+              <button class="btn-go-project" onclick="jumpToProjects()">Go to ${(UNITS[unitNum] && UNITS[unitNum].jumpLabel) || 'Project'} →</button>
             </div>
           </div>
         </div>
@@ -3372,6 +3380,7 @@ function allStepIdsForUnit(unitNum) {
 }
 
 function updateJumpProjectsLock(unitNum) {
+      updateMidJumpLock(unitNum);
   const unit = UNITS[unitNum];
   const btn = document.getElementById('jumpProjectsBtn');
   if (!btn || !unit.jumpTarget) return;
@@ -3383,15 +3392,56 @@ function updateJumpProjectsLock(unitNum) {
 
   if (isComplete) {
     btn.classList.remove('locked');
-    btn.innerHTML = '<span class="jp-txt">✓ Go to Projects</span><span class="jp-sub">All practice complete — you\'re ready</span>';
+    btn.innerHTML = '<span class="jp-txt">✓ Go to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">All practice complete — you\'re ready</span>';
     if (wasLocked) {
       btn.classList.add('just-unlocked');
       setTimeout(() => btn.classList.remove('just-unlocked'), 1900);
     }
   } else {
     btn.classList.add('locked');
-    btn.innerHTML = '<span class="jp-txt">Jump to Projects</span><span class="jp-sub">Locked until you check off every skill below as complete</span><span class="jp-hint">Self-check — already know it? Just mark it complete. Low effort, but worth double-checking.</span>';
+    btn.innerHTML = '<span class="jp-txt">Jump to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">Locked until you check off every skill below as complete</span><span class="jp-hint">Self-check — already know it? Just mark it complete. Low effort, but worth double-checking.</span>';
   }
+}
+
+// ── Mid-unit checkpoint button (Unit 3: Fun with Functions after E1–E4) ──
+function midJumpIds(unit) {
+const ids = [];
+unit.groups.filter(g => unit.midJump.groups.includes(g.id)).forEach(g => g.skills.forEach(s => ids.push(s.id)));
+return ids;
+}
+function updateMidJumpLock(unitNum) {
+const unit = UNITS[unitNum];
+const btn = document.getElementById('midJumpBtn');
+if (!btn) return;
+if (!unit || !unit.midJump) { btn.style.display = 'none'; return; }
+btn.style.display = 'block';
+const ids = midJumpIds(unit);
+const done = ids.filter(id => progress[id]).length;
+const isComplete = ids.length > 0 && done === ids.length;
+const wasLocked = btn.classList.contains('locked');
+const label = unit.midJump.label, range = unit.midJump.rangeText;
+if (isComplete) {
+btn.classList.remove('locked');
+btn.innerHTML = '<span class="jp-txt">✓ Go to ' + label + '</span><span class="jp-sub">' + range + ' practice complete — you\'re ready</span>';
+if (wasLocked) {
+btn.classList.add('just-unlocked');
+setTimeout(() => btn.classList.remove('just-unlocked'), 1900);
+}
+} else {
+btn.classList.add('locked');
+btn.innerHTML = '<span class="jp-txt">' + label + '</span><span class="jp-sub">Unlocks when you complete every skill in ' + range + '</span>';
+}
+}
+function jumpToMid() {
+const unit = UNITS[currentUnit];
+const btn = document.getElementById('midJumpBtn');
+if (!unit || !unit.midJump) return;
+if (btn && btn.classList.contains('locked')) {
+const names = unit.groups.filter(g => unit.midJump.groups.includes(g.id) && g.skills.some(s => !progress[s.id])).map(g => g.name.split('—')[0].trim());
+showToast('Still need: ' + names.join(', '), 'warning');
+return;
+}
+window.location.href = unit.midJump.target;
 }
 
 function showRemainingGroups(unitNum) {
