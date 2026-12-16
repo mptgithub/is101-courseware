@@ -1986,7 +1986,8 @@ const UNITS = {
     desc: "Master all five Microsoft Excel Associate (MO-210) skill domains — worksheets, data, tables, formulas, and charts — then apply them in real business workbooks.",
     type: "skills",
     totalSteps: 73,
-    jumpTarget: "IS101_Excel_Projects_06222026_1122.html",
+    jumpTarget: "IS101_Unit3_Fun_With_Functions.html",
+      jumpLabel: "Fun with Functions",
     groups: [
       {
         id: "e-e1",
@@ -3134,7 +3135,7 @@ function renderUnitContent(unitNum) {
           <div class="skill-group-body">
             <div class="skill-rows">${skillsHtml}</div>
             <div class="group-footer">
-              <button class="btn-go-project" onclick="jumpToProjects()">Go to Project →</button>
+              <button class="btn-go-project" onclick="jumpToProjects()">Go to ${(UNITS[unitNum] && UNITS[unitNum].jumpLabel) || 'Project'} →</button>
             </div>
           </div>
         </div>
@@ -3383,14 +3384,14 @@ function updateJumpProjectsLock(unitNum) {
 
   if (isComplete) {
     btn.classList.remove('locked');
-    btn.innerHTML = '<span class="jp-txt">✓ Go to Projects</span><span class="jp-sub">All practice complete — you\'re ready</span>';
+    btn.innerHTML = '<span class="jp-txt">✓ Go to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">All practice complete — you\'re ready</span>';
     if (wasLocked) {
       btn.classList.add('just-unlocked');
       setTimeout(() => btn.classList.remove('just-unlocked'), 1900);
     }
   } else {
     btn.classList.add('locked');
-    btn.innerHTML = '<span class="jp-txt">Jump to Projects</span><span class="jp-sub">Locked until you check off every skill below as complete</span><span class="jp-hint">Self-check — already know it? Just mark it complete. Low effort, but worth double-checking.</span>';
+    btn.innerHTML = '<span class="jp-txt">Jump to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">Locked until you check off every skill below as complete</span><span class="jp-hint">Self-check — already know it? Just mark it complete. Low effort, but worth double-checking.</span>';
   }
 }
 
