@@ -2013,7 +2013,7 @@ const UNITS = {
     type: "skills",
     totalSteps: 73,
     jumpTarget: "IS101_Excel_Projects_06222026_1122.html",
-      midJump: { label: "Fun with Functions", target: "IS101_Unit3_Fun_With_Functions.html", groups: ["e-e1", "e-e2", "e-e3", "e-e4"], rangeText: "E1–E4" },
+      midJump: { label: "Fun with Functions", target: "IS101_Unit3_Fun_With_Functions.html", groups: ["e-e1", "e-e2", "e-e3", "e-e4"], rangeText: "E1 through E4" },
     groups: [
       {
         id: "e-e1",
@@ -3420,11 +3420,17 @@ function updateJumpProjectsLock(unitNum) {
     }
   } else {
     btn.classList.add('locked');
-    btn.innerHTML = '<span class="jp-txt">🔒 Jump to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">Complete every skill below first</span><span class="jp-count">' + done + ' of ' + ids.length + ' skills done</span><span class="jp-hint">Self-check — already know it? Just mark it complete. Low effort, but worth double-checking.</span>';
+    btn.innerHTML = '<span class="jp-txt">🔒 Jump to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">Complete every skill in ' + groupRangeText(unit) + ' to unlock</span><span class="jp-count">' + done + ' of ' + ids.length + ' skills done</span><span class="jp-hint">Self-check — already know it? Just mark it complete. Low effort, but worth double-checking.</span>';
   }
 }
 
 // ── Mid-unit checkpoint button (Unit 3: Fun with Functions after E1–E4) ──
+// "E1 through E5" / "D1 through D6" from the unit's first and last skill-group codes.
+function groupRangeText(unit) {
+const codes = (unit.groups || []).map(g => (g.name.split('—')[0] || '').trim()).filter(Boolean);
+if (!codes.length || codes.some(c => c.length > 4)) return 'every skill group below';
+return codes.length === 1 ? codes[0] : codes[0] + ' through ' + codes[codes.length - 1];
+}
 function midJumpIds(unit) {
 const ids = [];
 unit.groups.filter(g => unit.midJump.groups.includes(g.id)).forEach(g => g.skills.forEach(s => ids.push(s.id)));
@@ -3450,7 +3456,7 @@ setTimeout(() => btn.classList.remove('just-unlocked'), 1900);
 }
 } else {
 btn.classList.add('locked');
-btn.innerHTML = '<span class="jp-txt">🔒 ' + label + '</span><span class="jp-sub">Complete every skill in ' + range + ' first</span><span class="jp-count">' + done + ' of ' + ids.length + ' skills done</span>';
+btn.innerHTML = '<span class="jp-txt">🔒 ' + label + '</span><span class="jp-sub">Complete every skill in ' + range + ' to unlock</span><span class="jp-count">' + done + ' of ' + ids.length + ' skills done</span>';
 }
 }
 function jumpToMid() {
