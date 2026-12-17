@@ -55,12 +55,12 @@
 -->
 <style>
   :root {
-    --navy: #0d1b2e;
-    --navy-light: #142943;
+    --navy: #34506A; /* softened from #0d1b2e (Dec 2026) */
+    --navy-light: #3E5C78;
     --cream: #f7f2ea;
     --cream-panel: #fffdf8;
     --gold: #c9943a;
-    --gold-light: #e0b465;
+    --gold-light: #F5D98A; /* lighter for contrast on slate (Dec 2026) */
     --ink: #0d1b2e;
     --muted: #5f6b7a;
     --border: rgba(13,27,46,0.12);
@@ -232,6 +232,11 @@
     .hero, .scene-card, .output-detail { background: #fff; color: #000; border: 2px solid #000; }
     .hero p, .hero .eyebrow, .scene-card p, .output-detail p { color: #000; }
   }
+
+/* contrast fixes for the slate-blue theme (Dec 2026) */
+.tag { color: #0d1b2e !important; }
+.btn[style*="--gold"] { color: #0d1b2e !important; }
+.chev, .num { color: #85662B !important; }
 </style>
 </head>
 <body>
