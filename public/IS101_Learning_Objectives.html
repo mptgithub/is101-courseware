@@ -20,7 +20,7 @@
     --white: #ffffff;
     --text-dark: #0d1b2e;
     --text-mid: #3a4e6b;
-    --text-muted: #7a8fa8;
+    --text-muted: #56677e; /* AA contrast (Dec 2026) */
     --border: rgba(13,27,46,0.12);
     --shadow-sm: 0 2px 8px rgba(13,27,46,0.08);
     --shadow-md: 0 6px 24px rgba(13,27,46,0.12);
@@ -157,6 +157,10 @@
     .hero { padding: 90px 1.25rem 36px; }
     .unit-section { padding: 22px 20px; }
   }
+
+/* contrast fixes for the slate-blue theme (Dec 2026) */
+.hero .eyebrow { color: var(--gold-pale); }
+.back-link { background: var(--navy) !important; color: #fff !important; }
 </style>
 </head>
 <body>
