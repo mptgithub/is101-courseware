@@ -10,9 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
 <style>
   :root {
-    --navy: #0d1b2e;
-    --navy-mid: #152540;
-    --navy-light: #1e3358;
+    --navy: #34506A; /* softened from #0d1b2e (Dec 2026) */
+    --navy-mid: #2C4762;
+    --navy-light: #3E5C78;
     --gold: #c9943a;
     --gold-bright: #e8b04b;
     --gold-pale: #f5d98a;
@@ -1461,6 +1461,12 @@
 .self-check-note .scn-title { font-weight: 700; font-size: 13.5px; color: var(--white); margin-bottom: 4px; }
 .self-check-note p { font-size: 12.5px; line-height: 1.5; margin: 0; }
 .mid-jump-btn.locked .jp-sub { color: #bff0d2; }
+
+/* ── Softer slate-blue theme (Dec 2026): keep all text at WCAG AA contrast ── */
+.admin-link, .hero-byline { color: var(--gold-pale) !important; }
+.hero-objectives-cta, .hero-objectives-cta .cta-title, .hero-objectives-cta .cta-desc,
+.hero-objectives-cta .cta-icon, .hero-objectives-cta .cta-arrow { color: #0d1b2e; }
+.jump-projects-btn:not(.locked):not(.mid-jump-btn) { color: #0d1b2e; }
 </style>
 </head>
 <body>
