@@ -117,12 +117,16 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 
 <section class="section" aria-labelledby="tool-heading">
 <h2 id="tool-heading">Tool You'll Use</h2>
-<p><strong>Google Gemini Gems</strong>, free with a personal Google account. A Gem is a custom version of Gemini that keeps a role and set of instructions you write once.</p>
+<p><strong>Google Gemini skills</strong>, free with a personal Google account. A skill is a saved set of custom instructions: you write your agent's role, rules and knowledge once, then call it up in any Gemini chat.</p>
 <ul>
-<li>You must <strong>create</strong> your Gem on a computer at <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a>. You can chat with it on your phone afterwards.</li>
-<li>Use a <strong>personal</strong> Google account. School or work Google accounts sometimes have Gems turned off.</li>
-<li>Free Gems are available to users 18 and older.</li>
+<li>Create your skill on a computer at <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a>. The Skills page isn't fully available in the phone app yet, but you can use the skill on your phone afterwards.</li>
+<li>Use a <strong>personal</strong> Google account. Skills aren't available yet on school or work Google accounts.</li>
+<li>Skills are available to users 18 and older.</li>
 </ul>
+<div class="highlight" role="note">
+<p><strong>Not the "Agent" tab.</strong> Gemini also has an <strong>Agent</strong> tab in its side menu. That is a different, action-taking assistant (see the lesson). Pasting your instructions there only sets rules for that one conversation; it doesn't save them. For this assignment, create a <strong>skill</strong> as shown in Step 1.</p>
+</div>
+<p style="font-size:13px;color:var(--text-muted)">AI apps change their menus often. If a label below doesn't match what you see, look for <strong>Skills</strong> in Gemini's side menu.</p>
 <div class="warning" role="note">
 <p><strong>Under 18, or can't use Gemini?</strong> Use one of the alternatives in Step 1 instead. The assignment and what you submit stay the same.</p>
 </div>
@@ -132,16 +136,17 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 <span class="step-badge" aria-hidden="true">Step 1</span>
 <h2 id="step1-heading">Open the Agent Builder</h2>
 <div class="tool-tabs" role="tablist" aria-label="Choose your tool">
-<button role="tab" id="tab-gems" aria-selected="true" aria-controls="panel-gems">Gemini Gems (recommended)</button>
+<button role="tab" id="tab-gems" aria-selected="true" aria-controls="panel-gems">Gemini skills (recommended)</button>
 <button role="tab" id="tab-poe" aria-selected="false" aria-controls="panel-poe" tabindex="-1">Alternative: Poe</button>
 <button role="tab" id="tab-any" aria-selected="false" aria-controls="panel-any" tabindex="-1">Alternative: any free chatbot</button>
 </div>
 <div class="tool-panel" id="panel-gems" role="tabpanel" aria-labelledby="tab-gems">
 <ol>
 <li>On a computer, go to <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> and sign in with your personal Google account.</li>
-<li>In the left side panel, open <strong>Gems</strong> (it may be labeled <strong>Explore Gems</strong> or <strong>Gem manager</strong>).</li>
-<li>Click <strong>New Gem</strong>. You'll see a box for the Gem's name and a larger box for its <strong>Instructions</strong>, with a preview chat beside it where you can test as you go.</li>
+<li>In the left side menu, click <strong>Customize</strong>, then <strong>Skills</strong>. (If you don't see Customize, click <strong>More</strong> first.)</li>
+<li>Near the top of the Skills page, click <strong>Create</strong>, then <strong>Create manually</strong>. You'll see boxes for the skill's <strong>Name</strong>, <strong>Description</strong> and <strong>Instructions</strong>.</li>
 </ol>
+<p>(There is also a <strong>Create with Gemini</strong> option that drafts a skill for you. Don't use it here: writing the instructions yourself is the point of the assignment.)</p>
 </div>
 <div class="tool-panel" id="panel-poe" role="tabpanel" aria-labelledby="tab-poe" hidden>
 <ol>
@@ -158,7 +163,7 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 <li>Paste your full instructions from Step 3 as your first message, followed by: <em>"Follow these instructions for the rest of this chat. Start now."</em></li>
 <li>Do your testing in that same chat. If you refine the instructions, start a fresh chat and paste the new version.</li>
 </ol>
-<p>This won't remember your setup next time, which is one of the differences the lesson describes. Mention it in your reflection.</p>
+<p>This won't remember your setup next time, which is one of the differences the lesson describes. Mention it in your reflection. (Gemini's <strong>Agent</strong> tab works this way too if you paste instructions into it.)</p>
 </div>
 </section>
 
@@ -166,8 +171,8 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 <span class="step-badge" aria-hidden="true">Step 2</span>
 <h2 id="step2-heading">Name Your Agent</h2>
 <ul>
-<li><strong>Name:</strong> <code>Weekend Scout – [Your First Name]</code>, for example <em>Weekend Scout – Alex</em></li>
-<li><strong>Description</strong> (if your tool asks for one): <em>Plans affordable, fun local hangouts that fit my budget, age and transportation.</em></li>
+<li><strong>Name:</strong> <code>Weekend Scout [Your First Name]</code>, for example <em>Weekend Scout Alex</em>. Gemini may reformat it automatically, for example to <code>weekend-scout-alex</code>. That's fine.</li>
+<li><strong>Description:</strong> <em>Plans affordable, fun local hangouts in Las Vegas that fit my budget, age and transportation.</em> (Gemini uses the description to recognize when your skill is useful, so make it clear.)</li>
 </ul>
 </section>
 
@@ -195,7 +200,7 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 </ol>
 <button type="button" class="copy-btn" id="copyTemplate">Copy template</button>
 </div>
-<p>Click <strong>Save</strong> (Gemini) or <strong>Create bot</strong> (Poe) when you're done.</p>
+<p>Click <strong>Create</strong> at the top of the skill (Gemini) or <strong>Create bot</strong> (Poe) when you're done.</p>
 <div class="warning" role="note">
 <p><strong>Privacy:</strong> use your side of town, not your home address. Don't include passwords, ID numbers or your friends' full names anywhere in your agent or your test chats.</p>
 </div>
@@ -206,11 +211,11 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 <h2 id="step4-heading">Test and Audit Your Agent</h2>
 <p>AI agents don't always follow their rules on the first try. Your job is to test yours and catch its mistakes, the same way you checked AI work earlier in this unit.</p>
 <ol>
-<li>Start a chat with your agent by typing <em>"Hi"</em> or <em>"Plan my weekend."</em></li>
+<li>Start your agent. <strong>Gemini:</strong> open a <strong>new chat</strong>, type <code>/</code> (or <code>@</code>), choose your Weekend Scout skill, then type <em>"Plan my weekend."</em> <strong>Poe:</strong> open your bot and type <em>"Hi."</em></li>
 <li><strong>Check rule #1:</strong> did it ask who is hanging out, the energy level and the budget <em>before</em> suggesting anything?</li>
 <li>Reply with a realistic scenario, for example: <em>"Me and 2 friends, chill vibe, $15 max per person."</em></li>
 <li><strong>Audit every suggestion</strong> using the checklist below. Look places up yourself; don't take the agent's word for it.</li>
-<li><strong>Refine:</strong> if it broke any rule, edit its instructions to make that rule clearer or stricter, save, and test again with the same scenario.</li>
+<li><strong>Refine:</strong> if it broke any rule, edit its instructions to make that rule clearer or stricter (Gemini: open the skill from the Skills page), save, and test again with the same scenario in a new chat.</li>
 </ol>
 <table class="task-table" aria-label="Audit checklist">
 <thead>
