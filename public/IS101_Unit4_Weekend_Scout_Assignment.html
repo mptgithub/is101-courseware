@@ -126,7 +126,7 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 <div class="highlight" role="note">
 <p><strong>Not the "Agent" tab.</strong> Gemini also has an <strong>Agent</strong> tab in its side menu. That is a different, action-taking assistant (see the lesson). Pasting your instructions there only sets rules for that one conversation; it doesn't save them. For this assignment, create a <strong>skill</strong> as shown in Step 1.</p>
 </div>
-<p style="font-size:13px;color:var(--text-muted)">AI apps change their menus often. If a label below doesn't match what you see, look for <strong>Skills</strong> in Gemini's side menu.</p>
+<p style="font-size:13px;color:var(--text-muted)">AI apps change their menus often. If a label below doesn't match what you see, look for <strong>Skills</strong> under Gemini's <strong>Customize</strong> menu.</p>
 <div class="warning" role="note">
 <p><strong>Under 18, or can't use Gemini?</strong> Use one of the alternatives in Step 1 instead. The assignment and what you submit stay the same.</p>
 </div>
@@ -143,8 +143,9 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 <div class="tool-panel" id="panel-gems" role="tabpanel" aria-labelledby="tab-gems">
 <ol>
 <li>On a computer, go to <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> and sign in with your personal Google account.</li>
-<li>In the left side menu, click <strong>Customize</strong>, then <strong>Skills</strong>. (If you don't see Customize, click <strong>More</strong> first.)</li>
-<li>Near the top of the Skills page, click <strong>Create</strong>, then <strong>Create manually</strong>. You'll see boxes for the skill's <strong>Name</strong>, <strong>Description</strong> and <strong>Instructions</strong>.</li>
+<li>In the left side menu, click <strong>Customize</strong>. (If you don't see it, click <strong>More</strong> first.)</li>
+<li>At the top of the Customize page, click the <strong>Skills</strong> tab (next to Discover and Connectors).</li>
+<li>Click the <strong>Create</strong> button on the right, then choose <strong>Create manually</strong>. A form opens with three boxes: <strong>Name</strong>, <strong>Description</strong> and <strong>Instructions</strong>, plus a blue <strong>Create</strong> button at the top.</li>
 </ol>
 <p>(There is also a <strong>Create with Gemini</strong> option that drafts a skill for you. Don't use it here: writing the instructions yourself is the point of the assignment.)</p>
 </div>
@@ -171,15 +172,15 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 <span class="step-badge" aria-hidden="true">Step 2</span>
 <h2 id="step2-heading">Name Your Agent</h2>
 <ul>
-<li><strong>Name:</strong> <code>Weekend Scout [Your First Name]</code>, for example <em>Weekend Scout Alex</em>. Gemini may reformat it automatically, for example to <code>weekend-scout-alex</code>. That's fine.</li>
-<li><strong>Description:</strong> <em>Plans affordable, fun local hangouts in Las Vegas that fit my budget, age and transportation.</em> (Gemini uses the description to recognize when your skill is useful, so make it clear.)</li>
+<li><strong>Name:</strong> <code>weekend-scout-[your-first-name]</code>, for example <code>weekend-scout-alex</code>. Gemini skill names use lowercase words joined by hyphens.</li>
+<li><strong>Description:</strong> <em>Use when I ask to plan my weekend or a hangout with friends. Plans affordable, fun local hangouts in Las Vegas that fit my budget, age and transportation.</em> (Gemini reads the description to decide when your skill applies, so say both what it does and when to use it.)</li>
 </ul>
 </section>
 
 <section class="section" aria-labelledby="step3-heading">
 <span class="step-badge" aria-hidden="true">Step 3</span>
 <h2 id="step3-heading">Write Its Instructions (the Agent's "Brain")</h2>
-<p>Copy the template below into the <strong>Instructions</strong> box. Then replace every highlighted <span style="background:#f3ecfa;padding:0 4px;border-radius:4px;font-weight:600">[bracketed]</span> item with details from your real life. Notice the three building blocks: the role, your constraints (its knowledge), and how it should interact with you (its rules).</p>
+<p>Copy the template below into the <strong>Instructions</strong> box (in Poe, the prompt box). Then replace every highlighted <span style="background:#f3ecfa;padding:0 4px;border-radius:4px;font-weight:600">[bracketed]</span> item with details from your real life. Notice the three building blocks: the role, your constraints (its knowledge), and how it should interact with you (its rules).</p>
 <div class="prompt-box" id="agentTemplate">
 <span class="prompt-label">Agent instructions template</span>
 <p><strong>Role:</strong> You are a creative, budget-savvy local hangout planner for a college student and their friends in Las Vegas.</p>
