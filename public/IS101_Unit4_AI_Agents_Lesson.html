@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Chatbots to Teammates: What Is an AI Agent? | Introduction to Computing</title>
+<style>
+:root {
+  --purple: #3b1264;
+  --purple-light: #7e22ce;
+  --purple-accent: #9333ea;
+  --lilac: #d8b4fe;
+  --cream: #f7f2ea;
+  --cream-dark: #e8e2d6;
+  --text: #2a2520;
+  --text-mid: #5a5243;
+  --text-muted: #6B6354;
+  --border: #d6cfc3;
+  --white: #ffffff;
+  --radius: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
+.skip-link { position: absolute; top: -40px; left: 0; background: var(--purple); color: var(--white); padding: 8px 16px; z-index: 1000; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; transition: top 0.2s; }
+.skip-link:focus { top: 0; }
+header { background: var(--purple); color: var(--white); padding: 24px 0; }
+.container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+header .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 4px; }
+header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+header p { font-size: 13px; color: #efe6f8; }
+main { padding: 32px 0 48px; }
+.section { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px; }
+h2 { font-size: 17px; color: var(--purple-light); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--cream-dark); }
+h3 { font-size: 15px; color: var(--text); margin: 16px 0 6px; }
+p { margin-bottom: 12px; font-size: 15px; }
+ul, ol { margin: 8px 0 12px 24px; font-size: 15px; }
+li { margin-bottom: 6px; }
+.highlight { background: #f3ecfa; border-left: 4px solid var(--purple-accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.highlight p:last-child, .warning p:last-child { margin-bottom: 0; }
+.warning { background: #fdf1e8; border-left: 4px solid #c9702e; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.step-badge { display: inline-block; background: var(--purple-light); color: var(--white); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
+.prompt-box { background: var(--purple); color: var(--white); border-radius: 8px; padding: 20px 22px; margin: 14px 0; font-size: 14.5px; line-height: 1.7; }
+.prompt-box .prompt-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 8px; }
+.prompt-box p, .prompt-box li { color: var(--white); }
+.prompt-box p { margin-bottom: 10px; }
+.prompt-box ul, .prompt-box ol { margin: 4px 0 12px 22px; font-size: 14.5px; }
+.prompt-box .fill { background: rgba(216,180,254,0.18); color: #f3e8ff; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.prompt-box strong { color: #f3e8ff; }
+.copy-btn { margin-top: 4px; background: var(--white); color: var(--purple); border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.copy-btn:hover { background: #f3ecfa; }
+.paragraph-guide { background: var(--cream); border-radius: 8px; padding: 16px 20px; margin: 8px 0 12px; }
+.paragraph-guide h3 { color: var(--purple-light); margin-top: 0; }
+.paragraph-guide p:last-child { margin-bottom: 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.card { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.card .card-icon { font-size: 26px; line-height: 1; margin-bottom: 6px; display: block; }
+.card h3 { margin: 0 0 4px; color: var(--purple-light); }
+.card .card-sub { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+.card p { font-size: 14px; margin-bottom: 0; }
+.blocks { display: grid; gap: 12px; margin: 14px 0; }
+.block { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; background: var(--cream); border-radius: 10px; padding: 14px 16px; }
+.block .num { width: 40px; height: 40px; border-radius: 50%; background: var(--purple-light); color: var(--white); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+.block h3 { margin: 2px 0 4px; color: var(--purple-light); }
+.block p { font-size: 14px; margin-bottom: 6px; }
+.block .example { font-size: 13.5px; color: var(--text-mid); font-style: italic; margin-bottom: 0; }
+.task-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.task-table th { background: var(--purple-light); color: var(--white); padding: 8px 10px; text-align: left; font-weight: 600; }
+.task-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.task-table tr:nth-child(even) td { background: #f9f6f1; }
+.tool-tabs { display: flex; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+.tool-tabs button { background: var(--cream); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tool-tabs button[aria-selected="true"] { background: var(--purple-light); color: var(--white); }
+.tool-panel { border: 1px solid var(--border); border-radius: 0 10px 10px 10px; padding: 14px 18px 4px; margin-top: 8px; }
+.tool-panel[hidden] { display: none; }
+a { color: var(--purple-light); text-decoration: underline; }
+a:hover { color: var(--purple-accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--purple-accent); outline-offset: 2px; }
+.back-link { display: inline-block; margin-bottom: 20px; font-size: 14px; text-decoration: none; color: var(--text-mid); }
+.back-link:hover { color: var(--purple-light); }
+.checklist { list-style: none; margin-left: 0; }
+.checklist li { padding-left: 26px; position: relative; }
+.checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--purple-light); font-size: 16px; }
+.next-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.btn { display: inline-block; background: var(--purple-light); color: var(--white); text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 8px; }
+.btn:hover { background: var(--purple); color: var(--white); }
+.btn.secondary { background: var(--white); color: var(--purple-light); border: 2px solid var(--purple-light); }
+.btn.secondary:hover { background: #f3ecfa; color: var(--purple); }
+footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); }
+code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.5px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } .task-table { display: block; overflow-x: auto; } }
+@media print { body { background: white; } .section { border: 1px solid #ccc; break-inside: avoid; } .back-link, .next-nav, .copy-btn, .tool-tabs { display: none; } .tool-panel[hidden] { display: block; } header { background: white; color: black; border-bottom: 2px solid black; } header .eyebrow, header p { color: #333; } .prompt-box { background: white; color: black; border: 1px solid black; } .prompt-box p, .prompt-box li, .prompt-box strong, .prompt-box .prompt-label { color: black; } }
+</style>
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<header role="banner">
+<div class="container">
+<div class="eyebrow">Unit 4 · Topic 2: AI Agents · Step 1 of 2</div>
+<h1>From Chatbots to Teammates: What Is an AI Agent?</h1>
+<p>Introduction to Computing · Unit 4 · Lesson</p>
+</div>
+</header>
+
+<main id="mainContent" class="container">
+
+<a href="IS101_START_HERE_06132026_0957.html" class="back-link" aria-label="Back to courseware home">← Back to Courseware</a>
+
+<section class="section" aria-labelledby="why-heading">
+<h2 id="why-heading">Why This Matters</h2>
+<p>So far you have used AI the way most people do: you type a question, it answers, and the next time you open it you start from scratch. That works, but it means re-explaining yourself every time, and it leaves all of the checking up to you.</p>
+<p>AI is moving from <strong>tools you ask</strong> to <strong>assistants you set up</strong>. In this lesson you'll learn what an AI agent is, why people build them, and the three building blocks every simple agent is made of. In the next step you'll build one yourself.</p>
+</section>
+
+<section class="section" aria-labelledby="what-heading">
+<h2 id="what-heading">1. Chatbot vs. Agent: The Intern Analogy</h2>
+<div class="two-col">
+<div class="card">
+<span class="card-icon" aria-hidden="true">💬</span>
+<div class="card-sub">Standard AI chatbot</div>
+<h3>A smart encyclopedia</h3>
+<p>You ask one question and get one answer. When you close the tab, it forgets who you are, so you have to repeat your background and your rules every time.</p>
+</div>
+<div class="card">
+<span class="card-icon" aria-hidden="true">🧑‍💼</span>
+<div class="card-sub">AI agent</div>
+<h3>A specialist intern</h3>
+<p>You hire it for one job and give it a role, rules and your personal details <em>once</em>. From then on it knows its job, asks you the right questions first, and follows the same process every time.</p>
+</div>
+</div>
+<div class="highlight" role="note">
+<p><strong>A note on the word "agent."</strong> In the tech industry, the most advanced agents can also <em>take actions</em> for you, such as browsing websites, filling in forms or booking a table. What you will build is the first step on that path: a custom assistant with a fixed role, rules and memory of your situation. The habits you practice here, giving clear instructions and checking the results, are exactly what more powerful agents need too.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="use-heading">
+<h2 id="use-heading">2. Why Would You Use One?</h2>
+<ul>
+<li><strong>Stop repeating yourself.</strong> Instead of typing a paragraph of background every time, the agent already knows your budget, location, schedule or limits.</li>
+<li><strong>Consistency and guardrails.</strong> You can tell an agent what <em>not</em> to do, such as "Never suggest 21+ venues" or "Never suggest places that charge for parking."</li>
+<li><strong>Multi-step thinking.</strong> Instead of guessing what you want, a well-built agent interviews you first, checks its rules, and then gives you a tailored result.</li>
+</ul>
+</section>
+
+<section class="section" aria-labelledby="how-heading">
+<h2 id="how-heading">3. How Does One Work? The Three Building Blocks</h2>
+<p>Every simple no-code AI agent is built from three parts. When you build yours, you'll write all three into its instructions.</p>
+<div class="blocks">
+<div class="block">
+<div class="num" aria-hidden="true">1</div>
+<div>
+<h3>Role and persona: who it is</h3>
+<p>One or two sentences that tell the AI what job it has and who it is working for.</p>
+<p class="example">"You are a budget-savvy local hangout planner for a college student."</p>
+</div>
+</div>
+<div class="block">
+<div class="num" aria-hidden="true">2</div>
+<div>
+<h3>Instructions and rules: how it behaves</h3>
+<p>The steps it must follow and the lines it must not cross. Clear, specific rules make an agent reliable; vague ones make it guess.</p>
+<p class="example">"Ask me who is hanging out first. Give me 3 plans under $20. Never suggest 21+ clubs."</p>
+</div>
+</div>
+<div class="block">
+<div class="num" aria-hidden="true">3</div>
+<div>
+<h3>Knowledge and context: what it knows</h3>
+<p>The facts about your situation that you build into its setup, so it never has to ask again.</p>
+<p class="example">Your side of town, whether you have a car, and the kinds of food and activities you like.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section" aria-labelledby="supervise-heading">
+<h2 id="supervise-heading">4. You Are Still the Supervisor</h2>
+<p>Remember Unit 1: language models predict likely text, and they can be confidently wrong. Giving an AI a role and rules does not change that. An agent can ignore a rule, invent a place that doesn't exist, or get a price wrong, and it will sound just as sure of itself.</p>
+<p>That is why building an agent always comes with a second job: <strong>testing and auditing it</strong>. You check its answers against your rules and against the real world, find where it slipped, and tighten your instructions. Real teams that use AI agents at work do exactly the same thing.</p>
+<div class="warning" role="note">
+<p><strong>Protect your privacy.</strong> An agent only needs general facts to be useful. Use your side of town, not your home address, and never put passwords, ID numbers or other people's personal details into an AI tool.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="check-heading">
+<h2 id="check-heading">Check Your Understanding</h2>
+<p>Before you move on, make sure you can answer these in your own words:</p>
+<ol>
+<li>What is the main difference between asking a chatbot a question and using an agent you set up?</li>
+<li>What are the three building blocks of a simple AI agent? Give an example of each.</li>
+<li>Why do you still need to check an agent's answers, even after you've given it clear rules?</li>
+</ol>
+<div class="next-nav">
+<a class="btn secondary" href="IS101_START_HERE_06132026_0957.html">← Back to Courseware</a>
+<a class="btn" href="IS101_Unit4_Weekend_Scout_Assignment.html">Next: Build Your Agent →</a>
+</div>
+</section>
+
+</main>
+
+<footer>
+<p>© Dr. Mark Taormino &middot; All Rights Reserved</p>
+</footer>
+
+</body>
+
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build and Audit Your Weekend Scout AI Agent | Introduction to Computing</title>
+<style>
+:root {
+  --purple: #3b1264;
+  --purple-light: #7e22ce;
+  --purple-accent: #9333ea;
+  --lilac: #d8b4fe;
+  --cream: #f7f2ea;
+  --cream-dark: #e8e2d6;
+  --text: #2a2520;
+  --text-mid: #5a5243;
+  --text-muted: #6B6354;
+  --border: #d6cfc3;
+  --white: #ffffff;
+  --radius: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
+.skip-link { position: absolute; top: -40px; left: 0; background: var(--purple); color: var(--white); padding: 8px 16px; z-index: 1000; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; transition: top 0.2s; }
+.skip-link:focus { top: 0; }
+header { background: var(--purple); color: var(--white); padding: 24px 0; }
+.container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+header .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 4px; }
+header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+header p { font-size: 13px; color: #efe6f8; }
+main { padding: 32px 0 48px; }
+.section { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px; }
+h2 { font-size: 17px; color: var(--purple-light); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--cream-dark); }
+h3 { font-size: 15px; color: var(--text); margin: 16px 0 6px; }
+p { margin-bottom: 12px; font-size: 15px; }
+ul, ol { margin: 8px 0 12px 24px; font-size: 15px; }
+li { margin-bottom: 6px; }
+.highlight { background: #f3ecfa; border-left: 4px solid var(--purple-accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.highlight p:last-child, .warning p:last-child { margin-bottom: 0; }
+.warning { background: #fdf1e8; border-left: 4px solid #c9702e; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.step-badge { display: inline-block; background: var(--purple-light); color: var(--white); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
+.prompt-box { background: var(--purple); color: var(--white); border-radius: 8px; padding: 20px 22px; margin: 14px 0; font-size: 14.5px; line-height: 1.7; }
+.prompt-box .prompt-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 8px; }
+.prompt-box p, .prompt-box li { color: var(--white); }
+.prompt-box p { margin-bottom: 10px; }
+.prompt-box ul, .prompt-box ol { margin: 4px 0 12px 22px; font-size: 14.5px; }
+.prompt-box .fill { background: rgba(216,180,254,0.18); color: #f3e8ff; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.prompt-box strong { color: #f3e8ff; }
+.copy-btn { margin-top: 4px; background: var(--white); color: var(--purple); border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.copy-btn:hover { background: #f3ecfa; }
+.paragraph-guide { background: var(--cream); border-radius: 8px; padding: 16px 20px; margin: 8px 0 12px; }
+.paragraph-guide h3 { color: var(--purple-light); margin-top: 0; }
+.paragraph-guide p:last-child { margin-bottom: 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.card { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.card .card-icon { font-size: 26px; line-height: 1; margin-bottom: 6px; display: block; }
+.card h3 { margin: 0 0 4px; color: var(--purple-light); }
+.card .card-sub { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+.card p { font-size: 14px; margin-bottom: 0; }
+.blocks { display: grid; gap: 12px; margin: 14px 0; }
+.block { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; background: var(--cream); border-radius: 10px; padding: 14px 16px; }
+.block .num { width: 40px; height: 40px; border-radius: 50%; background: var(--purple-light); color: var(--white); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+.block h3 { margin: 2px 0 4px; color: var(--purple-light); }
+.block p { font-size: 14px; margin-bottom: 6px; }
+.block .example { font-size: 13.5px; color: var(--text-mid); font-style: italic; margin-bottom: 0; }
+.task-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.task-table th { background: var(--purple-light); color: var(--white); padding: 8px 10px; text-align: left; font-weight: 600; }
+.task-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.task-table tr:nth-child(even) td { background: #f9f6f1; }
+.tool-tabs { display: flex; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+.tool-tabs button { background: var(--cream); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tool-tabs button[aria-selected="true"] { background: var(--purple-light); color: var(--white); }
+.tool-panel { border: 1px solid var(--border); border-radius: 0 10px 10px 10px; padding: 14px 18px 4px; margin-top: 8px; }
+.tool-panel[hidden] { display: none; }
+a { color: var(--purple-light); text-decoration: underline; }
+a:hover { color: var(--purple-accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--purple-accent); outline-offset: 2px; }
+.back-link { display: inline-block; margin-bottom: 20px; font-size: 14px; text-decoration: none; color: var(--text-mid); }
+.back-link:hover { color: var(--purple-light); }
+.checklist { list-style: none; margin-left: 0; }
+.checklist li { padding-left: 26px; position: relative; }
+.checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--purple-light); font-size: 16px; }
+.next-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.btn { display: inline-block; background: var(--purple-light); color: var(--white); text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 8px; }
+.btn:hover { background: var(--purple); color: var(--white); }
+.btn.secondary { background: var(--white); color: var(--purple-light); border: 2px solid var(--purple-light); }
+.btn.secondary:hover { background: #f3ecfa; color: var(--purple); }
+footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); }
+code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.5px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } .task-table { display: block; overflow-x: auto; } }
+@media print { body { background: white; } .section { border: 1px solid #ccc; break-inside: avoid; } .back-link, .next-nav, .copy-btn, .tool-tabs { display: none; } .tool-panel[hidden] { display: block; } header { background: white; color: black; border-bottom: 2px solid black; } header .eyebrow, header p { color: #333; } .prompt-box { background: white; color: black; border: 1px solid black; } .prompt-box p, .prompt-box li, .prompt-box strong, .prompt-box .prompt-label { color: black; } }
+</style>
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<header role="banner">
+<div class="container">
+<div class="eyebrow">Unit 4 · Topic 2: AI Agents · Step 2 of 2</div>
+<h1>Build and Audit Your Personal "Weekend Scout" AI Agent</h1>
+<p>Introduction to Computing · Unit 4 · AI Agent Assignment</p>
+</div>
+</header>
+
+<main id="mainContent" class="container">
+
+<a href="IS101_START_HERE_06132026_0957.html" class="back-link" aria-label="Back to courseware home">← Back to Courseware</a>
+
+<section class="section" aria-labelledby="objective-heading">
+<h2 id="objective-heading">Objective</h2>
+<p>Move beyond one-off prompting by designing, building and testing your own AI agent. Your agent will solve a real everyday problem: planning fun, affordable weekend hangouts in Las Vegas that fit your exact budget, age and transportation limits.</p>
+<p>Building it is only half the job. You will also <strong>audit</strong> it: check whether it really follows your rules, catch its mistakes, and improve its instructions.</p>
+<div class="highlight" role="note">
+<p><strong>Haven't done the lesson yet?</strong> Read <a href="IS101_Unit4_AI_Agents_Lesson.html">From Chatbots to Teammates</a> first. It explains the three building blocks you'll use below.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="tool-heading">
+<h2 id="tool-heading">Tool You'll Use</h2>
+<p><strong>Google Gemini Gems</strong>, free with a personal Google account. A Gem is a custom version of Gemini that keeps a role and set of instructions you write once.</p>
+<ul>
+<li>You must <strong>create</strong> your Gem on a computer at <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a>. You can chat with it on your phone afterwards.</li>
+<li>Use a <strong>personal</strong> Google account. School or work Google accounts sometimes have Gems turned off.</li>
+<li>Free Gems are available to users 18 and older.</li>
+</ul>
+<div class="warning" role="note">
+<p><strong>Under 18, or can't use Gemini?</strong> Use one of the alternatives in Step 1 instead. The assignment and what you submit stay the same.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="step1-heading">
+<span class="step-badge" aria-hidden="true">Step 1</span>
+<h2 id="step1-heading">Open the Agent Builder</h2>
+<div class="tool-tabs" role="tablist" aria-label="Choose your tool">
+<button role="tab" id="tab-gems" aria-selected="true" aria-controls="panel-gems">Gemini Gems (recommended)</button>
+<button role="tab" id="tab-poe" aria-selected="false" aria-controls="panel-poe" tabindex="-1">Alternative: Poe</button>
+<button role="tab" id="tab-any" aria-selected="false" aria-controls="panel-any" tabindex="-1">Alternative: any free chatbot</button>
+</div>
+<div class="tool-panel" id="panel-gems" role="tabpanel" aria-labelledby="tab-gems">
+<ol>
+<li>On a computer, go to <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> and sign in with your personal Google account.</li>
+<li>In the left side panel, open <strong>Gems</strong> (it may be labeled <strong>Explore Gems</strong> or <strong>Gem manager</strong>).</li>
+<li>Click <strong>New Gem</strong>. You'll see a box for the Gem's name and a larger box for its <strong>Instructions</strong>, with a preview chat beside it where you can test as you go.</li>
+</ol>
+</div>
+<div class="tool-panel" id="panel-poe" role="tabpanel" aria-labelledby="tab-poe" hidden>
+<ol>
+<li>Go to <a href="https://poe.com" target="_blank" rel="noopener">poe.com</a> and sign in with a free account.</li>
+<li>Click <strong>Create a bot</strong> in the left sidebar and choose a prompt bot.</li>
+<li>Leave the base bot on a free model. Paste your instructions (Step 3) into the prompt box.</li>
+</ol>
+<p><strong>Heads-up:</strong> Poe's free plan gives only a small daily allowance of messages. Plan your tests so you don't run out halfway through, or spread them over two days.</p>
+</div>
+<div class="tool-panel" id="panel-any" role="tabpanel" aria-labelledby="tab-any" hidden>
+<p>If you can't create a saved agent, you can still do this assignment in any free chatbot (ChatGPT, Copilot, Claude and others):</p>
+<ol>
+<li>Start a <strong>new</strong> chat.</li>
+<li>Paste your full instructions from Step 3 as your first message, followed by: <em>"Follow these instructions for the rest of this chat. Start now."</em></li>
+<li>Do your testing in that same chat. If you refine the instructions, start a fresh chat and paste the new version.</li>
+</ol>
+<p>This won't remember your setup next time, which is one of the differences the lesson describes. Mention it in your reflection.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="step2-heading">
+<span class="step-badge" aria-hidden="true">Step 2</span>
+<h2 id="step2-heading">Name Your Agent</h2>
+<ul>
+<li><strong>Name:</strong> <code>Weekend Scout – [Your First Name]</code>, for example <em>Weekend Scout – Alex</em></li>
+<li><strong>Description</strong> (if your tool asks for one): <em>Plans affordable, fun local hangouts that fit my budget, age and transportation.</em></li>
+</ul>
+</section>
+
+<section class="section" aria-labelledby="step3-heading">
+<span class="step-badge" aria-hidden="true">Step 3</span>
+<h2 id="step3-heading">Write Its Instructions (the Agent's "Brain")</h2>
+<p>Copy the template below into the <strong>Instructions</strong> box. Then replace every highlighted <span style="background:#f3ecfa;padding:0 4px;border-radius:4px;font-weight:600">[bracketed]</span> item with details from your real life. Notice the three building blocks: the role, your constraints (its knowledge), and how it should interact with you (its rules).</p>
+<div class="prompt-box" id="agentTemplate">
+<span class="prompt-label">Agent instructions template</span>
+<p><strong>Role:</strong> You are a creative, budget-savvy local hangout planner for a college student and their friends in Las Vegas.</p>
+<p><strong>My personal constraints:</strong></p>
+<ul>
+<li>Location: <span class="fill">[your side of town, e.g., Henderson, Summerlin, North Las Vegas]</span></li>
+<li>Age rule: Everything must be <span class="fill">[18+ or all-ages]</span> friendly. Strictly NO 21+ bars, casinos or clubs.</li>
+<li>Budget limit: Under <span class="fill">[$ amount, e.g., $20]</span> per person in total, including food and activities.</li>
+<li>Transportation: <span class="fill">[choose one: "I have a car, so places within a 20-minute drive are fine, but parking must be free" OR "I take the bus or walk, so everything must be easy to reach without a car"]</span></li>
+<li>Our vibe: We like <span class="fill">[2–3 things you actually enjoy, e.g., cheap tacos, arcades, thrift shopping, coffee shops, scenic overlooks, bowling]</span>. Nothing touristy or overpriced.</li>
+</ul>
+<p><strong>How to interact with me:</strong></p>
+<ol>
+<li>Whenever I start a chat, immediately ask me: "Who is hanging out this weekend, what's the energy level (chill or active), and how much can everyone spend?"</li>
+<li>Wait for my reply. Do not suggest any plans yet.</li>
+<li>Once I reply, give me 3 distinct hangout plans that strictly follow my constraints.</li>
+<li>For each plan, include: the activity, where to eat cheaply nearby, the estimated cost per person, and a parking or transit tip.</li>
+</ol>
+<button type="button" class="copy-btn" id="copyTemplate">Copy template</button>
+</div>
+<p>Click <strong>Save</strong> (Gemini) or <strong>Create bot</strong> (Poe) when you're done.</p>
+<div class="warning" role="note">
+<p><strong>Privacy:</strong> use your side of town, not your home address. Don't include passwords, ID numbers or your friends' full names anywhere in your agent or your test chats.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="step4-heading">
+<span class="step-badge" aria-hidden="true">Step 4</span>
+<h2 id="step4-heading">Test and Audit Your Agent</h2>
+<p>AI agents don't always follow their rules on the first try. Your job is to test yours and catch its mistakes, the same way you checked AI work earlier in this unit.</p>
+<ol>
+<li>Start a chat with your agent by typing <em>"Hi"</em> or <em>"Plan my weekend."</em></li>
+<li><strong>Check rule #1:</strong> did it ask who is hanging out, the energy level and the budget <em>before</em> suggesting anything?</li>
+<li>Reply with a realistic scenario, for example: <em>"Me and 2 friends, chill vibe, $15 max per person."</em></li>
+<li><strong>Audit every suggestion</strong> using the checklist below. Look places up yourself; don't take the agent's word for it.</li>
+<li><strong>Refine:</strong> if it broke any rule, edit its instructions to make that rule clearer or stricter, save, and test again with the same scenario.</li>
+</ol>
+<table class="task-table" aria-label="Audit checklist">
+<thead>
+<tr><th scope="col">Check</th><th scope="col">What to look for</th></tr>
+</thead>
+<tbody>
+<tr><td>Does it exist?</td><td>Search for each place it named. Is it real, open, and where the agent says it is?</td></tr>
+<tr><td>Age rule</td><td>Did it suggest anything 21+, or inside a casino?</td></tr>
+<tr><td>Budget</td><td>Do the real prices, food included, fit under your limit? Are its cost estimates realistic?</td></tr>
+<tr><td>Transportation</td><td>Free parking really free? Bus route really reasonable? Watch for spots on the Strip with $20 parking.</td></tr>
+<tr><td>Process</td><td>Did it give exactly 3 plans, each with all four parts (activity, food, cost, parking/transit tip)?</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="section" aria-labelledby="submit-heading">
+<span class="step-badge" aria-hidden="true">Step 5</span>
+<h2 id="submit-heading">What to Submit</h2>
+<p>Submit one document to Canvas (or paste into the Canvas text box) containing:</p>
+<ul class="checklist">
+<li><strong>Your final instructions:</strong> the complete instructions you gave your agent, after any refinements.</li>
+<li><strong>Your test conversation:</strong> copy and paste (or screenshot) the chat showing your test scenario and the 3 plans your agent produced. If you refined the agent, include the conversation from before <em>and</em> after the change.</li>
+<li><strong>Your audit reflection</strong> (3–5 sentences):
+<ul>
+<li>Did your agent follow all of your constraints on the first try, or did it break a rule or invent something? Give a specific example.</li>
+<li>What specific change did you make (or would you make) to its instructions to make it more reliable?</li>
+</ul>
+</li>
+</ul>
+</section>
+
+<section class="section" aria-labelledby="tips-heading">
+<h2 id="tips-heading">Tips for Success</h2>
+<ul>
+<li><strong>Specific beats vague.</strong> "Under $20 per person including food" works better than "cheap."</li>
+<li><strong>Say what NOT to do.</strong> Agents follow "never" rules more reliably when you state them plainly.</li>
+<li><strong>Test the same scenario twice.</strong> AI answers vary from run to run. If a rule only holds sometimes, it isn't reliable yet.</li>
+<li><strong>A broken rule is not a failed assignment.</strong> Catching it and fixing it is the point. Your reflection is where you show that thinking.</li>
+</ul>
+<div class="next-nav">
+<a class="btn secondary" href="IS101_Unit4_AI_Agents_Lesson.html">← Back to the Lesson</a>
+<a class="btn" href="IS101_START_HERE_06132026_0957.html">Back to Courseware</a>
+</div>
+</section>
+
+</main>
+
+<footer>
+<p>© Dr. Mark Taormino &middot; All Rights Reserved</p>
+</footer>
+
+<script>
+(function(){
+  // Tool tabs (keyboard: arrow keys move between tabs)
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tool-tabs [role="tab"]'));
+  function select(t){
+    tabs.forEach(function(b){
+      var on = b === t;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+    t.focus();
+  }
+  tabs.forEach(function(b, i){
+    b.addEventListener('click', function(){ select(b); });
+    b.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight') { e.preventDefault(); select(tabs[(i+1) % tabs.length]); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); select(tabs[(i-1+tabs.length) % tabs.length]); }
+    });
+  });
+  // Copy template as plain text
+  var btn = document.getElementById('copyTemplate');
+  btn.addEventListener('click', function(){
+    var box = document.getElementById('agentTemplate').cloneNode(true);
+    box.querySelectorAll('.prompt-label, .copy-btn').forEach(function(n){ n.remove(); });
+    var lines = [];
+    box.childNodes.forEach(function(n){
+      if (n.nodeType !== 1) return;
+      if (n.tagName === 'UL') n.querySelectorAll('li').forEach(function(li){ lines.push('- ' + li.textContent.trim()); });
+      else if (n.tagName === 'OL') n.querySelectorAll('li').forEach(function(li, k){ lines.push((k+1) + '. ' + li.textContent.trim()); });
+      else lines.push(n.textContent.trim());
+    });
+    var text = lines.join('\n');
+    function done(){ btn.textContent = 'Copied ✓'; setTimeout(function(){ btn.textContent = 'Copy template'; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    else fallback();
+    function fallback(){ var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done(); }
+  });
+})();
+</script>
+</body>
+
+</html>
