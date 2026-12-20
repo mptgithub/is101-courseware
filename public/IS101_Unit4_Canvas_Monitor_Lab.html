@@ -242,6 +242,7 @@ This finds Canvas submission emails and your own "Submitted:" emails from the la
 </li>
 <li><strong>Insert the live data:</strong> delete each highlighted bracket and, in its place, click Zapier's <strong>+</strong> (insert data) button. For the first, choose Step 2's <strong>Summary</strong> (the assignment name) and <strong>Event Begins</strong> (the due time). For the second, choose Step 3's <strong>Subject</strong>.</li>
 <li>Click <strong>Continue</strong> → <strong>Test step</strong>. The AI should answer either <code>NONE</code> or a reminder.</li>
+<li><strong>Getting text-message alerts?</strong> Add one more rule to the end of the RULES: <em>"Keep your reminder message under 140 characters so it fits inside a single SMS text message."</em> (See the text-message section after Step 6.)</li>
 </ol>
 
 <h3>Step 5: The gatekeeper (filter)</h3>
@@ -254,12 +255,34 @@ This finds Canvas submission emails and your own "Submitted:" emails from the la
 <h3>Step 6: Send the alert (action)</h3>
 <ol>
 <li>Search for <strong>Gmail</strong>. Action event: <strong>Send Email</strong>.</li>
-<li><strong>To:</strong> your own Gmail address. <strong>Subject:</strong> <em>URGENT: Missing Canvas Assignment Due Tomorrow</em>. <strong>Body:</strong> click <strong>+</strong> and choose Step 4's <strong>AI response</strong>.</li>
+<li><strong>To:</strong> your own Gmail address. (Want a text message too? See <a href="#textAlerts">Get the alert as a text message</a> below.) <strong>Subject:</strong> <em>URGENT: Missing Canvas Assignment Due Tomorrow</em>. <strong>Body:</strong> click <strong>+</strong> and choose Step 4's <strong>AI response</strong>.</li>
 <li>Click <strong>Continue</strong> → <strong>Test step</strong> and check your inbox for the test alert.</li>
 <li>Click <strong>Publish</strong> (top right) to turn your agent on.</li>
 </ol>
+<h3 id="textAlerts">Optional: get the alert as a text message</h3>
+<p>Most phone numbers used to have a hidden email address: send an email to it and it arrives on the phone as a regular text (SMS). Real texting services (like Twilio or Zapier's SMS app) need paid accounts or business registration, so this email-to-text trick is the only free option. It still works on some carriers, but several have shut it down. Find yours below.</p>
+<table class="task-table" aria-label="Email-to-text addresses by carrier">
+<thead><tr><th scope="col">Carrier</th><th scope="col">Address format (example for 702-555-1234)</th><th scope="col">Status (December 2026)</th></tr></thead>
+<tbody>
+<tr><td>Verizon (and Visible, Straight Talk on Verizon)</td><td><code>7025551234@vtext.com</code></td><td>Still works but can be unreliable. Verizon is shutting it down by March 31, 2027.</td></tr>
+<tr><td>US Cellular</td><td><code>7025551234@email.uscc.net</code></td><td>May still work (US Cellular is now part of T-Mobile). Test it.</td></tr>
+<tr><td>AT&amp;T (and Cricket)</td><td><code>…@txt.att.net</code></td><td><strong>Shut down</strong> in June 2025. Use email or Discord/Slack instead.</td></tr>
+<tr><td>T-Mobile (and Metro, Mint Mobile)</td><td><code>…@tmomail.net</code></td><td><strong>Stopped working</strong> in late 2024. Use email or Discord/Slack instead.</td></tr>
+<tr><td>Boost Mobile</td><td>(none)</td><td><strong>Discontinued.</strong> Use email or Discord/Slack instead.</td></tr>
+</tbody>
+</table>
+<p><strong>How to set it up in Step 6:</strong></p>
+<ol>
+<li>In the <strong>To</strong> box, put <strong>both</strong> your Gmail address and your phone's text address, separated by a comma, for example: <code>yourname@gmail.com, 7025551234@vtext.com</code>. If the text never arrives, the email still does.</li>
+<li>Texts are limited to about 160 characters, and longer messages get chopped into pieces. Add this sentence to the end of the RULES in your Step 4 AI instructions: <em>"Keep your reminder message under 140 characters so it fits inside a single SMS text message."</em></li>
+<li>Click <strong>Test step</strong> in Step 6 and <strong>check that the text actually arrives</strong> on your phone. A carrier that has shut its gateway down gives no error: the message simply never shows up. If nothing arrives within a few minutes, use one of the options below.</li>
+</ol>
 <div class="highlight" role="note">
-<p><strong>Want it to feel like a text message?</strong> Install the Gmail app on your phone and turn on its notifications. (The old trick of emailing your phone number at your carrier's address no longer works on AT&amp;T or T-Mobile, and Verizon is retiring it.)</p>
+<p><strong>Other free ways to get a phone alert:</strong></p>
+<ul>
+<li><strong>Gmail app:</strong> install the Gmail app on your phone and turn on notifications. The email alert then pops up like a text.</li>
+<li><strong>Discord or Slack:</strong> if you use either app, choose <strong>Discord</strong> or <strong>Slack</strong> instead of Gmail in Step 6 and send the AI response to your own channel or messages. The app's notification reaches your phone with no carrier filtering.</li>
+</ul>
 </div>
 </section>
 
@@ -281,7 +304,7 @@ This finds Canvas submission emails and your own "Submitted:" emails from the la
 <ul class="checklist">
 <li><strong>Screenshot 1:</strong> your Google Calendar showing your imported Canvas assignments.</li>
 <li><strong>Screenshot 2:</strong> your Zapier editor showing all 6 steps connected, with the Zap published (switched on).</li>
-<li><strong>Screenshot 3:</strong> Step 4's AI answer, or the test alert email you received.</li>
+<li><strong>Screenshot 3:</strong> Step 4's AI answer, or the test alert email or text message you received.</li>
 <li><strong>Reflection</strong> (4–6 sentences) answering:
 <ul>
 <li>(a) What happens if your instructor posts an item with nothing to upload, such as an in-class discussion?</li>
@@ -296,7 +319,7 @@ This finds Canvas submission emails and your own "Submitted:" emails from the la
 <thead><tr><th scope="col">Criteria</th><th scope="col">Points</th><th scope="col">Expectations</th></tr></thead>
 <tbody>
 <tr><td>Canvas and calendar setup</td><td>20</td><td>Submission proof set up (Canvas notification or "Submitted:" emails) and Canvas calendar feed synced to Google Calendar (Screenshot 1).</td></tr>
-<tr><td>Complete 6-step AI workflow</td><td>40</td><td>All 6 steps (Schedule, Google Calendar, Gmail search, AI prompt, Filter, Send email) set up and published (Screenshot 2).</td></tr>
+<tr><td>Complete 6-step AI workflow</td><td>40</td><td>All 6 steps (Schedule, Google Calendar, Gmail search, AI prompt, Filter, Send email or text alert) set up and published (Screenshot 2).</td></tr>
 <tr><td>Successful test</td><td>20</td><td>Workflow tested with a valid AI comparison answer or a delivered alert (Screenshot 3).</td></tr>
 <tr><td>Critical-thinking reflection</td><td>20</td><td>Thoughtful, accurate answers about the false-alarm case, a practical fix, and the limits of relying on automation.</td></tr>
 </tbody>
