@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Build and Audit Your Weekend Scout AI Agent | Introduction to Computing</title>
+<title>Option A: Build and Audit Your Weekend Scout AI Agent | Introduction to Computing</title>
 <style>
 :root {
   --purple: #3b1264;
@@ -89,6 +89,10 @@ footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-m
 code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.5px; }
 @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } .task-table { display: block; overflow-x: auto; } }
 @media print { body { background: white; } .section { border: 1px solid #ccc; break-inside: avoid; } .back-link, .next-nav, .copy-btn, .tool-tabs { display: none; } .tool-panel[hidden] { display: block; } header { background: white; color: black; border-bottom: 2px solid black; } header .eyebrow, header p { color: #333; } .prompt-box { background: white; color: black; border: 1px solid black; } .prompt-box p, .prompt-box li, .prompt-box strong, .prompt-box .prompt-label { color: black; } }
+.dl-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: -6px 0 20px; }
+.dl-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--white); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+.dl-btn:hover { background: #f3ecfa; color: var(--purple); }
+@media print { .dl-bar, .skip-link { display: none; } }
 </style>
 </head>
 <body>
@@ -96,7 +100,7 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 
 <header role="banner">
 <div class="container">
-<div class="eyebrow">Unit 4 · Topic 2: AI Agents · Step 2 of 2</div>
+<div class="eyebrow">Unit 4 · Topic 2: AI Agents · Option A</div>
 <h1>Build and Audit Your Personal "Weekend Scout" AI Agent</h1>
 <p>Introduction to Computing · Unit 4 · AI Agent Assignment</p>
 </div>
@@ -104,7 +108,9 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 
 <main id="mainContent" class="container">
 
-<a href="IS101_START_HERE_06132026_0957.html" class="back-link" aria-label="Back to courseware home">← Back to Courseware</a>
+<a href="IS101_Unit4_AI_Agent_Options.html" class="back-link" aria-label="Back to the agent options">← Back to Agent Options</a>
+
+<div class="dl-bar" role="group" aria-label="Printable version"><a class="dl-btn" href="downloads/Unit4_OptionA_Weekend_Scout_Assignment.docx" download>📄 Download (Word)</a><button type="button" class="dl-btn" id="printBtn">🖨 Print</button></div>
 
 <section class="section" aria-labelledby="objective-heading">
 <h2 id="objective-heading">Objective</h2>
@@ -323,6 +329,25 @@ code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.
 <p>© Dr. Mark Taormino &middot; All Rights Reserved</p>
 </footer>
 
+<script>
+(function(){
+  var p=document.getElementById('printBtn'); if(p) p.addEventListener('click',function(){ window.print(); });
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box=document.getElementById(btn.getAttribute('data-copy')).cloneNode(true);
+      box.querySelectorAll('.prompt-label,.copy-btn').forEach(function(n){n.remove();});
+      var lines=[]; box.childNodes.forEach(function(n){ if(n.nodeType!==1) return;
+        if(n.tagName==='OL') n.querySelectorAll('li').forEach(function(li,k){lines.push((k+1)+'. '+li.textContent.trim());});
+        else if(n.tagName==='UL') n.querySelectorAll('li').forEach(function(li){lines.push('- '+li.textContent.trim());});
+        else lines.push(n.textContent.trim()); });
+      var text=lines.join('\n'); var old=btn.textContent;
+      function done(){ btn.textContent='Copied ✓'; setTimeout(function(){btn.textContent=old;},2000); }
+      function fb(){ var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done(); }
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,fb); else fb();
+    });
+  });
+})();
+</script>
 <script>
 (function(){
   // Tool tabs (keyboard: arrow keys move between tabs)

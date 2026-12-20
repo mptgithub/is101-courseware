@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Option B Lab: Build Your Own AI Canvas Deadline Monitor | Introduction to Computing</title>
+<style>
+:root {
+  --purple: #3b1264;
+  --purple-light: #7e22ce;
+  --purple-accent: #9333ea;
+  --lilac: #d8b4fe;
+  --cream: #f7f2ea;
+  --cream-dark: #e8e2d6;
+  --text: #2a2520;
+  --text-mid: #5a5243;
+  --text-muted: #6B6354;
+  --border: #d6cfc3;
+  --white: #ffffff;
+  --radius: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
+.skip-link { position: absolute; top: -40px; left: 0; background: var(--purple); color: var(--white); padding: 8px 16px; z-index: 1000; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; transition: top 0.2s; }
+.skip-link:focus { top: 0; }
+header { background: var(--purple); color: var(--white); padding: 24px 0; }
+.container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+header .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 4px; }
+header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+header p { font-size: 13px; color: #efe6f8; }
+main { padding: 32px 0 48px; }
+.section { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px; }
+h2 { font-size: 17px; color: var(--purple-light); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--cream-dark); }
+h3 { font-size: 15px; color: var(--text); margin: 16px 0 6px; }
+p { margin-bottom: 12px; font-size: 15px; }
+ul, ol { margin: 8px 0 12px 24px; font-size: 15px; }
+li { margin-bottom: 6px; }
+.highlight { background: #f3ecfa; border-left: 4px solid var(--purple-accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.highlight p:last-child, .warning p:last-child { margin-bottom: 0; }
+.warning { background: #fdf1e8; border-left: 4px solid #c9702e; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.step-badge { display: inline-block; background: var(--purple-light); color: var(--white); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
+.prompt-box { background: var(--purple); color: var(--white); border-radius: 8px; padding: 20px 22px; margin: 14px 0; font-size: 14.5px; line-height: 1.7; }
+.prompt-box .prompt-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 8px; }
+.prompt-box p, .prompt-box li { color: var(--white); }
+.prompt-box p { margin-bottom: 10px; }
+.prompt-box ul, .prompt-box ol { margin: 4px 0 12px 22px; font-size: 14.5px; }
+.prompt-box .fill { background: rgba(216,180,254,0.18); color: #f3e8ff; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.prompt-box strong { color: #f3e8ff; }
+.copy-btn { margin-top: 4px; background: var(--white); color: var(--purple); border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.copy-btn:hover { background: #f3ecfa; }
+.paragraph-guide { background: var(--cream); border-radius: 8px; padding: 16px 20px; margin: 8px 0 12px; }
+.paragraph-guide h3 { color: var(--purple-light); margin-top: 0; }
+.paragraph-guide p:last-child { margin-bottom: 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.card { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.card .card-icon { font-size: 26px; line-height: 1; margin-bottom: 6px; display: block; }
+.card h3 { margin: 0 0 4px; color: var(--purple-light); }
+.card .card-sub { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+.card p { font-size: 14px; margin-bottom: 0; }
+.blocks { display: grid; gap: 12px; margin: 14px 0; }
+.block { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; background: var(--cream); border-radius: 10px; padding: 14px 16px; }
+.block .num { width: 40px; height: 40px; border-radius: 50%; background: var(--purple-light); color: var(--white); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+.block h3 { margin: 2px 0 4px; color: var(--purple-light); }
+.block p { font-size: 14px; margin-bottom: 6px; }
+.block .example { font-size: 13.5px; color: var(--text-mid); font-style: italic; margin-bottom: 0; }
+.task-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.task-table th { background: var(--purple-light); color: var(--white); padding: 8px 10px; text-align: left; font-weight: 600; }
+.task-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.task-table tr:nth-child(even) td { background: #f9f6f1; }
+.tool-tabs { display: flex; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+.tool-tabs button { background: var(--cream); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tool-tabs button[aria-selected="true"] { background: var(--purple-light); color: var(--white); }
+.tool-panel { border: 1px solid var(--border); border-radius: 0 10px 10px 10px; padding: 14px 18px 4px; margin-top: 8px; }
+.tool-panel[hidden] { display: none; }
+a { color: var(--purple-light); text-decoration: underline; }
+a:hover { color: var(--purple-accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--purple-accent); outline-offset: 2px; }
+.back-link { display: inline-block; margin-bottom: 20px; font-size: 14px; text-decoration: none; color: var(--text-mid); }
+.back-link:hover { color: var(--purple-light); }
+.checklist { list-style: none; margin-left: 0; }
+.checklist li { padding-left: 26px; position: relative; }
+.checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--purple-light); font-size: 16px; }
+.next-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.btn { display: inline-block; background: var(--purple-light); color: var(--white); text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 8px; }
+.btn:hover { background: var(--purple); color: var(--white); }
+.btn.secondary { background: var(--white); color: var(--purple-light); border: 2px solid var(--purple-light); }
+.btn.secondary:hover { background: #f3ecfa; color: var(--purple); }
+footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); }
+code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.5px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } .task-table { display: block; overflow-x: auto; } }
+@media print { body { background: white; } .section { border: 1px solid #ccc; break-inside: avoid; } .back-link, .next-nav, .copy-btn, .tool-tabs { display: none; } .tool-panel[hidden] { display: block; } header { background: white; color: black; border-bottom: 2px solid black; } header .eyebrow, header p { color: #333; } .prompt-box { background: white; color: black; border: 1px solid black; } .prompt-box p, .prompt-box li, .prompt-box strong, .prompt-box .prompt-label { color: black; } }
+.dl-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: -6px 0 20px; }
+.dl-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--white); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+.dl-btn:hover { background: #f3ecfa; color: var(--purple); }
+@media print { .dl-bar, .skip-link { display: none; } }
+</style>
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<header role="banner">
+<div class="container">
+<div class="eyebrow">Unit 4 · Topic 2: AI Agents · Option B, Part 2 of 2</div>
+<h1>Lab: Build Your Own AI Canvas Deadline Monitor</h1>
+<p>Introduction to Computing · Unit 4 · AI Agent Lab (no coding required)</p>
+</div>
+</header>
+
+<main id="mainContent" class="container">
+
+<a href="IS101_Unit4_AI_Agent_Options.html" class="back-link" aria-label="Back to the agent options">← Back to Agent Options</a>
+
+<div class="dl-bar" role="group" aria-label="Printable version"><a class="dl-btn" href="downloads/Unit4_OptionB_Canvas_Monitor_Lab.docx" download>📄 Download (Word)</a><button type="button" class="dl-btn" id="printBtn">🖨 Print</button></div>
+
+<section class="section" aria-labelledby="overview-heading">
+<h2 id="overview-heading">Overview and Goal</h2>
+<p>In this lab you will build a real, working AI agent without writing any code. Every evening at 6:00 p.m. your agent will:</p>
+<ol>
+<li>Check your Canvas calendar for anything due <strong>tomorrow</strong>.</li>
+<li>Search your Gmail for proof that you already submitted it.</li>
+<li>Decide whether you are safe:
+<ul>
+<li><strong>Everything submitted?</strong> The agent does nothing and leaves you alone.</li>
+<li><strong>Something missing?</strong> The agent writes you a personal reminder and emails it to you.</li>
+</ul>
+</li>
+</ol>
+<div class="highlight" role="note">
+<p><strong>Haven't read Part 1?</strong> Read <a href="IS101_Unit4_Canvas_Monitor_Lesson.html">How an Automated AI Agent Works</a> first. It explains each piece you are about to build.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="need-heading">
+<h2 id="need-heading">What You Need (All Free)</h2>
+<ul class="checklist">
+<li>Your Canvas account, on a computer.</li>
+<li>A free <strong>personal Gmail</strong> account. Don't use your school email: school security usually blocks outside apps like Zapier.</li>
+<li>A free <strong>Zapier</strong> account. You'll create it in Phase 3. <strong>Never enter a credit card.</strong></li>
+<li>About 60–90 minutes.</li>
+</ul>
+<div class="warning" role="note">
+<p><strong>Important: this agent runs for 14 days.</strong> New Zapier accounts get a free 14-day trial of the paid features this agent needs (more than two steps, plus a filter). When the trial ends, your account switches to Zapier's free plan and the agent stops running. Nothing is charged. Build and test it during the trial, and see Phase 5 for turning it off.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="p1-heading">
+<span class="step-badge" aria-hidden="true">Phase 1</span>
+<h2 id="p1-heading">Make Sure You Get Proof When You Submit Work</h2>
+<p>Your agent needs evidence in your Gmail each time you turn something in. Set this up, then <strong>test it</strong> before moving on.</p>
+<ol>
+<li><strong>Add your personal Gmail to Canvas:</strong> click <strong>Account</strong> (top-left) → <strong>Settings</strong>. On the right, under <strong>Ways to Contact</strong>, click <strong>+ Email Address</strong>, type your personal Gmail address and click <strong>Register Email</strong>. Open Gmail and click the confirmation link Canvas sends you.</li>
+<li><strong>Open your notification settings:</strong> click <strong>Account</strong> → <strong>Notifications</strong>.</li>
+<li><strong>Look under Course Activities for "All Submissions."</strong> If it is there, set it to <strong>Notify immediately</strong> for your Gmail column.</li>
+<li><strong>If you don't see All Submissions</strong> (on many student accounts it only shows for instructors), set <strong>Submission Comment</strong> to <strong>Notify immediately</strong> instead. Then, every time you upload an assignment, type a short comment such as <em>Done</em> in the Comments box.</li>
+<li><strong>Test it:</strong> submit something (or add a comment to a submission you already made), wait up to an hour, and check Gmail for an email from <code>notifications@instructure.com</code> with "Submission" in the subject.</li>
+</ol>
+<div class="highlight" role="note">
+<p><strong>No email arrived?</strong> Canvas setups differ from college to college. Use the backup method, which always works: right after you upload an assignment, send yourself a quick email with the subject <strong>Submitted: [assignment name]</strong>, for example <em>Submitted: Unit 4 AI Agent Lab</em>. Your agent searches for both kinds of email.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="p2-heading">
+<span class="step-badge" aria-hidden="true">Phase 2</span>
+<h2 id="p2-heading">Connect Your Canvas Calendar to Google Calendar</h2>
+<ol>
+<li>In Canvas, click <strong>Calendar</strong> in the left menu.</li>
+<li>In the right-hand sidebar (scroll down on a small screen), click <strong>Calendar Feed</strong>.</li>
+<li>A box shows a long link ending in <code>.ics</code>. Select all of it and copy it (Ctrl + C on Windows, Cmd + C on a Mac).</li>
+<li>In a new tab, go to <a href="https://calendar.google.com" target="_blank" rel="noopener">calendar.google.com</a> and sign in with your personal Gmail.</li>
+<li>On the left, next to <strong>Other calendars</strong>, click <strong>+</strong> → <strong>From URL</strong>.</li>
+<li>Paste the link and click <strong>Add calendar</strong>.</li>
+<li><strong>Check it worked:</strong> go back to the main calendar. Your Canvas assignments should appear. (New Canvas changes can take several hours to show up in Google Calendar.)</li>
+</ol>
+</section>
+
+<section class="section" aria-labelledby="p3-heading">
+<span class="step-badge" aria-hidden="true">Phase 3</span>
+<h2 id="p3-heading">Create Your Free Zapier Account</h2>
+<ol>
+<li>Go to <a href="https://zapier.com" target="_blank" rel="noopener">zapier.com</a> and click <strong>Sign up</strong>.</li>
+<li>Click <strong>Continue with Google</strong> and choose your personal Gmail.</li>
+<li>If Zapier asks about your role or company, choose <strong>Student</strong> or <strong>Personal</strong>. Skip anything that asks for payment.</li>
+<li>On your dashboard, click <strong>+ Create</strong> → <strong>Zaps</strong>. (A "Zap" is Zapier's name for an automated workflow.)</li>
+</ol>
+</section>
+
+<section class="section" aria-labelledby="p4-heading">
+<span class="step-badge" aria-hidden="true">Phase 4</span>
+<h2 id="p4-heading">Build Your 6-Step AI Agent</h2>
+<p>You'll see a column of boxes. Work from top to bottom. Zapier changes its screens from time to time; if a label differs slightly, pick the closest match.</p>
+
+<h3>Step 1: The timer (trigger)</h3>
+<ol>
+<li>Click the <strong>Trigger</strong> box, search for <strong>Schedule</strong> and choose <strong>Schedule by Zapier</strong>.</li>
+<li>Trigger event: <strong>Every Day</strong>. Click <strong>Continue</strong>.</li>
+<li>Time of day: <strong>6:00 p.m.</strong> Leave <strong>Trigger on weekends</strong> set to <strong>Yes</strong> so you don't miss Monday deadlines.</li>
+<li>Click <strong>Test trigger</strong>, then <strong>Continue with selected record</strong>.</li>
+</ol>
+
+<h3>Step 2: Look up tomorrow's Canvas assignments (data)</h3>
+<ol>
+<li>Search for <strong>Google Calendar</strong>. Action event: <strong>Find Event</strong>. Click <strong>Continue</strong>.</li>
+<li>Sign in with your personal Gmail and click <strong>Allow</strong>.</li>
+<li>Set it up:
+<ul>
+<li><strong>Calendar:</strong> your Canvas calendar feed (often shown with your name or a Canvas web address).</li>
+<li><strong>Search term:</strong> leave blank so it finds everything.</li>
+<li><strong>Start time:</strong> <code>tomorrow at 12:00am</code> &nbsp; <strong>End time:</strong> <code>tomorrow at 11:59pm</code> (Zapier understands plain-English dates).</li>
+<li><strong>Should this step be considered a "success" when nothing is found?</strong> <strong>Yes</strong> (so the agent doesn't stop on days with nothing due).</li>
+</ul>
+</li>
+<li>Click <strong>Continue</strong> → <strong>Test step</strong>, then the <strong>+</strong> below the step to add Step 3.</li>
+</ol>
+
+<h3>Step 3: Search your Gmail for proof of submission (data)</h3>
+<ol>
+<li>Search for <strong>Gmail</strong>. Action event: <strong>Find Email</strong>. Choose your personal Gmail.</li>
+<li>In <strong>Search String</strong>, paste exactly:
+<div class="prompt-box" id="searchString"><span class="prompt-label">Gmail search string</span><p><code style="background:transparent;color:#fff;font-size:14px">newer_than:7d (subject:submission OR subject:submitted)</code></p><button type="button" class="copy-btn" data-copy="searchString">Copy</button></div>
+This finds Canvas submission emails and your own "Submitted:" emails from the last 7 days.</li>
+<li>Set <strong>success when nothing is found</strong> to <strong>Yes</strong>. Click <strong>Continue</strong> → <strong>Test step</strong>. "Nothing found" is fine if you haven't submitted anything this week.</li>
+</ol>
+
+<h3>Step 4: The AI brain (reasoning)</h3>
+<ol>
+<li>Search for <strong>AI by Zapier</strong> (Zapier's built-in AI; no separate account needed). Action event: <strong>Analyze and Return Data</strong>. Click <strong>Continue</strong>.</li>
+<li>Paste these instructions into the prompt box:
+<div class="prompt-box" id="aiPrompt">
+<span class="prompt-label">AI instructions (copy and paste)</span>
+<p>You are an academic deadline assistant for a college student.</p>
+<p>Compare the list of assignments due tomorrow with the submission emails from the past 7 days.</p>
+<p><strong>RULES:</strong></p>
+<ol>
+<li>If there are NO assignments due tomorrow, reply ONLY with the exact word: NONE</li>
+<li>If EVERY assignment due tomorrow has a matching submission email, reply ONLY with the exact word: NONE</li>
+<li>If ANY assignment due tomorrow is MISSING a submission email, write a short, friendly, urgent reminder listing each missing assignment's name and due time, and remind the student to submit it in Canvas before the deadline.</li>
+</ol>
+<p><strong>TOMORROW'S ASSIGNMENTS (from Step 2):</strong> <span class="fill">[insert Step 2 data here]</span></p>
+<p><strong>RECENT SUBMISSION EMAILS (from Step 3):</strong> <span class="fill">[insert Step 3 data here]</span></p>
+<button type="button" class="copy-btn" data-copy="aiPrompt">Copy instructions</button>
+</div>
+</li>
+<li><strong>Insert the live data:</strong> delete each highlighted bracket and, in its place, click Zapier's <strong>+</strong> (insert data) button. For the first, choose Step 2's <strong>Summary</strong> (the assignment name) and <strong>Event Begins</strong> (the due time). For the second, choose Step 3's <strong>Subject</strong>.</li>
+<li>Click <strong>Continue</strong> → <strong>Test step</strong>. The AI should answer either <code>NONE</code> or a reminder.</li>
+</ol>
+
+<h3>Step 5: The gatekeeper (filter)</h3>
+<ol>
+<li>Add a step and choose <strong>Filter</strong> (Filter by Zapier).</li>
+<li>Set the three boxes to read: Step 4's <strong>AI response</strong> → <strong>(Text) Does not contain</strong> → <code>NONE</code> (capital letters).</li>
+<li>Click <strong>Continue</strong>. Zapier will tell you whether your test data would pass.</li>
+</ol>
+
+<h3>Step 6: Send the alert (action)</h3>
+<ol>
+<li>Search for <strong>Gmail</strong>. Action event: <strong>Send Email</strong>.</li>
+<li><strong>To:</strong> your own Gmail address. <strong>Subject:</strong> <em>URGENT: Missing Canvas Assignment Due Tomorrow</em>. <strong>Body:</strong> click <strong>+</strong> and choose Step 4's <strong>AI response</strong>.</li>
+<li>Click <strong>Continue</strong> → <strong>Test step</strong> and check your inbox for the test alert.</li>
+<li>Click <strong>Publish</strong> (top right) to turn your agent on.</li>
+</ol>
+<div class="highlight" role="note">
+<p><strong>Want it to feel like a text message?</strong> Install the Gmail app on your phone and turn on its notifications. (The old trick of emailing your phone number at your carrier's address no longer works on AT&amp;T or T-Mobile, and Verizon is retiring it.)</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="p5-heading">
+<span class="step-badge" aria-hidden="true">Phase 5</span>
+<h2 id="p5-heading">Manage, Turn Off and Clean Up</h2>
+<ul>
+<li><strong>See your agent:</strong> on the Zapier dashboard, click <strong>Zaps</strong>. Your agent is listed with an on/off switch.</li>
+<li><strong>Pause it:</strong> flip its switch to <strong>Off</strong>. <strong>Delete it:</strong> open the Zap's menu (⋯) and choose <strong>Delete</strong>.</li>
+<li><strong>When the 14-day trial ends,</strong> Zapier turns off Zaps that need paid features, including this one. You don't need to do anything, and you won't be charged.</li>
+<li><strong>Remove Zapier's access to your Google account</strong> when you're finished: go to <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">myaccount.google.com/connections</a>, click <strong>Zapier</strong>, and remove its access.</li>
+<li>You can keep the Canvas calendar in Google Calendar, or remove it from <strong>Other calendars</strong>.</li>
+</ul>
+</section>
+
+<section class="section" aria-labelledby="submit-heading">
+<span class="step-badge" aria-hidden="true">Phase 6</span>
+<h2 id="submit-heading">What to Submit in Canvas</h2>
+<ul class="checklist">
+<li><strong>Screenshot 1:</strong> your Google Calendar showing your imported Canvas assignments.</li>
+<li><strong>Screenshot 2:</strong> your Zapier editor showing all 6 steps connected, with the Zap published (switched on).</li>
+<li><strong>Screenshot 3:</strong> Step 4's AI answer, or the test alert email you received.</li>
+<li><strong>Reflection</strong> (4–6 sentences) answering:
+<ul>
+<li>(a) What happens if your instructor posts an item with nothing to upload, such as an in-class discussion?</li>
+<li>(b) How could you change the agent so it doesn't send a false alarm in that situation?</li>
+<li>(c) Your agent stops when the 14-day trial ends. Was it worth building anyway? What did it teach you about relying on automated tools?</li>
+</ul>
+</li>
+</ul>
+
+<h3>Grading Rubric (100 points)</h3>
+<table class="task-table" aria-label="Grading rubric">
+<thead><tr><th scope="col">Criteria</th><th scope="col">Points</th><th scope="col">Expectations</th></tr></thead>
+<tbody>
+<tr><td>Canvas and calendar setup</td><td>20</td><td>Submission proof set up (Canvas notification or "Submitted:" emails) and Canvas calendar feed synced to Google Calendar (Screenshot 1).</td></tr>
+<tr><td>Complete 6-step AI workflow</td><td>40</td><td>All 6 steps (Schedule, Google Calendar, Gmail search, AI prompt, Filter, Send email) set up and published (Screenshot 2).</td></tr>
+<tr><td>Successful test</td><td>20</td><td>Workflow tested with a valid AI comparison answer or a delivered alert (Screenshot 3).</td></tr>
+<tr><td>Critical-thinking reflection</td><td>20</td><td>Thoughtful, accurate answers about the false-alarm case, a practical fix, and the limits of relying on automation.</td></tr>
+</tbody>
+</table>
+<div class="next-nav">
+<a class="btn secondary" href="IS101_Unit4_Canvas_Monitor_Lesson.html">← Back to Part 1 (Lesson)</a>
+<a class="btn" href="IS101_START_HERE_06132026_0957.html">Back to Courseware</a>
+</div>
+</section>
+
+</main>
+
+<footer>
+<p>© Dr. Mark Taormino &middot; All Rights Reserved</p>
+</footer>
+<script>
+(function(){
+  var p=document.getElementById('printBtn'); if(p) p.addEventListener('click',function(){ window.print(); });
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box=document.getElementById(btn.getAttribute('data-copy')).cloneNode(true);
+      box.querySelectorAll('.prompt-label,.copy-btn').forEach(function(n){n.remove();});
+      var lines=[]; box.childNodes.forEach(function(n){ if(n.nodeType!==1) return;
+        if(n.tagName==='OL') n.querySelectorAll('li').forEach(function(li,k){lines.push((k+1)+'. '+li.textContent.trim());});
+        else if(n.tagName==='UL') n.querySelectorAll('li').forEach(function(li){lines.push('- '+li.textContent.trim());});
+        else lines.push(n.textContent.trim()); });
+      var text=lines.join('\n'); var old=btn.textContent;
+      function done(){ btn.textContent='Copied ✓'; setTimeout(function(){btn.textContent=old;},2000); }
+      function fb(){ var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done(); }
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,fb); else fb();
+    });
+  });
+})();
+</script>
+</body>
+
+</html>
