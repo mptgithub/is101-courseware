@@ -1591,6 +1591,23 @@
 
 /* board header band (Dec 2026) — column labels on a slate band */
 .dep-head { margin: 0 -16px 10px; padding: 14px 16px 13px; background: linear-gradient(180deg, #3E5C78 0%, #34506A 100%); color: #F5D98A; font-size: 14px; letter-spacing: 0.2em; border-bottom: 3px solid #D4A640; border-radius: 10px 10px 4px 4px; box-shadow: 0 2px 6px rgba(52,80,106,0.18); text-shadow: 0 1px 0 rgba(0,0,0,0.25); }
+
+/* engine start switch (Dec 2026) — guarded cockpit switch around the existing Start/Continue button */
+.eng-panel { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 172px; padding: 9px 10px 10px; background: #1E2733; border: 2px solid #3A4757; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+.eng-cap { display: flex; align-items: center; justify-content: space-between; font: 700 13px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.08em; color: #F5D98A; }
+.eng-lamp { width: 12px; height: 12px; border-radius: 50%; background: #4B5563; box-shadow: 0 0 0 2px #2E3A48; flex: none; }
+.eng-panel.on .eng-lamp { background: #22C55E; box-shadow: 0 0 0 2px #2E3A48, 0 0 8px rgba(34,197,94,0.7); }
+.eng-panel.hold .eng-lamp { background: #DC2626; }
+.eng-panel.off:hover .eng-lamp, .eng-panel.off:focus-within .eng-lamp { background: #FFB020; }
+.eng-sw { display: block; width: 100%; height: 58px; cursor: pointer; }
+.eng-panel.hold .eng-sw { cursor: not-allowed; }
+.eng-guard { transform-box: view-box; transform-origin: 70px 5px; transition: transform .25s ease; }
+.eng-lever { transition: transform .25s ease; }
+.eng-panel.off:hover .eng-guard, .eng-panel.off:focus-within .eng-guard, .eng-panel.on .eng-guard { transform: scaleY(0.22); }
+.eng-panel.on .eng-lever { transform: translateY(-20px); }
+.eng-lock { display: none; } .eng-panel.hold .eng-lock { display: inline; }
+.eng-panel .btn-primary { width: 100%; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .eng-guard, .eng-lever { transition: none; } }
 </style>
 </head>
 <body>
@@ -4195,6 +4212,29 @@ window.addEventListener('DOMContentLoaded', async () => {
     var s=document.createElement('span'); s.className='mq-title'; s.textContent=t.textContent; t.textContent='';
     t.insertAdjacentHTML('beforeend',W); t.appendChild(s); t.insertAdjacentHTML('beforeend',C); }
   go();
+})();
+</script>
+
+<script>
+/* engine start switch (Dec 2026) — decorative switch; the real button stays inside and keeps its id, text and click */
+(function(){
+  var SVG="<svg class=\"eng-sw\" viewBox=\"0 0 140 62\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"44\" y=\"5\" width=\"52\" height=\"54\" rx=\"7\" fill=\"#2E3A48\" stroke=\"#5B6B7D\" stroke-width=\"1.5\"/><circle cx=\"50\" cy=\"11\" r=\"1.6\" fill=\"#8A96A3\"/><circle cx=\"90\" cy=\"11\" r=\"1.6\" fill=\"#8A96A3\"/><circle cx=\"50\" cy=\"53\" r=\"1.6\" fill=\"#8A96A3\"/><circle cx=\"90\" cy=\"53\" r=\"1.6\" fill=\"#8A96A3\"/><circle cx=\"70\" cy=\"32\" r=\"8\" fill=\"#141A22\" stroke=\"#5B6B7D\"/><g class=\"eng-lever\"><rect x=\"65\" y=\"31\" width=\"10\" height=\"22\" rx=\"5\" fill=\"#D0D6DE\" stroke=\"#8A96A3\"/><circle cx=\"70\" cy=\"52\" r=\"6.5\" fill=\"#EEF1F4\" stroke=\"#8A96A3\"/></g><g class=\"eng-guard\"><path d=\"M40 5 H100 L97 58 Q70 62 43 58 Z\" fill=\"#C0392B\" fill-opacity=\"0.93\" stroke=\"#7A1F16\" stroke-width=\"1.5\"/><path d=\"M48 14 L58 14 L50 52 L44 52 Z M66 14 L76 14 L68 52 L58 52 Z M84 14 L94 14 L86 52 L76 52 Z\" fill=\"#E9C46A\" fill-opacity=\"0.35\"/><rect x=\"38\" y=\"2\" width=\"64\" height=\"6\" rx=\"3\" fill=\"#8A96A3\"/></g><g class=\"eng-lock\"><rect x=\"62\" y=\"30\" width=\"16\" height=\"13\" rx=\"2\" fill=\"#F5D98A\"/><path d=\"M65 30 V26 A5 5 0 0 1 75 26 V30\" fill=\"none\" stroke=\"#F5D98A\" stroke-width=\"2.5\"/></g></svg>";
+  function state(b){ var t=(b.textContent||'').trim(); if(b.disabled||/soon|locked/i.test(t)) return 'hold'; if(/^start/i.test(t)) return 'off'; return 'on'; }
+  function paint(p,b){ var s=state(b); p.className='eng-panel '+s; p.querySelector('.eng-cap-t').textContent= s==='off'?'ENGINE START':(s==='on'?'ENGINE RUNNING':'ON HOLD'); }
+  function build(b){
+    if(b.closest('.eng-panel')) return;
+    var p=document.createElement('div'); p.className='eng-panel off';
+    var cap=document.createElement('div'); cap.className='eng-cap'; cap.setAttribute('aria-hidden','true');
+    cap.innerHTML='<span class="eng-cap-t"></span><span class="eng-lamp"></span>';
+    p.appendChild(cap); p.insertAdjacentHTML('beforeend',SVG);
+    b.parentNode.insertBefore(p,b); p.appendChild(b);
+    p.querySelector('.eng-sw').addEventListener('click',function(){ if(!b.disabled) b.click(); });
+    paint(p,b);
+    new MutationObserver(function(){ paint(p,b); }).observe(b,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+  }
+  function go(){ document.querySelectorAll('.units-grid .unit-card .card-cta > button, .units-grid .unit-card .card-cta button').forEach(build); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+  setTimeout(go,1500);
 })();
 </script>
 </body>
