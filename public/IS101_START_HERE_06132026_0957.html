@@ -1634,6 +1634,18 @@
 
 /* unit 4 project lights (Dec 2026) */
 .unit-card.u4 .card-meta { flex-wrap: wrap; row-gap: 8px; }
+
+/* status column + unit 1 light (Dec 2026) — smaller engine panel; status word + panel centered as one block; Unit 1 project light */
+.unit-card.u1 .card-meta { flex-wrap: wrap; row-gap: 8px; }
+.eng-panel { width: 152px !important; padding: 7px 8px 8px !important; gap: 4px !important; border-radius: 10px !important; }
+.eng-sw { height: 50px !important; }
+.eng-panel .btn-primary { font-size: 14px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+.stat-col { display: contents; }
+@media (min-width: 1101px) {
+  .units-grid .unit-card .stat-col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; grid-column: 5; grid-row: 1 / span 2; align-self: center; }
+  .units-grid .unit-card .stat-col .fl-status { margin: 0 0 0 2px !important; align-self: flex-start !important; }
+  .units-grid .unit-card .stat-col .card-cta { align-self: flex-start !important; margin: 0 !important; }
+}
 </style>
 </head>
 <body>
@@ -4310,6 +4322,28 @@ window.addEventListener('DOMContentLoaded', async () => {
   function go(){ build(); hook(); paint(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
   setTimeout(go,1500); setTimeout(paint,4000);
+})();
+</script>
+
+<script>
+/* status column + unit 1 light (Dec 2026) */
+(function(){
+  function group(){ document.querySelectorAll('.units-grid .unit-card').forEach(function(card){ var body=card.querySelector('.card-body'); if(!body||body.querySelector('.stat-col')) return;
+      var st=body.querySelector(':scope > .fl-status'), cta=body.querySelector(':scope > .card-cta'); if(!st||!cta) return;
+      var col=document.createElement('div'); col.className='stat-col'; body.appendChild(col); col.appendChild(st); col.appendChild(cta); }); }
+  var SET=[['ai-t2-assignment','COMMUTER','Project — The Commuter\u2019s Dilemma']];
+  function isDone(id){ try{ return !!(typeof progress!=='undefined'&&progress&&progress[id]); }catch(e){ return false; } }
+  function paint(){ var card=document.querySelector('.unit-card.u1'); if(!card) return; SET.forEach(function(p){ var b=card.querySelector('[data-proj="'+p[0]+'"]'); if(!b) return; var on=isDone(p[0]); b.setAttribute('aria-pressed',on?'true':'false'); b.title=p[2]+(on?' — done (click to undo)':' — click when done'); }); }
+  function build(){ var card=document.querySelector('.unit-card.u1'); if(!card) return; var meta=card.querySelector('.card-meta'); if(!meta||meta.querySelector('.ann')) return;
+    var g=document.createElement('div'); g.className='ann'; g.setAttribute('role','group'); g.setAttribute('aria-label','Unit 1 project you have completed');
+    SET.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='ann-l'; b.setAttribute('data-proj',p[0]); b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label',p[2]); b.textContent=p[1];
+      b.addEventListener('click',function(ev){ ev.preventDefault(); if(typeof toggleStepComplete==='function'){ toggleStepComplete(p[0],ev); } else { ev.stopPropagation(); } setTimeout(paint,0); });
+      g.appendChild(b); });
+    meta.appendChild(g); }
+  function hook(){ if(typeof renderAllProgress==='function'&&!renderAllProgress.__u1light){ var orig=renderAllProgress; var w=function(){ var r=orig.apply(this,arguments); try{ paint(); }catch(e){} return r; }; w.__u1light=true; w.__u4lights=orig.__u4lights; try{ renderAllProgress=w; }catch(e){} } }
+  function go(){ group(); build(); hook(); paint(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+  setTimeout(go,800); setTimeout(go,2000); setTimeout(paint,4000);
 })();
 </script>
 </body>
