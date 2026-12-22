@@ -1485,7 +1485,7 @@
 .dep-marquee::before { top: 8px; } .dep-marquee::after { bottom: 8px; }
 .dep-marquee .mq-text { font: 700 clamp(30px, 5vw, 58px)/1 'DM Sans', system-ui, sans-serif; letter-spacing: 0.18em; color: #FFF1C9; text-transform: uppercase; }
 .dep-marquee .mq-sub { margin-top: 10px; font: 600 13px 'DM Sans', system-ui, sans-serif; letter-spacing: 0.32em; color: #F5C35B; text-transform: uppercase; }
-@media (prefers-reduced-motion: no-preference) { .dep-marquee::before, .dep-marquee::after { animation: mqChase 1.6s steps(2) infinite; } }
+@media (prefers-reduced-motion: no-preference) { .dep-marquee::before, .dep-marquee::after { animation: mqChase 1.6s steps(2) 3; } }
 @keyframes mqChase { to { background-position: 22px 0; } }
 .dep-board { background: #12161D; border: 2px solid #262C36; border-radius: 14px; padding: 6px 22px 10px; }
 .dep-head, .unit-card .card-body { display: grid; grid-template-columns: 112px minmax(190px,1.05fr) minmax(240px,1.6fr) 220px 160px; column-gap: 24px; }
@@ -1510,10 +1510,10 @@
 .unit-card .unit-status-badge { grid-column: 4; grid-row: 2; justify-self: start; margin: 10px 0 0; }
 .unit-card .fl-status { grid-column: 5; grid-row: 1; font: 700 13px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.14em; }
 .fl-status.boarding { color: #86EFAC; } .fl-status.inflight { color: #FFD86B; } .fl-status.landed { color: #93C5FD; } .fl-status.hold { color: #FCA5A5; }
-@media (prefers-reduced-motion: no-preference) { .fl-status.boarding { animation: flBlink 1.4s steps(2) infinite; } }
+
 @keyframes flBlink { 50% { opacity: 0.35; } }
 .unit-card .card-cta { grid-column: 5; grid-row: 2; margin-top: 10px; }
-@media (max-width: 980px) {
+@media (max-width: 1100px) {
   .dep-head { display: none; }
   .dep-board { padding: 4px 14px; }
   .unit-card .card-body { grid-template-columns: 96px 1fr; column-gap: 14px; row-gap: 10px; }
@@ -1521,6 +1521,22 @@
   .unit-card .unit-title { grid-column: 2; grid-row: 1; }
   .unit-card .unit-desc, .unit-card .card-meta, .unit-card .card-projects, .unit-card .card-progress, .unit-card .unit-status-badge, .unit-card .fl-status, .unit-card .card-cta { grid-column: 1 / -1; grid-row: auto; margin: 0; }
 }
+
+/* departures board (Dec 2026) — readability + accessibility */
+.dep-marquee, .dep-board { max-width: 1320px; }
+.dep-head, .unit-card .card-body { grid-template-columns: 124px minmax(200px,1fr) minmax(290px,1.7fr) 240px 176px; }
+.dep-head { font-size: 13px; }
+.dep-marquee .mq-sub { font-size: 15px; }
+.unit-card .unit-number { font-size: 17px; }
+.unit-card .unit-title { font-size: 23px; line-height: 1.25; }
+.unit-card .unit-desc { font-size: 16px; line-height: 1.6; color: #D5DAE1; }
+.unit-card .meta-item, .unit-card .card-projects { font-size: 14px; }
+.unit-card .card-progress-header { font-size: 14px; }
+.unit-card .unit-status-badge { font-size: 13px; padding: 5px 12px; }
+.unit-card .fl-status { font-size: 16px; }
+.units-grid .btn-primary { font-size: 15px; padding: 11px 20px; }
+.units-grid .btn-primary:focus-visible, .units-grid .unit-card:focus-visible { outline: 3px solid #FFD86B; outline-offset: 3px; }
+@media (max-width: 1100px) { .dep-head { display: none; } }
 </style>
 </head>
 <body>
