@@ -1614,6 +1614,49 @@
 .overall-progress #overallFill { height: 26px !important; min-width: 36px; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important;
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -12 32 24'><path d='M-12 -2 L-15 -11 L-11 -11 L-6 -2 Z M-12 2 L-15 11 L-11 11 L-6 2 Z' fill='%23E3E8EE'/><path d='M0 0 L-6 -2 L-14 -2 L-18 -6 L-21 -6 L-18 -2 L-26 -2 Q-29 0 -26 2 L-18 2 L-21 6 L-18 6 L-14 2 L-6 2 Z' fill='%23FFFFFF'/><circle cx='-5' cy='0' r='1.4' fill='%2334506A'/></svg>"), linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0.95) 100%), linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0.95) 100%) !important;
   background-repeat: no-repeat !important; background-size: 36px 27px, calc(100% - 30px) 2px, calc(100% - 30px) 2px !important; background-position: right center, left 0 top 10px, left 0 top 14px !important; }
+
+/* project annunciator (Dec 2026) — student self check-off lights for Word/Excel projects */
+.unit-card .card-projects { flex-wrap: wrap; row-gap: 8px; }
+.ann { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; max-width: max-content; padding: 6px; background: #1E2733; border: 2px solid #3A4757; border-radius: 9px; }
+.ann-l { min-width: 40px; height: 30px; padding: 0 6px; font: 700 13px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.04em; color: #C9D4E0; background: #2E3A48; border: 1.5px solid #5B6B7D; border-radius: 5px; cursor: pointer; transition: background .15s, box-shadow .15s; }
+.ann-l:hover { border-color: #F5D98A; }
+.ann-l[aria-pressed="true"] { color: #FFFFFF; background: #15803D; border-color: #22C55E; box-shadow: 0 0 8px rgba(34,197,94,0.55); }
+.ann-l:focus-visible { outline: 3px solid #F5D98A; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ann-l { transition: none; } }
+
+/* row rebalance (Dec 2026) — Active/Complete badge kept for screen readers only; progress and status columns centered */
+.units-grid .unit-card .unit-status-badge { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important; }
+@media (min-width: 1101px) {
+  .units-grid .unit-card .card-progress { grid-row: 1 / span 2 !important; align-self: center !important; }
+  .units-grid .unit-card .fl-status { grid-row: 1 !important; align-self: end !important; margin-bottom: 10px !important; }
+  .units-grid .unit-card .card-cta { grid-row: 2 !important; align-self: start !important; }
+}
+
+/* unit 4 project lights (Dec 2026) */
+.unit-card.u4 .card-meta { flex-wrap: wrap; row-gap: 8px; }
+
+/* status column + unit 1 light (Dec 2026) — smaller engine panel; status word + panel centered as one block; Unit 1 project light */
+.unit-card.u1 .card-meta { flex-wrap: wrap; row-gap: 8px; }
+.eng-panel { width: 152px !important; padding: 7px 8px 8px !important; gap: 4px !important; border-radius: 10px !important; }
+.eng-sw { height: 60px !important; margin: -2px 0; }
+.eng-panel .btn-primary { font-size: 14px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+.stat-col { display: contents; }
+@media (min-width: 1101px) {
+  .units-grid .unit-card .stat-col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; grid-column: 5; grid-row: 1 / span 2; align-self: center; }
+  .units-grid .unit-card .stat-col .fl-status { margin: 0 0 0 2px !important; align-self: flex-start !important; }
+  .units-grid .unit-card .stat-col .card-cta { align-self: flex-start !important; margin: 0 !important; }
+}
+
+/* project light hint (Dec 2026) */
+.ann-brk { flex-basis: 100%; height: 0; }
+.units-grid .unit-card .ann { flex-basis: auto !important; }
+.ann-hint { flex: 1 1 140px; align-self: center; font-size: 13px; line-height: 1.3; color: #6B6354; }
+.ann-hint b { color: #15803D; font-weight: 700; }
+
+/* project lights display-only (Dec 2026) */
+.units-grid .unit-card .ann-l { display: inline-flex; align-items: center; justify-content: center; cursor: default; }
+.units-grid .unit-card .ann-l:hover { border-color: #5B6B7D; }
+.units-grid .unit-card .ann-l[data-on="true"] { color: #FFFFFF; background: #15803D; border-color: #22C55E; box-shadow: 0 0 8px rgba(34,197,94,0.55); }
 </style>
 </head>
 <body>
@@ -4243,5 +4286,62 @@ window.addEventListener('DOMContentLoaded', async () => {
   setTimeout(go,1500);
 })();
 </script>
+
+<script>
+/* project lights (Dec 2026) — DISPLAY ONLY. Students mark projects complete on the project pages
+   (project-complete.js); this shows the result. Word/Excel: /api/progress/checklist ids proj-… (not in unit %).
+   Units 1 and 4: the existing project steps (same as the checkmark inside the unit). */
+(function(){
+  var CFG={
+    1:{mode:'step',where:'.card-meta',name:'Unit 1',items:[['ai-t2-assignment','COMMUTER','The Commuter\u2019s Dilemma']]},
+    2:{mode:'chk',where:'.card-projects',name:'Word',items:[['proj-w-core1','C1','Core 1 \u2014 Annual Business Report'],['proj-w-core2','C2','Core 2 \u2014 Employee Training Manual'],['proj-w-p5','P5','Core Project 5 \u2014 IT Help Desk Knowledge Base'],['proj-w-p6','P6','Core Project 6 \u2014 Campus Newsletter Editorial Review'],['proj-w-var1','V1','Variation 1 \u2014 Academic Research Paper'],['proj-w-var2','V2','Variation 2 \u2014 Event Planning Proposal']]},
+    3:{mode:'chk',where:'.card-projects',name:'Excel',items:[['proj-e-core1','C1','Excel Core 1'],['proj-e-core2','C2','Excel Core 2'],['proj-e-var1','V1','Excel Variation 1'],['proj-e-var2','V2','Excel Variation 2']]},
+    4:{mode:'step',where:'.card-meta',name:'Unit 4',items:[['u4-ai-presentation','PRES','AI-Powered Presentations'],['u4-ai-excel','EXCEL','AI vs. You (Excel)'],['u4-agent-build','AGENT','Build an AI Agent']]}
+  };
+  var chk={};
+  function student(){ try{ return (typeof currentStudent!=='undefined'&&currentStudent)||localStorage.getItem('is101_nshe')||'anon'; }catch(e){ return 'anon'; } }
+  function tok(){ try{ return (typeof sessionToken!=='undefined'&&sessionToken)||null; }catch(e){ return null; } }
+  function loadChkLocal(){ chk={}; try{ var o=JSON.parse(localStorage.getItem('is101_projchk_'+student())||'{}'); for(var k in o) if(o[k]) chk[k]=true; }catch(e){} }
+  function stepDone(id){ try{ return !!(typeof progress!=='undefined'&&progress&&progress[id]); }catch(e){ return false; } }
+  function isOn(u,id){ return CFG[u].mode==='chk'?!!chk[id]:stepDone(id); }
+  function build(){ Object.keys(CFG).forEach(function(u){ var c=CFG[u], card=document.querySelector('.units-grid .unit-card.u'+u); if(!card) return; var host=card.querySelector(c.where); if(!host||host.querySelector('.ann')) return;
+      var br=document.createElement('span'); br.className='ann-brk'; br.setAttribute('aria-hidden','true'); host.appendChild(br);
+      var g=document.createElement('div'); g.className='ann'; g.setAttribute('role','list');
+      c.items.forEach(function(p){ var s=document.createElement('span'); s.className='ann-l'; s.setAttribute('role','listitem'); s.setAttribute('data-proj',p[0]); s.setAttribute('data-name',p[2]); s.textContent=p[1]; g.appendChild(s); });
+      host.appendChild(g);
+      var h=document.createElement('span'); h.className='ann-hint'; h.textContent='Mark projects complete on each project page.'; host.appendChild(h); }); }
+  function paint(){ Object.keys(CFG).forEach(function(u){ var c=CFG[u], card=document.querySelector('.units-grid .unit-card.u'+u); if(!card) return; var n=0;
+      c.items.forEach(function(p){ var s=card.querySelector('[data-proj="'+p[0]+'"]'); var on=isOn(u,p[0]); if(on) n++; if(!s) return;
+        s.setAttribute('data-on',on?'true':'false'); s.setAttribute('aria-label',p[2]+(on?': complete':': not complete yet'));
+        s.title=p[2]+(on?' \u2014 complete':' \u2014 mark it complete on the project page'); });
+      var g=card.querySelector('.ann'); if(g) g.setAttribute('aria-label',c.name+' projects: '+n+' of '+c.items.length+' complete');
+      if(c.mode==='chk'){ var cnt=card.querySelector('.card-projects .cp-count'); if(cnt) cnt.textContent=n+' of '+c.items.length+' done'; } }); }
+  function pull(tries){ var t=tok(); if(!t){ if(tries<40) setTimeout(function(){pull(tries+1);},500); return; }
+    loadChkLocal(); paint();
+    fetch('/api/progress',{headers:{'x-session-token':t}}).then(function(r){return r.ok?r.json():null;}).then(function(d){ if(!d) return;
+      if(d.checklist){ var srv={}; d.checklist.forEach(function(row){ for(var k in row){ var v=row[k]; if(typeof v==='string'&&v.indexOf('proj-')===0) srv[v]=true; } }); chk=srv; try{ localStorage.setItem('is101_projchk_'+student(),JSON.stringify(chk)); }catch(e){} }
+      paint(); }).catch(function(){}); }
+  function hook(){ if(typeof renderAllProgress==='function'&&!renderAllProgress.__lights){ var orig=renderAllProgress; var w=function(){ var r=orig.apply(this,arguments); try{ paint(); }catch(e){} return r; }; w.__lights=true; try{ renderAllProgress=w; }catch(e){} } }
+  function go(){ build(); hook(); loadChkLocal(); paint(); pull(0); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+  setTimeout(function(){ build(); hook(); paint(); },1500); setTimeout(paint,4000);
+  window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
+})();
+</script>
+
+
+
+<script>
+/* status column (Dec 2026) — status word + engine panel grouped so they center as one block */
+(function(){
+  function group(){ document.querySelectorAll('.units-grid .unit-card').forEach(function(card){ var body=card.querySelector('.card-body'); if(!body||body.querySelector('.stat-col')) return;
+      var st=body.querySelector(':scope > .fl-status'), cta=body.querySelector(':scope > .card-cta'); if(!st||!cta) return;
+      var col=document.createElement('div'); col.className='stat-col'; body.appendChild(col); col.appendChild(st); col.appendChild(cta); }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',group); else group();
+  setTimeout(group,800); setTimeout(group,2000);
+})();
+</script>
+
+
 </body>
 </html>
