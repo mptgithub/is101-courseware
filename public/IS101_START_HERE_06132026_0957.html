@@ -4354,10 +4354,11 @@ window.addEventListener('DOMContentLoaded', async () => {
 </script>
 
 <script>
-/* project light hint (Dec 2026) — short instruction under each project light strip */
+/* project light hint (Dec 2026) — short instruction beside/under each project light strip */
 (function(n){
   function add(){ document.querySelectorAll('.units-grid .unit-card .ann').forEach(function(g,i){ if(g.nextElementSibling&&g.nextElementSibling.classList.contains('ann-hint')) return;
-      var one=g.querySelectorAll('.anh.innerHTML='Click when <b>complete</b>.<br>Click again to undo.'; var br=document.createElement('span'); br.className='ann-brk'; br.setAttribute('aria-hidden','true'); g.parentNode.insertBefore(br,g);e light':'a light')+' when that project is complete \u2014 it turns <b>green</b>. Click again to undo.';
+      var br=document.createElement('span'); br.className='ann-brk'; br.setAttribute('aria-hidden','true'); g.parentNode.insertBefore(br,g);
+      var h=document.createElement('span'); h.className='ann-hint'; h.id='annHint'+i; h.innerHTML='Click when <b>complete</b>.<br>Click again to undo.';
       g.parentNode.insertBefore(h,g.nextSibling); g.setAttribute('aria-describedby',h.id); }); }
   function go(){ add(); if(n++<6) setTimeout(go,700); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
