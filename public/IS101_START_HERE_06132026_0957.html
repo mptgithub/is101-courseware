@@ -1537,6 +1537,26 @@
 .units-grid .btn-primary { font-size: 15px; padding: 11px 20px; }
 .units-grid .btn-primary:focus-visible, .units-grid .unit-card:focus-visible { outline: 3px solid #FFD86B; outline-offset: 3px; }
 @media (max-width: 1100px) { .dep-head { display: none; } .unit-card .card-body { grid-template-columns: 110px minmax(0,1fr); } .unit-card .unit-number { font-size: 15px; } }
+
+/* departures board (Dec 2026) — light version */
+.units-grid { background: transparent; }
+.dep-marquee { background: #FFF8EA; border: 3px solid #D9A84E; }
+.dep-marquee::before, .dep-marquee::after { background-image: radial-gradient(circle, #E3A93C 3.2px, rgba(227,169,60,0) 4.6px); }
+.dep-marquee .mq-text { color: #34506A; }
+.dep-marquee .mq-sub { color: #85662B; }
+.dep-board { background: #FFFFFF; border: 1px solid #E3DBCD; box-shadow: 0 2px 10px rgba(52,80,106,0.06); }
+.dep-head { color: #85662B; border-bottom: 2px solid #EDE6DA; }
+.units-grid .unit-card { border-bottom: 1px dashed #E3DBCD; }
+.units-grid .unit-card:hover { background: #FBF7F0; }
+.unit-card .unit-number { background: #F7F2EA; border: 1px solid #E3DBCD; color: #34506A; }
+.unit-card .unit-title { color: #2A2520; }
+.unit-card .unit-desc { color: #4A453D; }
+.unit-card .meta-item, .unit-card .card-projects { color: #5F5A50; }
+.unit-card .card-projects .cp-count { color: #2A2520; }
+.unit-card .card-progress-header { color: #5F5A50; }
+.unit-card .card-track { background: #EDE6DA; }
+.fl-status.boarding { color: #15803D; } .fl-status.inflight { color: #9A5B00; } .fl-status.landed { color: #1D4ED8; } .fl-status.hold { color: #B91C1C; }
+.units-grid .btn-primary:focus-visible, .units-grid .unit-card:focus-visible { outline-color: #34506A; }
 </style>
 </head>
 <body>
