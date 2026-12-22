@@ -1476,27 +1476,51 @@
 .sl-pct { color: var(--gold-pale) !important; }
 .topic-num { color: #0d1b2e !important; }
 
-/* unit-card banner (Dec 2026) — visual only */
-.units-grid { gap: 24px; }
-.unit-card { border-radius: 18px; }
-.unit-card .card-accent { height: 104px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: #FBF1DE; }
-.unit-card.u2 .card-accent { background: #E8F0FE; }
-.unit-card.u3 .card-accent { background: #E6F4EA; }
-.unit-card.u4 .card-accent { background: #F3EAFB; }
-.unit-card .card-accent::before, .unit-card .card-accent::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,0.45); }
-.unit-card .card-accent::before { width: 150px; height: 150px; right: 70px; top: -70px; }
-.unit-card .card-accent::after { width: 90px; height: 90px; left: 38%; bottom: -55px; }
-.ca-icon { position: relative; z-index: 1; width: 58px; height: 58px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; color: #8A6420; }
-.u2 .ca-icon { color: #1d4ed8; } .u3 .ca-icon { color: #15803d; } .u4 .ca-icon { color: #7e22ce; }
-.ca-icon svg { width: 32px; height: 32px; }
-.ca-ring { position: relative; z-index: 1; width: 66px; height: 66px; }
-.ca-ring .bg { fill: #fff; stroke: rgba(184,138,46,0.18); stroke-width: 7; }
-.u2 .ca-ring .bg { stroke: rgba(37,99,235,0.15); } .u3 .ca-ring .bg { stroke: rgba(22,163,74,0.15); } .u4 .ca-ring .bg { stroke: rgba(147,51,234,0.15); }
-.ca-ring .fg { fill: none; stroke: #B88A2E; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
-.u2 .ca-ring .fg { stroke: #2563eb; } .u3 .ca-ring .fg { stroke: #16a34a; } .u4 .ca-ring .fg { stroke: #9333ea; }
-.ca-ring text { font: 700 14px 'DM Sans', system-ui, sans-serif; fill: #6B4E14; }
-.u2 .ca-ring text { fill: #1e3a8a; } .u3 .ca-ring text { fill: #14532d; } .u4 .ca-ring text { fill: #581c87; }
-.unit-card .card-body { padding-top: 20px; }
+
+/* departures board (Dec 2026) — visual only */
+.units-grid { display: block; max-width: none; margin: 0; padding: 40px 3vw 64px; background: #0B0E13; }
+.dep-marquee, .dep-board { max-width: 1240px; margin: 0 auto; }
+.dep-marquee { position: relative; background: #3A0E14; border: 3px solid #C9943A; border-radius: 14px; padding: 30px 20px 26px; text-align: center; margin-bottom: 26px; }
+.dep-marquee::before, .dep-marquee::after { content: ""; position: absolute; left: 14px; right: 14px; height: 10px; background-image: radial-gradient(circle, #FFE08A 3.2px, rgba(255,224,138,0) 4.6px); background-size: 22px 10px; }
+.dep-marquee::before { top: 8px; } .dep-marquee::after { bottom: 8px; }
+.dep-marquee .mq-text { font: 700 clamp(30px, 5vw, 58px)/1 'DM Sans', system-ui, sans-serif; letter-spacing: 0.18em; color: #FFF1C9; text-transform: uppercase; }
+.dep-marquee .mq-sub { margin-top: 10px; font: 600 13px 'DM Sans', system-ui, sans-serif; letter-spacing: 0.32em; color: #F5C35B; text-transform: uppercase; }
+@media (prefers-reduced-motion: no-preference) { .dep-marquee::before, .dep-marquee::after { animation: mqChase 1.6s steps(2) infinite; } }
+@keyframes mqChase { to { background-position: 22px 0; } }
+.dep-board { background: #12161D; border: 2px solid #262C36; border-radius: 14px; padding: 6px 22px 10px; }
+.dep-head, .unit-card .card-body { display: grid; grid-template-columns: 112px minmax(190px,1.05fr) minmax(240px,1.6fr) 220px 160px; column-gap: 24px; }
+.dep-head { padding: 14px 0 12px; border-bottom: 2px solid #262C36; font: 700 11px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.16em; color: #F5C35B; }
+.units-grid .unit-card { background: transparent; border: none; border-bottom: 1px dashed #2E3540; border-radius: 0; box-shadow: none; animation: none; }
+.units-grid .unit-card:last-child { border-bottom: none; }
+.units-grid .unit-card:hover { transform: none; box-shadow: none; background: #171C24; }
+.units-grid .unit-card .card-accent { display: none; }
+.unit-card .card-body { padding: 20px 4px; grid-template-rows: auto auto; align-items: center; }
+.unit-card .card-header-row, .unit-card .card-header-row > div { display: contents; }
+.unit-card .unit-number { grid-column: 1; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 10px 6px; text-align: center; background: #1E242D; border: 1px solid #333B47; border-radius: 6px; font: 700 15px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: #FFD86B; }
+.unit-card.u1 .unit-number { border-left: 4px solid #C9943A; } .unit-card.u2 .unit-number { border-left: 4px solid #3B82F6; } .unit-card.u3 .unit-number { border-left: 4px solid #22C55E; } .unit-card.u4 .unit-number { border-left: 4px solid #A855F7; }
+.unit-card .unit-title { grid-column: 2; grid-row: 1 / span 2; color: #FFFFFF; font-size: 21px; }
+.unit-card .unit-desc { grid-column: 3; grid-row: 1; margin: 0; color: #C9CED6; font-size: 13.5px; line-height: 1.55; }
+.unit-card .card-meta, .unit-card .card-projects { grid-column: 3; grid-row: 2; margin: 10px 0 0; padding: 0; border: none; }
+.unit-card .meta-item, .unit-card .card-projects { color: #A3ACB8; }
+.unit-card .card-projects { justify-content: flex-start; gap: 12px; }
+.unit-card .card-projects .cp-count { color: #FFFFFF; }
+.unit-card .card-progress { grid-column: 4; grid-row: 1; margin: 0; }
+.unit-card .card-progress-header { color: #C9CED6; }
+.unit-card .card-track { background: #2A313C; }
+.unit-card .unit-status-badge { grid-column: 4; grid-row: 2; justify-self: start; margin: 10px 0 0; }
+.unit-card .fl-status { grid-column: 5; grid-row: 1; font: 700 13px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.14em; }
+.fl-status.boarding { color: #86EFAC; } .fl-status.inflight { color: #FFD86B; } .fl-status.landed { color: #93C5FD; } .fl-status.hold { color: #FCA5A5; }
+@media (prefers-reduced-motion: no-preference) { .fl-status.boarding { animation: flBlink 1.4s steps(2) infinite; } }
+@keyframes flBlink { 50% { opacity: 0.35; } }
+.unit-card .card-cta { grid-column: 5; grid-row: 2; margin-top: 10px; }
+@media (max-width: 980px) {
+  .dep-head { display: none; }
+  .dep-board { padding: 4px 14px; }
+  .unit-card .card-body { grid-template-columns: 96px 1fr; column-gap: 14px; row-gap: 10px; }
+  .unit-card .unit-number { grid-column: 1; grid-row: 1; }
+  .unit-card .unit-title { grid-column: 2; grid-row: 1; }
+  .unit-card .unit-desc, .unit-card .card-meta, .unit-card .card-projects, .unit-card .card-progress, .unit-card .unit-status-badge, .unit-card .fl-status, .unit-card .card-cta { grid-column: 1 / -1; grid-row: auto; margin: 0; }
+}
 </style>
 </head>
 <body>
@@ -4004,24 +4028,28 @@ window.addEventListener('DOMContentLoaded', async () => {
 </footer>
 
 
+
+
 <script>
-/* unit-card banner (Dec 2026) — decorative icon + progress ring, mirrors uNPct */
+/* departures board (Dec 2026) — decorative marquee, board header and flight status (mirrors uNPct) */
 (function(){
-  var I={
-    1:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 17l-1.9-5.3L5 9.8l5.1-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
-    2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6M9 9h2"/></svg>',
-    3:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg>',
-    4:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M10 4h4"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/><path d="M9.5 16.5h5M2 12v3M22 12v3"/></svg>'
-  };
-  var R=26, C=2*Math.PI*R;
-  document.querySelectorAll('.unit-card[data-unit]').forEach(function(card){
-    var n=card.getAttribute('data-unit'), acc=card.querySelector('.card-accent');
-    if(!acc||!I[n]||acc.getAttribute('data-dec')) return;
-    acc.setAttribute('data-dec','1'); acc.setAttribute('aria-hidden','true');
-    acc.innerHTML='<span class="ca-icon">'+I[n]+'</span><svg class="ca-ring" viewBox="0 0 66 66"><circle class="bg" cx="33" cy="33" r="'+R+'"/><circle class="fg" cx="33" cy="33" r="'+R+'" transform="rotate(-90 33 33)" style="stroke-dasharray:'+C+';stroke-dashoffset:'+C+'"/><text x="33" y="38" text-anchor="middle">0%</text></svg>';
-    var pct=document.getElementById('u'+n+'Pct'), fg=acc.querySelector('.fg'), tx=acc.querySelector('text');
-    function upd(){ var p=Math.max(0,Math.min(100,parseInt(pct&&pct.textContent,10)||0)); fg.style.strokeDashoffset=C*(1-p/100); tx.textContent=p+'%'; }
-    upd(); if(pct&&window.MutationObserver) new MutationObserver(upd).observe(pct,{childList:true,characterData:true,subtree:true});
+  var grid=document.querySelector('.units-grid'); if(!grid||grid.getAttribute('data-dep')) return; grid.setAttribute('data-dep','1');
+  var cards=[].slice.call(grid.querySelectorAll('.unit-card'));
+  var mq=document.createElement('div'); mq.className='dep-marquee'; mq.setAttribute('aria-hidden','true');
+  mq.innerHTML='<div class="mq-text">Now Boarding</div><div class="mq-sub">4 Units &middot; 1 Course</div>';
+  var board=document.createElement('div'); board.className='dep-board';
+  var head=document.createElement('div'); head.className='dep-head'; head.setAttribute('aria-hidden','true');
+  head.innerHTML='<span>FLIGHT</span><span>DESTINATION</span><span>DETAILS</span><span>PROGRESS</span><span>STATUS</span>';
+  board.appendChild(head); cards.forEach(function(c){ board.appendChild(c); });
+  grid.insertBefore(board, grid.firstChild); grid.insertBefore(mq, board);
+  cards.forEach(function(card){
+    var n=card.getAttribute('data-unit'), body=card.querySelector('.card-body'); if(!body) return;
+    var st=document.createElement('span'); st.className='fl-status'; st.setAttribute('aria-hidden','true'); body.appendChild(st);
+    var pct=document.getElementById('u'+n+'Pct');
+    function upd(){ var p=parseInt(pct&&pct.textContent,10)||0;
+      var s = card.classList.contains('locked') ? ['hold','ON HOLD'] : p>=100 ? ['landed','LANDED'] : p>0 ? ['inflight','IN FLIGHT'] : ['boarding','BOARDING'];
+      st.className='fl-status '+s[0]; st.textContent=s[1]; }
+    upd(); if(window.MutationObserver){ if(pct) new MutationObserver(upd).observe(pct,{childList:true,characterData:true,subtree:true}); new MutationObserver(upd).observe(card,{attributes:true,attributeFilter:['class']}); }
   });
 })();
 </script>
