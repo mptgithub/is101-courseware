@@ -1631,6 +1631,9 @@
   .units-grid .unit-card .fl-status { grid-row: 1 !important; align-self: end !important; margin-bottom: 10px !important; }
   .units-grid .unit-card .card-cta { grid-row: 2 !important; align-self: start !important; }
 }
+
+/* unit 4 project lights (Dec 2026) */
+.unit-card.u4 .card-meta { flex-wrap: wrap; row-gap: 8px; }
 </style>
 </head>
 <body>
@@ -4288,6 +4291,25 @@ window.addEventListener('DOMContentLoaded', async () => {
       done=srv; saveLocal(); paint(); }).catch(function(){}); }
   function go(){ build(); loadLocal(); paint(); pull(0); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+</script>
+
+<script>
+/* unit 4 project lights (Dec 2026) — same annunciator look; each light IS the Unit 4 project step (u4-ai-presentation, u4-ai-excel, u4-agent-build), so it uses the existing step check-off and counts toward Unit 4 progress like ticking the step inside the unit. */
+(function(){
+  var SET=[['u4-ai-presentation','PRES','Project — AI-Powered Presentations'],['u4-ai-excel','EXCEL','Project — AI vs. You (Excel)'],['u4-agent-build','AGENT','Project — Build an AI Agent']];
+  function isDone(id){ try{ return !!(typeof progress!=='undefined'&&progress&&progress[id]); }catch(e){ return false; } }
+  function paint(){ var card=document.querySelector('.unit-card.u4'); if(!card) return; SET.forEach(function(p){ var b=card.querySelector('[data-proj="'+p[0]+'"]'); if(!b) return; var on=isDone(p[0]); b.setAttribute('aria-pressed',on?'true':'false'); b.title=p[2]+(on?' — done (click to undo)':' — click when done'); }); }
+  function build(){ var card=document.querySelector('.unit-card.u4'); if(!card) return; var meta=card.querySelector('.card-meta'); if(!meta||meta.querySelector('.ann')) return;
+    var g=document.createElement('div'); g.className='ann'; g.setAttribute('role','group'); g.setAttribute('aria-label','Unit 4 projects you have completed');
+    SET.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='ann-l'; b.setAttribute('data-proj',p[0]); b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label',p[2]); b.textContent=p[1];
+      b.addEventListener('click',function(ev){ ev.preventDefault(); if(typeof toggleStepComplete==='function'){ toggleStepComplete(p[0],ev); } else { ev.stopPropagation(); } setTimeout(paint,0); });
+      g.appendChild(b); });
+    meta.appendChild(g); }
+  function hook(){ if(typeof renderAllProgress==='function'&&!renderAllProgress.__u4lights){ var orig=renderAllProgress; var w=function(){ var r=orig.apply(this,arguments); try{ paint(); }catch(e){} return r; }; w.__u4lights=true; try{ renderAllProgress=w; }catch(e){} } }
+  function go(){ build(); hook(); paint(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+  setTimeout(go,1500); setTimeout(paint,4000);
 })();
 </script>
 </body>
