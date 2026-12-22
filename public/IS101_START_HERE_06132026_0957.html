@@ -1568,6 +1568,19 @@
 @media (prefers-reduced-motion: reduce) { .gauge .needle { transition: none; } }
 .dep-head, .unit-card .card-body { grid-template-columns: 124px minmax(200px,1fr) minmax(280px,1.5fr) 280px 176px; }
 @media (max-width: 1100px) { .unit-card .card-body { grid-template-columns: 110px minmax(0,1fr); } }
+
+/* boarding pass stub (Dec 2026) — decorative styling of the Unit N tile */
+.unit-card .unit-number { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 0 10px; background: #FFFDF8; border: 1.5px solid #D9CDB8 !important; border-radius: 10px; overflow: visible; font-size: 17px; color: #34506A; }
+.unit-card .unit-number .bp-top { display: block; width: 100%; padding: 5px 4px; border-radius: 8px 8px 0 0; background: #8A5D0E; color: #FFFFFF; font: 700 10px 'DM Sans', system-ui, sans-serif; letter-spacing: 0.14em; }
+.unit-card.u2 .unit-number .bp-top { background: #1D4ED8; } .unit-card.u3 .unit-number .bp-top { background: #15803D; } .unit-card.u4 .unit-number .bp-top { background: #7E22CE; }
+.unit-card .unit-number .bp-label { margin-top: 8px; font: 700 10px 'DM Sans', system-ui, sans-serif; letter-spacing: 0.18em; color: #85662B; }
+.unit-card .unit-number .bp-num { margin: 2px 0 10px; font: 700 17px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.1em; color: #2A2520; }
+.unit-card .unit-number .bp-tear { position: relative; align-self: stretch; height: 0; border-top: 2px dashed #CDBFA6; margin: 0 10px 10px; }
+.unit-card .unit-number .bp-tear::before, .unit-card .unit-number .bp-tear::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; border: 1.5px solid #D9CDB8; }
+.unit-card .unit-number .bp-tear::before { left: -20px; border-left-color: transparent; border-bottom-color: transparent; transform: rotate(45deg); }
+.unit-card .unit-number .bp-tear::after { right: -20px; border-right-color: transparent; border-top-color: transparent; transform: rotate(45deg); }
+.units-grid .unit-card:hover .unit-number .bp-tear::before, .units-grid .unit-card:hover .unit-number .bp-tear::after { background: #FBF7F0; }
+.unit-card .unit-number .bp-code { width: 74%; height: 20px; background: repeating-linear-gradient(90deg, #2A2520 0 2px, transparent 2px 4px, #2A2520 4px 5px, transparent 5px 7px, #2A2520 7px 10px, transparent 10px 12px); }
 </style>
 </head>
 <body>
@@ -4148,6 +4161,18 @@ window.addEventListener('DOMContentLoaded', async () => {
       if(m){ d=parseInt(m[1],10); N=parseInt(m[2],10)||lastN; lastN=N; } else { var m2=t.match(/(\d+)/); d=m2?parseInt(m2[1],10):0; }
       draw(svg,d,N,n); }
     upd(); if(window.MutationObserver) new MutationObserver(upd).observe(lab,{childList:true,characterData:true,subtree:true});
+  });
+})();
+</script>
+
+<script>
+/* boarding pass stub (Dec 2026) — wraps the existing "Unit N" text; extra ticket text is aria-hidden */
+(function(){
+  document.querySelectorAll('.units-grid .unit-card .unit-number').forEach(function(el){
+    if(el.querySelector('.bp-num')) return;
+    var txt=el.textContent.trim(); el.textContent='';
+    function s(cls,t,hide){ var e=document.createElement('span'); e.className=cls; if(t) e.textContent=t; if(hide) e.setAttribute('aria-hidden','true'); el.appendChild(e); }
+    s('bp-top','BOARDING PASS',true); s('bp-label','FLIGHT',true); s('bp-num',txt,false); s('bp-tear','',true); s('bp-code','',true);
   });
 })();
 </script>
