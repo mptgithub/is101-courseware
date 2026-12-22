@@ -4130,7 +4130,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   mq.innerHTML='<div class="mq-text">Destination: Digital &amp; AI Literacy</div><div class="mq-sub">Four units &middot; One journey</div>';
   var board=document.createElement('div'); board.className='dep-board';
   var head=document.createElement('div'); head.className='dep-head'; head.setAttribute('aria-hidden','true');
-  head.innerHTML='<span>FLIGHT</span><span>DESTINATION</span><span>DETAILS</span><span>PROGRESS</span><span>STATUS</span>';
+  head.innerHTML='<span>FLIGHT</span><span>DESTINATION</span><span>ITINERARY</span><span>PROGRESS</span><span>STATUS</span>';
   board.appendChild(head); cards.forEach(function(c){ board.appendChild(c); });
   grid.insertBefore(board, grid.firstChild); grid.insertBefore(mq, board);
   cards.forEach(function(card){
