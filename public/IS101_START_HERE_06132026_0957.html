@@ -1483,7 +1483,7 @@
 .dep-marquee { position: relative; background: #3A0E14; border: 3px solid #C9943A; border-radius: 14px; padding: 30px 20px 26px; text-align: center; margin-bottom: 26px; }
 .dep-marquee::before, .dep-marquee::after { content: ""; position: absolute; left: 14px; right: 14px; height: 10px; background-image: radial-gradient(circle, #FFE08A 3.2px, rgba(255,224,138,0) 4.6px); background-size: 22px 10px; }
 .dep-marquee::before { top: 8px; } .dep-marquee::after { bottom: 8px; }
-.dep-marquee .mq-text { font: 700 clamp(30px, 5vw, 58px)/1 'DM Sans', system-ui, sans-serif; letter-spacing: 0.18em; color: #FFF1C9; text-transform: uppercase; }
+.dep-marquee .mq-text { font: 700 clamp(26px, 3.6vw, 46px)/1.15 'DM Sans', system-ui, sans-serif; letter-spacing: 0.08em; color: #FFF1C9; text-transform: uppercase; }
 .dep-marquee .mq-sub { margin-top: 10px; font: 600 13px 'DM Sans', system-ui, sans-serif; letter-spacing: 0.32em; color: #F5C35B; text-transform: uppercase; }
 @media (prefers-reduced-motion: no-preference) { .dep-marquee::before, .dep-marquee::after { animation: mqChase 1.6s steps(2) 3; } }
 @keyframes mqChase { to { background-position: 22px 0; } }
@@ -1662,7 +1662,6 @@
         <p class="unit-desc">Understand how AI works, particularly for students. Learn how to use AI as a cognitive support tool to enhance your learning and study productivity.</p>
         <div class="card-meta">
           <span class="meta-item"><span class="meta-icon" aria-hidden="true">🎯</span> 2 Topics</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> ~3 hrs</span>
           <span class="meta-item"><span class="meta-icon" aria-hidden="true">📋</span> 1 Exam</span>
           <span class="meta-item"><span class="meta-icon" aria-hidden="true">📁</span> 1 Project</span>
         </div>
@@ -1757,7 +1756,6 @@
         <p class="unit-desc">Use AI tools to work more productively: generate and compare presentations, test AI against a real Excel project, and build your own AI agent.</p>
         <div class="card-meta">
           <span class="meta-item"><span class="meta-icon" aria-hidden="true">🎯</span> 2 Topics</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> ~6–8 hrs</span>
           <span class="meta-item"><span class="meta-icon" aria-hidden="true">📁</span> 3 Projects</span>
         </div>
         <div class="card-progress">
@@ -4102,7 +4100,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   var grid=document.querySelector('.units-grid'); if(!grid||grid.getAttribute('data-dep')) return; grid.setAttribute('data-dep','1');
   var cards=[].slice.call(grid.querySelectorAll('.unit-card'));
   var mq=document.createElement('div'); mq.className='dep-marquee'; mq.setAttribute('aria-hidden','true');
-  mq.innerHTML='<div class="mq-text">Now Boarding</div><div class="mq-sub">4 Units &middot; 1 Course</div>';
+  mq.innerHTML='<div class="mq-text">Destination: Digital &amp; AI Literacy</div><div class="mq-sub">Four units &middot; One journey</div>';
   var board=document.createElement('div'); board.className='dep-board';
   var head=document.createElement('div'); head.className='dep-head'; head.setAttribute('aria-hidden','true');
   head.innerHTML='<span>FLIGHT</span><span>DESTINATION</span><span>DETAILS</span><span>PROGRESS</span><span>STATUS</span>';
