@@ -1475,6 +1475,119 @@
 .unit-overview-header .eyebrow { color: #85662B !important; }
 .sl-pct { color: var(--gold-pale) !important; }
 .topic-num { color: #0d1b2e !important; }
+
+
+/* departures board (Dec 2026) — visual only */
+.units-grid { display: block; max-width: none; margin: 0; padding: 40px 3vw 64px; background: #0B0E13; }
+.dep-marquee, .dep-board { max-width: 1240px; margin: 0 auto; }
+.dep-marquee { position: relative; background: #3A0E14; border: 3px solid #C9943A; border-radius: 14px; padding: 30px 20px 26px; text-align: center; margin-bottom: 26px; }
+.dep-marquee::before, .dep-marquee::after { content: ""; position: absolute; left: 14px; right: 14px; height: 10px; background-image: radial-gradient(circle, #FFE08A 3.2px, rgba(255,224,138,0) 4.6px); background-size: 22px 10px; }
+.dep-marquee::before { top: 8px; } .dep-marquee::after { bottom: 8px; }
+.dep-marquee .mq-text { font: 700 clamp(26px, 3.6vw, 46px)/1.15 'DM Sans', system-ui, sans-serif; letter-spacing: 0.08em; color: #FFF1C9; text-transform: uppercase; }
+.dep-marquee .mq-sub { margin-top: 10px; font: 600 13px 'DM Sans', system-ui, sans-serif; letter-spacing: 0.32em; color: #F5C35B; text-transform: uppercase; }
+@media (prefers-reduced-motion: no-preference) { .dep-marquee::before, .dep-marquee::after { animation: mqChase 1.6s steps(2) 3; } }
+@keyframes mqChase { to { background-position: 22px 0; } }
+.dep-board { background: #12161D; border: 2px solid #262C36; border-radius: 14px; padding: 6px 22px 10px; }
+.dep-head, .unit-card .card-body { display: grid; grid-template-columns: 112px minmax(190px,1.05fr) minmax(240px,1.6fr) 220px 160px; column-gap: 24px; }
+.dep-head { padding: 14px 0 12px; border-bottom: 2px solid #262C36; font: 700 11px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.16em; color: #F5C35B; }
+.units-grid .unit-card { background: transparent; border: none; border-bottom: 1px dashed #2E3540; border-radius: 0; box-shadow: none; animation: none; }
+.units-grid .unit-card:last-child { border-bottom: none; }
+.units-grid .unit-card:hover { transform: none; box-shadow: none; background: #171C24; }
+.units-grid .unit-card .card-accent { display: none; }
+.unit-card .card-body { padding: 20px 4px; grid-template-rows: auto auto; align-items: center; }
+.unit-card .card-header-row, .unit-card .card-header-row > div { display: contents; }
+.unit-card .unit-number { grid-column: 1; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 10px 6px; text-align: center; background: #1E242D; border: 1px solid #333B47; border-radius: 6px; font: 700 15px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: #FFD86B; }
+.unit-card.u1 .unit-number { border-left: 4px solid #C9943A; } .unit-card.u2 .unit-number { border-left: 4px solid #3B82F6; } .unit-card.u3 .unit-number { border-left: 4px solid #22C55E; } .unit-card.u4 .unit-number { border-left: 4px solid #A855F7; }
+.unit-card .unit-title { grid-column: 2; grid-row: 1 / span 2; color: #FFFFFF; font-size: 21px; }
+.unit-card .unit-desc { grid-column: 3; grid-row: 1; margin: 0; color: #C9CED6; font-size: 13.5px; line-height: 1.55; }
+.unit-card .card-meta, .unit-card .card-projects { grid-column: 3; grid-row: 2; margin: 10px 0 0; padding: 0; border: none; }
+.unit-card .meta-item, .unit-card .card-projects { color: #A3ACB8; }
+.unit-card .card-projects { justify-content: flex-start; gap: 12px; }
+.unit-card .card-projects .cp-count { color: #FFFFFF; }
+.unit-card .card-progress { grid-column: 4; grid-row: 1; margin: 0; }
+.unit-card .card-progress-header { color: #C9CED6; }
+.unit-card .card-track { background: #2A313C; }
+.unit-card .unit-status-badge { grid-column: 4; grid-row: 2; justify-self: start; margin: 10px 0 0; }
+.unit-card .fl-status { grid-column: 5; grid-row: 1; font: 700 13px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.14em; }
+.fl-status.boarding { color: #86EFAC; } .fl-status.inflight { color: #FFD86B; } .fl-status.landed { color: #93C5FD; } .fl-status.hold { color: #FCA5A5; }
+
+@keyframes flBlink { 50% { opacity: 0.35; } }
+.unit-card .card-cta { grid-column: 5; grid-row: 2; margin-top: 10px; }
+@media (max-width: 1100px) {
+  .dep-head { display: none; }
+  .dep-board { padding: 4px 14px; }
+  .unit-card .card-body { grid-template-columns: 96px 1fr; column-gap: 14px; row-gap: 10px; }
+  .unit-card .unit-number { grid-column: 1; grid-row: 1; }
+  .unit-card .unit-title { grid-column: 2; grid-row: 1; }
+  .unit-card .unit-desc, .unit-card .card-meta, .unit-card .card-projects, .unit-card .card-progress, .unit-card .unit-status-badge, .unit-card .fl-status, .unit-card .card-cta { grid-column: 1 / -1; grid-row: auto; margin: 0; }
+}
+
+/* departures board (Dec 2026) — readability + accessibility */
+.dep-marquee, .dep-board { max-width: 1320px; }
+.dep-head, .unit-card .card-body { grid-template-columns: 124px minmax(200px,1fr) minmax(290px,1.7fr) 240px 176px; }
+.dep-head { font-size: 13px; }
+.dep-marquee .mq-sub { font-size: 15px; }
+.unit-card .unit-number { font-size: 17px; }
+.unit-card .unit-title { font-size: 23px; line-height: 1.25; }
+.unit-card .unit-desc { font-size: 16px; line-height: 1.6; color: #D5DAE1; }
+.unit-card .meta-item, .unit-card .card-projects { font-size: 14px; }
+.unit-card .card-progress-header { font-size: 14px; }
+.unit-card .unit-status-badge { font-size: 13px; padding: 5px 12px; }
+.unit-card .fl-status { font-size: 16px; }
+.units-grid .btn-primary { font-size: 15px; padding: 11px 20px; }
+.units-grid .btn-primary:focus-visible, .units-grid .unit-card:focus-visible { outline: 3px solid #FFD86B; outline-offset: 3px; }
+@media (max-width: 1100px) { .dep-head { display: none; } .unit-card .card-body { grid-template-columns: 110px minmax(0,1fr); } .unit-card .unit-number { font-size: 15px; } }
+
+/* departures board (Dec 2026) — light version */
+.units-grid { background: transparent; }
+.dep-marquee { background: #FFF8EA; border: 3px solid #D9A84E; }
+.dep-marquee::before, .dep-marquee::after { background-image: radial-gradient(circle, #E3A93C 3.2px, rgba(227,169,60,0) 4.6px); }
+.dep-marquee .mq-text { color: #34506A; }
+.dep-marquee .mq-sub { color: #85662B; }
+.dep-board { background: #FFFFFF; border: 1px solid #E3DBCD; box-shadow: 0 2px 10px rgba(52,80,106,0.06); }
+.dep-head { color: #85662B; border-bottom: 2px solid #EDE6DA; }
+.units-grid .unit-card { border-bottom: 1px dashed #E3DBCD; }
+.units-grid .unit-card:hover { background: #FBF7F0; }
+.unit-card .unit-number { background: #F7F2EA; border: 1px solid #E3DBCD; color: #34506A; }
+.unit-card .unit-title { color: #2A2520; }
+.unit-card .unit-desc { color: #4A453D; }
+.unit-card .meta-item, .unit-card .card-projects { color: #5F5A50; }
+.unit-card .card-projects .cp-count { color: #2A2520; }
+.unit-card .card-progress-header { color: #5F5A50; }
+.unit-card .card-track { background: #EDE6DA; }
+.fl-status.boarding { color: #15803D; } .fl-status.inflight { color: #9A5B00; } .fl-status.landed { color: #1D4ED8; } .fl-status.hold { color: #B91C1C; }
+.units-grid .btn-primary:focus-visible, .units-grid .unit-card:focus-visible { outline-color: #34506A; }
+
+/* cockpit gauges (Dec 2026) — decorative dial; original progress bar kept for screen readers */
+.unit-card .card-progress { display: flex; align-items: center; gap: 14px; }
+.unit-card .card-progress .gauge { flex: 0 0 auto; width: 132px; height: 132px; }
+.unit-card .card-progress .card-progress-header { flex-direction: column; gap: 4px; justify-content: center; margin: 0; }
+.unit-card .card-progress .card-progress-header span:last-child { font-size: 20px; font-weight: 700; color: #34506A; }
+.unit-card .card-track { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.gauge .needle { transition: transform 0.9s cubic-bezier(.3,1.4,.5,1); transform-origin: 66px 66px; }
+@media (prefers-reduced-motion: reduce) { .gauge .needle { transition: none; } }
+.dep-head, .unit-card .card-body { grid-template-columns: 124px minmax(200px,1fr) minmax(280px,1.5fr) 280px 176px; }
+@media (max-width: 1100px) { .unit-card .card-body { grid-template-columns: 110px minmax(0,1fr); } }
+
+/* boarding pass stub (Dec 2026) — decorative styling of the Unit N tile */
+.unit-card .unit-number { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 0 10px; background: #FFFDF8; border: 1.5px solid #D9CDB8 !important; border-radius: 10px; overflow: visible; font-size: 17px; color: #34506A; }
+.unit-card .unit-number .bp-top { display: block; width: 100%; padding: 5px 4px; border-radius: 8px 8px 0 0; background: #8A5D0E; color: #FFFFFF; font: 700 10px 'DM Sans', system-ui, sans-serif; letter-spacing: 0.14em; }
+.unit-card.u2 .unit-number .bp-top { background: #1D4ED8; } .unit-card.u3 .unit-number .bp-top { background: #15803D; } .unit-card.u4 .unit-number .bp-top { background: #7E22CE; }
+.unit-card .unit-number .bp-label { margin-top: 8px; font: 700 10px 'DM Sans', system-ui, sans-serif; letter-spacing: 0.18em; color: #85662B; }
+.unit-card .unit-number .bp-num { margin: 2px 0 10px; font: 700 17px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.1em; color: #2A2520; }
+.unit-card .unit-number .bp-tear { position: relative; align-self: stretch; height: 0; border-top: 2px dashed #CDBFA6; margin: 0 10px 10px; }
+.unit-card .unit-number .bp-tear::before, .unit-card .unit-number .bp-tear::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; border: 1.5px solid #D9CDB8; }
+.unit-card .unit-number .bp-tear::before { left: -20px; border-left-color: transparent; border-bottom-color: transparent; transform: rotate(45deg); }
+.unit-card .unit-number .bp-tear::after { right: -20px; border-right-color: transparent; border-top-color: transparent; transform: rotate(45deg); }
+.units-grid .unit-card:hover .unit-number .bp-tear::before, .units-grid .unit-card:hover .unit-number .bp-tear::after { background: #FBF7F0; }
+.unit-card .unit-number .bp-code { width: 74%; height: 20px; background: repeating-linear-gradient(90deg, #2A2520 0 2px, transparent 2px 4px, #2A2520 4px 5px, transparent 5px 7px, #2A2520 7px 10px, transparent 10px 12px); }
+
+/* marquee emblems (Dec 2026) — decorative pilot wings + captain's cap */
+.dep-marquee .mq-text { display: flex; align-items: center; justify-content: center; gap: 0.45em; flex-wrap: nowrap; }
+.dep-marquee .mq-emb { flex: none; display: block; }
+.dep-marquee .mq-wings { width: 4.8em; height: 1.25em; }
+.dep-marquee .mq-cap { width: 2.1em; height: 1.45em; }
+@media (max-width: 760px) { .dep-marquee .mq-text { flex-wrap: wrap; } .dep-marquee .mq-wings { width: 3em; height: 0.78em; } .dep-marquee .mq-cap { width: 1.15em; height: 0.8em; } }
 </style>
 </head>
 <body>
@@ -1556,8 +1669,8 @@
         <p class="unit-desc">Understand how AI works, particularly for students. Learn how to use AI as a cognitive support tool to enhance your learning and study productivity.</p>
         <div class="card-meta">
           <span class="meta-item"><span class="meta-icon" aria-hidden="true">🎯</span> 2 Topics</span>
-          <span class="meta-item"><span class="meta-icon" aria-hidden="true">⏱</span> ~3 hrs</span>
           <span class="meta-item"><span class="meta-icon" aria-hidden="true">📋</span> 1 Exam</span>
+          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📁</span> 1 Project</span>
         </div>
         <div class="card-progress">
           <div class="card-progress-header">
@@ -1643,14 +1756,18 @@
         <div class="card-header-row">
           <div>
             <div class="unit-number">Unit 4</div>
-            <div class="unit-title">Presentations:<br>AI-Powered Tools and Presentation Software</div>
+            <div class="unit-title">AI Productivity Tools:<br>Presentations, Projects and Agents</div>
           </div>
           <span class="unit-status-badge badge-active" id="u4Badge">Active</span>
         </div>
-        <p class="unit-desc">Design professional presentations using AI tools and presentation software. Two assignments so far — more will be added throughout the unit.</p>
+        <p class="unit-desc">Use AI tools to work more productively: generate and compare presentations, test AI against a real Excel project, and build your own AI agent.</p>
+        <div class="card-meta">
+          <span class="meta-item"><span class="meta-icon" aria-hidden="true">🎯</span> 2 Topics</span>
+          <span class="meta-item"><span class="meta-icon" aria-hidden="true">📁</span> 3 Projects</span>
+        </div>
         <div class="card-progress">
           <div class="card-progress-header">
-            <span id="u4ProgressLabel">0 of 2 steps complete</span>
+            <span id="u4ProgressLabel">0 of 4 steps complete</span>
             <span id="u4Pct">0%</span>
           </div>
           <div class="card-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Unit 4 progress">
@@ -1891,7 +2008,7 @@ const UNITS = {
           {
             id: "ai-t2-assignment",
             icon: "📝",
-            title: "Assignment — The Commuter's Dilemma: Hybrid vs. EV",
+            title: "Project — The Commuter's Dilemma: Hybrid vs. EV",
             desc: "Use NotebookLM to research whether a Plug-in Hybrid or Electric Vehicle makes more sense for your commute. Upload 4–5 sources, explore AI study formats, then post your findings to the discussion board.",
             cta: "View Assignment",
             href: "IS101_Commuters_Dilemma_Assignment.html"
@@ -2150,11 +2267,11 @@ const UNITS = {
     ]
   },
   4: {
-    title: "Presentations: AI-Powered Tools and Presentation Software",
-    eyebrow: "Unit 4 — Presentations",
-    desc: "Design professional presentations using AI tools and presentation software. This unit is still growing — more assignments and practice skills will be added.",
+    title: "AI Productivity Tools: Presentations, Projects and Agents",
+    eyebrow: "Unit 4 — AI Productivity",
+    desc: "Use AI tools to work more productively: generate and compare presentations, test AI against a real Excel project, and build your own AI agent. This unit is still growing — more assignments will be added.",
     type: "topics",
-    totalSteps: 2,
+    totalSteps: 4,
     topics: [
       {
         id: "u4-t1",
@@ -2165,7 +2282,7 @@ const UNITS = {
           {
             id: "u4-ai-presentation",
             icon: "📝",
-            title: "Assignment — AI-Powered Presentations: History of Writing Instruments",
+            title: "Project — AI-Powered Presentations: History of Writing Instruments",
             desc: "Use the same prompt in three different AI tools to generate a 10-slide deck, then compare the results and write up your analysis.",
             cta: "View Assignment",
             href: "IS101_Unit4_AI_Presentation_Assignment.html"
@@ -2173,10 +2290,34 @@ const UNITS = {
           {
             id: "u4-ai-excel",
             icon: "📝",
-            title: "Assignment — AI vs. You: Can AI Complete a Real Excel Project?",
+            title: "Project — AI vs. You: Can AI Complete a Real Excel Project?",
             desc: "Hand your Variation 1 Excel project starter file and instructions to an AI tool, then compare its result to your own original submission.",
             cta: "View Assignment",
             href: "IS101_Unit4_AI_Excel_Project_Assignment.html"
+          }
+        ]
+      },
+      {
+        id: "u4-t2",
+        num: 2,
+        title: "AI Agents",
+        meta: "~2–3 hrs",
+        steps: [
+          {
+            id: "u4-agents-lesson",
+            icon: "📖",
+            title: "Lesson — From Chatbots to Teammates: What Is an AI Agent?",
+            desc: "Learn what makes an AI agent different from a chatbot, why people build them, and the three building blocks every simple agent is made of.",
+            cta: "Start Lesson",
+            href: "IS101_Unit4_AI_Agents_Lesson.html"
+          },
+          {
+            id: "u4-agent-build",
+            icon: "📝",
+            title: "Project — Build an AI Agent: Choose Option A (Gemini) or Option B (Gmail + Zapier)",
+            desc: "Option A: build a Weekend Scout skill in Gemini. Option B: build an automated Canvas deadline monitor with Gmail and Zapier. Complete one option and submit it in Canvas.",
+            cta: "Choose an Option",
+            href: "IS101_Unit4_AI_Agent_Options.html"
           }
         ]
       }
@@ -2221,6 +2362,7 @@ const UNIT_OBJECTIVES = {
     { verb: "Compare", rest: " the outputs different AI tools produce from the same prompt." },
     { verb: "Evaluate", rest: " how completely and accurately an AI tool completes a real, structured project against a known solution." },
     { verb: "Critique", rest: " AI-generated work in writing, weighing its strengths, errors, and trustworthiness." },
+{ verb: "Design", rest: " a no-code AI agent, then test and refine it by auditing its output against the rules it was given." },
   ],
 };
 
@@ -3956,5 +4098,101 @@ window.addEventListener('DOMContentLoaded', async () => {
   <p>&copy; Dr. Mark Taormino &middot; All Rights Reserved</p>
 </footer>
 
+
+
+
+<script>
+/* departures board (Dec 2026) — decorative marquee, board header and flight status (mirrors uNPct) */
+(function(){
+  var grid=document.querySelector('.units-grid'); if(!grid||grid.getAttribute('data-dep')) return; grid.setAttribute('data-dep','1');
+  var cards=[].slice.call(grid.querySelectorAll('.unit-card'));
+  var mq=document.createElement('div'); mq.className='dep-marquee'; mq.setAttribute('aria-hidden','true');
+  mq.innerHTML='<div class="mq-text">Destination: Digital &amp; AI Literacy</div><div class="mq-sub">Four units &middot; One journey</div>';
+  var board=document.createElement('div'); board.className='dep-board';
+  var head=document.createElement('div'); head.className='dep-head'; head.setAttribute('aria-hidden','true');
+  head.innerHTML='<span>FLIGHT</span><span>DESTINATION</span><span>DETAILS</span><span>PROGRESS</span><span>STATUS</span>';
+  board.appendChild(head); cards.forEach(function(c){ board.appendChild(c); });
+  grid.insertBefore(board, grid.firstChild); grid.insertBefore(mq, board);
+  cards.forEach(function(card){
+    var n=card.getAttribute('data-unit'), body=card.querySelector('.card-body'); if(!body) return;
+    var st=document.createElement('span'); st.className='fl-status'; st.setAttribute('aria-hidden','true'); body.appendChild(st);
+    var pct=document.getElementById('u'+n+'Pct');
+    function upd(){ var p=parseInt(pct&&pct.textContent,10)||0;
+      var s = card.classList.contains('locked') ? ['hold','ON HOLD'] : p>=100 ? ['landed','LANDED'] : p>0 ? ['inflight','IN FLIGHT'] : ['boarding','BOARDING'];
+      st.className='fl-status '+s[0]; st.textContent=s[1]; }
+    upd(); if(window.MutationObserver){ if(pct) new MutationObserver(upd).observe(pct,{childList:true,characterData:true,subtree:true}); new MutationObserver(upd).observe(card,{attributes:true,attributeFilter:['class']}); }
+  });
+})();
+</script>
+
+<script>
+/* cockpit gauges (Dec 2026) — draws a dial from the card's own "X of Y" text */
+(function(){
+  var NS='http://www.w3.org/2000/svg', C=66, FALLBACK={1:6,2:84,3:73,4:4};
+  function pt(a,r){ var t=(a-90)*Math.PI/180; return [C+r*Math.cos(t), C+r*Math.sin(t)]; }
+  function arc(a0,a1,r){ var p0=pt(a0,r), p1=pt(a1,r), L=(a1-a0)>180?1:0; return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+r+' '+r+' 0 '+L+' 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2); }
+  function el(tag,attrs,txt){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(txt!=null) e.textContent=txt; return e; }
+  function ang(v,N){ return -135 + 270*(N? v/N : 0); }
+  function draw(svg,done,N,unit){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el('circle',{cx:C,cy:C,r:64,fill:'#E3DBCD'}));
+    svg.appendChild(el('circle',{cx:C,cy:C,r:59,fill:'#1E2733',stroke:'#9AA6B4','stroke-width':1.5}));
+    var R=48, small=N<=12;
+    if(small){
+      var gap=N>1?3:0, seg=270/N;
+      for(var i=0;i<N;i++){ var a0=-135+i*seg+gap/2, a1=-135+(i+1)*seg-gap/2;
+        svg.appendChild(el('path',{d:arc(a0,a1,R),fill:'none',stroke:i<done?'#22C55E':'#3E4A59','stroke-width':9,'stroke-linecap':'butt'})); }
+      for(var v=0; v<=N; v++){ var a=ang(v,N), p=pt(a,R-15);
+        svg.appendChild(el('text',{x:p[0].toFixed(1),y:(p[1]+4).toFixed(1),'text-anchor':'middle',fill:v<=done&&done>0?'#86EFAC':'#E6EBF1','font-size':11,'font-weight':700,'font-family':'ui-monospace,Menlo,Consolas,monospace'},String(v))); }
+    } else {
+      svg.appendChild(el('path',{d:arc(-135,135,R),fill:'none',stroke:'#3E4A59','stroke-width':9}));
+      if(done>0) svg.appendChild(el('path',{d:arc(-135,ang(Math.min(done,N),N),R),fill:'none',stroke:'#22C55E','stroke-width':9}));
+      var step=N>50?20:10;
+      for(var v2=0; v2<=N; v2+=step/2){ var a2=ang(v2,N), major=(v2%step===0), q0=pt(a2,R+6), q1=pt(a2,R+(major?-1:2));
+        svg.appendChild(el('line',{x1:q0[0].toFixed(1),y1:q0[1].toFixed(1),x2:q1[0].toFixed(1),y2:q1[1].toFixed(1),stroke:'#E6EBF1','stroke-width':major?2:1}));
+        if(major){ var lp=pt(a2,R-15); svg.appendChild(el('text',{x:lp[0].toFixed(1),y:(lp[1]+4).toFixed(1),'text-anchor':'middle',fill:'#E6EBF1','font-size':10.5,'font-weight':700,'font-family':'ui-monospace,Menlo,Consolas,monospace'},String(v2))); } }
+    }
+    svg.appendChild(el('text',{x:C,y:C+22,'text-anchor':'middle',fill:'#AFC0D2','font-size':9,'font-weight':700,'letter-spacing':'1.5','font-family':'ui-monospace,Menlo,Consolas,monospace'},(unit==2||unit==3)?'SKILLS':'STEPS'));
+    var nd=el('g',{'class':'needle'}); nd.appendChild(el('line',{x1:C,y1:C+8,x2:C,y2:C-44,stroke:'#FFB020','stroke-width':3,'stroke-linecap':'round'})); nd.appendChild(el('circle',{cx:C,cy:C,r:6,fill:'#FFB020',stroke:'#1E2733','stroke-width':2}));
+    svg.appendChild(nd); var target=ang(Math.min(done,N),N);
+    requestAnimationFrame(function(){ nd.style.transform='rotate('+target+'deg)'; });
+  }
+  document.querySelectorAll('.unit-card[data-unit]').forEach(function(card){
+    var n=card.getAttribute('data-unit'), prog=card.querySelector('.card-progress'), lab=document.getElementById('u'+n+'ProgressLabel');
+    if(!prog||!lab||prog.querySelector('.gauge')) return;
+    var svg=el('svg',{'class':'gauge',viewBox:'0 0 132 132','aria-hidden':'true',focusable:'false'}); prog.insertBefore(svg, prog.firstChild);
+    var lastN=FALLBACK[n]||1;
+    function upd(){ var t=(lab.textContent||''), m=t.match(/(\d+)\s+of\s+(\d+)/), d=0, N=lastN;
+      if(m){ d=parseInt(m[1],10); N=parseInt(m[2],10)||lastN; lastN=N; } else { var m2=t.match(/(\d+)/); d=m2?parseInt(m2[1],10):0; }
+      draw(svg,d,N,n); }
+    upd(); if(window.MutationObserver) new MutationObserver(upd).observe(lab,{childList:true,characterData:true,subtree:true});
+  });
+})();
+</script>
+
+<script>
+/* boarding pass stub (Dec 2026) — wraps the existing "Unit N" text; extra ticket text is aria-hidden */
+(function(){
+  document.querySelectorAll('.units-grid .unit-card .unit-number').forEach(function(el){
+    if(el.querySelector('.bp-num')) return;
+    var txt=el.textContent.trim(); el.textContent='';
+    function s(cls,t,hide){ var e=document.createElement('span'); e.className=cls; if(t) e.textContent=t; if(hide) e.setAttribute('aria-hidden','true'); el.appendChild(e); }
+    s('bp-top','BOARDING PASS',true); s('bp-label','FLIGHT',true); s('bp-num',txt,false); s('bp-tear','',true); s('bp-code','',true);
+  });
+})();
+</script>
+
+<script>
+/* marquee emblems (Dec 2026) — pilot wings left of the title, captain's cap right (decorative) */
+(function(){
+  var W="<svg class=\"mq-emb mq-wings\" viewBox=\"0 0 200 52\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"wgGold\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F6DC8C\"/><stop offset=\".55\" stop-color=\"#D4A640\"/><stop offset=\"1\" stop-color=\"#9A6B12\"/></linearGradient><radialGradient id=\"wgMed\" cx=\".4\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#4C6B89\"/><stop offset=\"1\" stop-color=\"#26405A\"/></radialGradient><g id=\"wgL\"><g fill=\"url(#wgGold)\" stroke=\"#7A5410\" stroke-width=\"0.7\" stroke-linejoin=\"round\"><path d=\"M89 35.5 C73.7 34.3 61.8 32.9 55.0 29.1 C61.1 37.7 73.7 40.1 89 40.9 Z\"/><path d=\"M89 31 C67.4 29.8 50.6 28.4 41.0 24.1 C49.6 33.2 67.4 35.6 89 36.4 Z\"/><path d=\"M89 26.5 C62.0 25.3 41.0 23.9 29.0 19.1 C39.8 28.7 62.0 31.1 89 31.9 Z\"/><path d=\"M89 22 C57.5 20.8 33.0 19.4 19.0 14.2 C31.6 24.2 57.5 26.6 89 27.4 Z\"/><path d=\"M89 17.5 C53.9 16.3 26.6 14.9 11.0 9.4 C25.0 19.7 53.9 22.1 89 22.9 Z\"/><path d=\"M89 13 C51.2 11.8 21.8 10.4 5.0 4.6 C20.1 15.2 51.2 17.6 89 18.4 Z\"/></g><g fill=\"none\" stroke=\"#8C6216\" stroke-width=\"0.45\" opacity=\".75\"><path d=\"M89 15.6 C51.2 14.6 26.0 13.0 10.9 6.0\"/><path d=\"M89 20.1 C53.9 19.1 30.5 17.5 16.5 10.8\"/><path d=\"M89 24.6 C57.5 23.6 36.5 22.0 23.9 15.6\"/><path d=\"M89 29.1 C62.0 28.1 44.0 26.5 33.2 20.5\"/><path d=\"M89 33.6 C67.4 32.6 53.0 31.0 44.4 25.5\"/><path d=\"M89 38.1 C73.7 37.1 63.5 35.5 57.4 30.5\"/></g></g></defs><use href=\"#wgL\"/><use href=\"#wgL\" transform=\"translate(200 0) scale(-1 1)\"/><rect x=\"86\" y=\"20\" width=\"28\" height=\"8\" rx=\"2\" fill=\"url(#wgGold)\" stroke=\"#7A5410\" stroke-width=\"0.7\"/><circle cx=\"100\" cy=\"24\" r=\"13.5\" fill=\"url(#wgGold)\" stroke=\"#7A5410\" stroke-width=\"0.8\"/><circle cx=\"100\" cy=\"24\" r=\"10.5\" fill=\"url(#wgMed)\" stroke=\"#F6DC8C\" stroke-width=\"1\"/><path d=\"M100 16.5 L102.1 21.6 L107.5 21.9 L103.3 25.3 L104.7 30.6 L100 27.6 L95.3 30.6 L96.7 25.3 L92.5 21.9 L97.9 21.6 Z\" fill=\"#F6DC8C\" stroke=\"#9A6B12\" stroke-width=\"0.4\"/></svg>", C="<svg class=\"mq-emb mq-cap\" viewBox=\"0 0 70 48\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M7 23 Q3 6 35 4 Q67 6 63 23 Z\" fill=\"#FFFFFF\" stroke=\"#34506A\" stroke-width=\"2\"/><rect x=\"8\" y=\"21\" width=\"54\" height=\"10\" rx=\"1.5\" fill=\"#1F2A37\"/><path d=\"M10 22.5 H60\" stroke=\"#C9A24A\" stroke-width=\"1.6\"/><path d=\"M8 31 Q35 47 62 31 Q35 37 8 31 Z\" fill=\"#111827\"/><path d=\"M15 34 Q35 43 55 34\" fill=\"none\" stroke=\"#E9C46A\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M19 36.5 Q35 43.5 51 36.5\" fill=\"none\" stroke=\"#C9A24A\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><path d=\"M24 15 Q30 12 33 16 M46 15 Q40 12 37 16\" fill=\"none\" stroke=\"#C9A24A\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"35\" cy=\"16\" r=\"5\" fill=\"#E9C46A\" stroke=\"#7A5410\" stroke-width=\"1\"/><circle cx=\"35\" cy=\"16\" r=\"2\" fill=\"#34506A\"/></svg>", n=0;
+  function go(){ var t=document.querySelector('.dep-marquee .mq-text');
+    if(!t){ if(n++<40) setTimeout(go,100); return; }
+    if(t.querySelector('.mq-emb')) return;
+    var s=document.createElement('span'); s.className='mq-title'; s.textContent=t.textContent; t.textContent='';
+    t.insertAdjacentHTML('beforeend',W); t.appendChild(s); t.insertAdjacentHTML('beforeend',C); }
+  go();
+})();
+</script>
 </body>
 </html>

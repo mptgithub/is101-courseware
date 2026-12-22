@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build an AI Agent: Choose Option A or B | Introduction to Computing</title>
+<style>
+:root {
+  --purple: #3b1264;
+  --purple-light: #7e22ce;
+  --purple-accent: #9333ea;
+  --lilac: #d8b4fe;
+  --cream: #f7f2ea;
+  --cream-dark: #e8e2d6;
+  --text: #2a2520;
+  --text-mid: #5a5243;
+  --text-muted: #6B6354;
+  --border: #d6cfc3;
+  --white: #ffffff;
+  --radius: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
+.skip-link { position: absolute; top: -40px; left: 0; background: var(--purple); color: var(--white); padding: 8px 16px; z-index: 1000; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; transition: top 0.2s; }
+.skip-link:focus { top: 0; }
+header { background: var(--purple); color: var(--white); padding: 24px 0; }
+.container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+header .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 4px; }
+header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+header p { font-size: 13px; color: #efe6f8; }
+main { padding: 32px 0 48px; }
+.section { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px; }
+h2 { font-size: 17px; color: var(--purple-light); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--cream-dark); }
+h3 { font-size: 15px; color: var(--text); margin: 16px 0 6px; }
+p { margin-bottom: 12px; font-size: 15px; }
+ul, ol { margin: 8px 0 12px 24px; font-size: 15px; }
+li { margin-bottom: 6px; }
+.highlight { background: #f3ecfa; border-left: 4px solid var(--purple-accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.highlight p:last-child, .warning p:last-child { margin-bottom: 0; }
+.warning { background: #fdf1e8; border-left: 4px solid #c9702e; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.step-badge { display: inline-block; background: var(--purple-light); color: var(--white); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
+.prompt-box { background: var(--purple); color: var(--white); border-radius: 8px; padding: 20px 22px; margin: 14px 0; font-size: 14.5px; line-height: 1.7; }
+.prompt-box .prompt-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 8px; }
+.prompt-box p, .prompt-box li { color: var(--white); }
+.prompt-box p { margin-bottom: 10px; }
+.prompt-box ul, .prompt-box ol { margin: 4px 0 12px 22px; font-size: 14.5px; }
+.prompt-box .fill { background: rgba(216,180,254,0.18); color: #f3e8ff; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.prompt-box strong { color: #f3e8ff; }
+.copy-btn { margin-top: 4px; background: var(--white); color: var(--purple); border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.copy-btn:hover { background: #f3ecfa; }
+.paragraph-guide { background: var(--cream); border-radius: 8px; padding: 16px 20px; margin: 8px 0 12px; }
+.paragraph-guide h3 { color: var(--purple-light); margin-top: 0; }
+.paragraph-guide p:last-child { margin-bottom: 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.card { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.card .card-icon { font-size: 26px; line-height: 1; margin-bottom: 6px; display: block; }
+.card h3 { margin: 0 0 4px; color: var(--purple-light); }
+.card .card-sub { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+.card p { font-size: 14px; margin-bottom: 0; }
+.blocks { display: grid; gap: 12px; margin: 14px 0; }
+.block { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; background: var(--cream); border-radius: 10px; padding: 14px 16px; }
+.block .num { width: 40px; height: 40px; border-radius: 50%; background: var(--purple-light); color: var(--white); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+.block h3 { margin: 2px 0 4px; color: var(--purple-light); }
+.block p { font-size: 14px; margin-bottom: 6px; }
+.block .example { font-size: 13.5px; color: var(--text-mid); font-style: italic; margin-bottom: 0; }
+.task-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.task-table th { background: var(--purple-light); color: var(--white); padding: 8px 10px; text-align: left; font-weight: 600; }
+.task-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.task-table tr:nth-child(even) td { background: #f9f6f1; }
+.tool-tabs { display: flex; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+.tool-tabs button { background: var(--cream); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tool-tabs button[aria-selected="true"] { background: var(--purple-light); color: var(--white); }
+.tool-panel { border: 1px solid var(--border); border-radius: 0 10px 10px 10px; padding: 14px 18px 4px; margin-top: 8px; }
+.tool-panel[hidden] { display: none; }
+a { color: var(--purple-light); text-decoration: underline; }
+a:hover { color: var(--purple-accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--purple-accent); outline-offset: 2px; }
+.back-link { display: inline-block; margin-bottom: 20px; font-size: 14px; text-decoration: none; color: var(--text-mid); }
+.back-link:hover { color: var(--purple-light); }
+.checklist { list-style: none; margin-left: 0; }
+.checklist li { padding-left: 26px; position: relative; }
+.checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--purple-light); font-size: 16px; }
+.next-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.btn { display: inline-block; background: var(--purple-light); color: var(--white); text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 8px; }
+.btn:hover { background: var(--purple); color: var(--white); }
+.btn.secondary { background: var(--white); color: var(--purple-light); border: 2px solid var(--purple-light); }
+.btn.secondary:hover { background: #f3ecfa; color: var(--purple); }
+footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); }
+code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.5px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } .task-table { display: block; overflow-x: auto; } }
+@media print { body { background: white; } .section { border: 1px solid #ccc; break-inside: avoid; } .back-link, .next-nav, .copy-btn, .tool-tabs { display: none; } .tool-panel[hidden] { display: block; } header { background: white; color: black; border-bottom: 2px solid black; } header .eyebrow, header p { color: #333; } .prompt-box { background: white; color: black; border: 1px solid black; } .prompt-box p, .prompt-box li, .prompt-box strong, .prompt-box .prompt-label { color: black; } }
+.dl-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: -6px 0 20px; }
+.dl-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--white); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+.dl-btn:hover { background: #f3ecfa; color: var(--purple); }
+@media print { .dl-bar, .skip-link { display: none; } }
+</style>
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<header role="banner">
+<div class="container">
+<div class="eyebrow">Unit 4 · Topic 2: AI Agents · Step 2 of 2</div>
+<h1>Build an AI Agent: Choose Option A or Option B</h1>
+<p>Introduction to Computing · Unit 4 · AI Agent Assignment</p>
+</div>
+</header>
+
+<main id="mainContent" class="container">
+
+<a href="IS101_START_HERE_06132026_0957.html" class="back-link" aria-label="Back to courseware home">← Back to Courseware</a>
+
+<section class="section" aria-labelledby="choose-heading">
+<h2 id="choose-heading">Pick One Option</h2>
+<p>Both options teach the same big idea from the lesson: an AI agent is set up once, follows rules, and has to be tested and supervised. Complete <strong>one</strong> option and submit it in Canvas. Choose the one that fits your accounts and interests.</p>
+<div class="two-col">
+<div class="card">
+<span class="card-icon" aria-hidden="true">🎉</span>
+<div class="card-sub">Option A · Google Gemini</div>
+<h3>Weekend Scout</h3>
+<p>Build a personal assistant that plans affordable Las Vegas hangouts, test it against your own rules, and put it on a weekly schedule.</p>
+<ul style="font-size:14px;margin-top:8px">
+<li>Needs: a personal Google account (18+)</li>
+<li>About 60 minutes</li>
+<li>Keeps working after the assignment</li>
+</ul>
+<p style="margin-top:10px"><a class="btn" href="IS101_Unit4_Weekend_Scout_Assignment.html">Start Option A →</a></p>
+</div>
+<div class="card">
+<span class="card-icon" aria-hidden="true">⏰</span>
+<div class="card-sub">Option B · Gmail + Zapier</div>
+<h3>Canvas Deadline Monitor</h3>
+<p>Build an automated agent that checks your Canvas due dates every evening and emails you if something hasn't been submitted.</p>
+<ul style="font-size:14px;margin-top:8px">
+<li>Needs: a personal Gmail and a free Zapier trial</li>
+<li>About 90 minutes (short lesson, then lab)</li>
+<li>Runs for the 14-day Zapier trial</li>
+</ul>
+<p style="margin-top:10px"><a class="btn" href="IS101_Unit4_Canvas_Monitor_Lesson.html">Start Option B →</a></p>
+</div>
+</div>
+<div class="highlight" role="note">
+<p><strong>Not sure?</strong> Option A is quicker and works on any personal Google account if you are 18 or older. Option B goes further into how automation really works, with live data and an action that runs without you.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="print-heading">
+<h2 id="print-heading">Printable Versions</h2>
+<p>Each page has a <strong>Download (Word)</strong> button and a <strong>Print</strong> button at the top. You can also download them all here:</p>
+<ul>
+<li><a href="downloads/Unit4_AI_Agents_Lesson.docx" download>Lesson: From Chatbots to Teammates (Word)</a></li>
+<li><a href="downloads/Unit4_OptionA_Weekend_Scout_Assignment.docx" download>Option A: Weekend Scout assignment (Word)</a></li>
+<li><a href="downloads/Unit4_OptionB_Canvas_Monitor_Lesson.docx" download>Option B, Part 1: Canvas Deadline Monitor lesson (Word)</a></li>
+<li><a href="downloads/Unit4_OptionB_Canvas_Monitor_Lab.docx" download>Option B, Part 2: Canvas Deadline Monitor lab (Word)</a></li>
+</ul>
+</section>
+
+</main>
+
+<footer>
+<p>© Dr. Mark Taormino &middot; All Rights Reserved</p>
+</footer>
+</body>
+
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Option B: How an Automated AI Agent Works | Introduction to Computing</title>
+<style>
+:root {
+  --purple: #3b1264;
+  --purple-light: #7e22ce;
+  --purple-accent: #9333ea;
+  --lilac: #d8b4fe;
+  --cream: #f7f2ea;
+  --cream-dark: #e8e2d6;
+  --text: #2a2520;
+  --text-mid: #5a5243;
+  --text-muted: #6B6354;
+  --border: #d6cfc3;
+  --white: #ffffff;
+  --radius: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
+.skip-link { position: absolute; top: -40px; left: 0; background: var(--purple); color: var(--white); padding: 8px 16px; z-index: 1000; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; transition: top 0.2s; }
+.skip-link:focus { top: 0; }
+header { background: var(--purple); color: var(--white); padding: 24px 0; }
+.container { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+header .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 4px; }
+header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+header p { font-size: 13px; color: #efe6f8; }
+main { padding: 32px 0 48px; }
+.section { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px; }
+h2 { font-size: 17px; color: var(--purple-light); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--cream-dark); }
+h3 { font-size: 15px; color: var(--text); margin: 16px 0 6px; }
+p { margin-bottom: 12px; font-size: 15px; }
+ul, ol { margin: 8px 0 12px 24px; font-size: 15px; }
+li { margin-bottom: 6px; }
+.highlight { background: #f3ecfa; border-left: 4px solid var(--purple-accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.highlight p:last-child, .warning p:last-child { margin-bottom: 0; }
+.warning { background: #fdf1e8; border-left: 4px solid #c9702e; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.step-badge { display: inline-block; background: var(--purple-light); color: var(--white); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
+.prompt-box { background: var(--purple); color: var(--white); border-radius: 8px; padding: 20px 22px; margin: 14px 0; font-size: 14.5px; line-height: 1.7; }
+.prompt-box .prompt-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); margin-bottom: 8px; }
+.prompt-box p, .prompt-box li { color: var(--white); }
+.prompt-box p { margin-bottom: 10px; }
+.prompt-box ul, .prompt-box ol { margin: 4px 0 12px 22px; font-size: 14.5px; }
+.prompt-box .fill { background: rgba(216,180,254,0.18); color: #f3e8ff; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.prompt-box strong { color: #f3e8ff; }
+.copy-btn { margin-top: 4px; background: var(--white); color: var(--purple); border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.copy-btn:hover { background: #f3ecfa; }
+.paragraph-guide { background: var(--cream); border-radius: 8px; padding: 16px 20px; margin: 8px 0 12px; }
+.paragraph-guide h3 { color: var(--purple-light); margin-top: 0; }
+.paragraph-guide p:last-child { margin-bottom: 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.card { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.card .card-icon { font-size: 26px; line-height: 1; margin-bottom: 6px; display: block; }
+.card h3 { margin: 0 0 4px; color: var(--purple-light); }
+.card .card-sub { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+.card p { font-size: 14px; margin-bottom: 0; }
+.blocks { display: grid; gap: 12px; margin: 14px 0; }
+.block { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; background: var(--cream); border-radius: 10px; padding: 14px 16px; }
+.block .num { width: 40px; height: 40px; border-radius: 50%; background: var(--purple-light); color: var(--white); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+.block h3 { margin: 2px 0 4px; color: var(--purple-light); }
+.block p { font-size: 14px; margin-bottom: 6px; }
+.block .example { font-size: 13.5px; color: var(--text-mid); font-style: italic; margin-bottom: 0; }
+.task-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.task-table th { background: var(--purple-light); color: var(--white); padding: 8px 10px; text-align: left; font-weight: 600; }
+.task-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.task-table tr:nth-child(even) td { background: #f9f6f1; }
+.tool-tabs { display: flex; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+.tool-tabs button { background: var(--cream); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tool-tabs button[aria-selected="true"] { background: var(--purple-light); color: var(--white); }
+.tool-panel { border: 1px solid var(--border); border-radius: 0 10px 10px 10px; padding: 14px 18px 4px; margin-top: 8px; }
+.tool-panel[hidden] { display: none; }
+a { color: var(--purple-light); text-decoration: underline; }
+a:hover { color: var(--purple-accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--purple-accent); outline-offset: 2px; }
+.back-link { display: inline-block; margin-bottom: 20px; font-size: 14px; text-decoration: none; color: var(--text-mid); }
+.back-link:hover { color: var(--purple-light); }
+.checklist { list-style: none; margin-left: 0; }
+.checklist li { padding-left: 26px; position: relative; }
+.checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--purple-light); font-size: 16px; }
+.next-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.btn { display: inline-block; background: var(--purple-light); color: var(--white); text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 8px; }
+.btn:hover { background: var(--purple); color: var(--white); }
+.btn.secondary { background: var(--white); color: var(--purple-light); border: 2px solid var(--purple-light); }
+.btn.secondary:hover { background: #f3ecfa; color: var(--purple); }
+footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); }
+code { background: #f3ecfa; padding: 1px 5px; border-radius: 4px; font-size: 13.5px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } .task-table { display: block; overflow-x: auto; } }
+@media print { body { background: white; } .section { border: 1px solid #ccc; break-inside: avoid; } .back-link, .next-nav, .copy-btn, .tool-tabs { display: none; } .tool-panel[hidden] { display: block; } header { background: white; color: black; border-bottom: 2px solid black; } header .eyebrow, header p { color: #333; } .prompt-box { background: white; color: black; border: 1px solid black; } .prompt-box p, .prompt-box li, .prompt-box strong, .prompt-box .prompt-label { color: black; } }
+.dl-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: -6px 0 20px; }
+.dl-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--white); color: var(--purple); border: 2px solid var(--purple-light); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+.dl-btn:hover { background: #f3ecfa; color: var(--purple); }
+@media print { .dl-bar, .skip-link { display: none; } }
+</style>
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<header role="banner">
+<div class="container">
+<div class="eyebrow">Unit 4 · Topic 2: AI Agents · Option B (Gmail + Zapier), Part 1 of 2</div>
+<h1>How an Automated AI Agent Works: The Canvas Deadline Monitor</h1>
+<p>Introduction to Computing · Unit 4 · Lesson</p>
+</div>
+</header>
+
+<main id="mainContent" class="container">
+
+<a href="IS101_Unit4_AI_Agent_Options.html" class="back-link" aria-label="Back to the agent options">← Back to Agent Options</a>
+
+<div class="dl-bar" role="group" aria-label="Printable version"><a class="dl-btn" href="downloads/Unit4_OptionB_Canvas_Monitor_Lesson.docx" download>📄 Download (Word)</a><button type="button" class="dl-btn" id="printBtn">🖨 Print</button></div>
+
+<section class="section" aria-labelledby="why-heading">
+<h2 id="why-heading">Why This Matters</h2>
+<p>Have you ever wondered at 11 p.m. whether you actually uploaded that file to Canvas? In this option you will build an AI agent that checks for you, every evening, without being asked.</p>
+<p>This lesson explains how that kind of agent is put together. In Part 2 (the lab) you will build it, with no coding and no special access from the college.</p>
+<h3>By the end of this option you will be able to:</h3>
+<ul>
+<li><strong>Explain</strong> how an AI agent differs from a chatbot by connecting a trigger, live data, AI reasoning and an automated action.</li>
+<li><strong>Construct</strong> a data bridge from tools you already have: your Canvas calendar feed and Canvas notification emails.</li>
+<li><strong>Write</strong> a conditional AI prompt that compares two sets of information and returns either a stop signal or an alert.</li>
+<li><strong>Identify</strong> edge cases and failure modes, the situations where an automated agent gets it wrong.</li>
+</ul>
+</section>
+
+<section class="section" aria-labelledby="anatomy-heading">
+<h2 id="anatomy-heading">1. The Anatomy of an Automated Agent</h2>
+<p>A chatbot waits for you to type. An automated agent runs on its own. Almost every automated agent, from a student's deadline checker to a company's customer-service system, is built from the same four parts:</p>
+<div class="blocks">
+<div class="block">
+<div class="num" aria-hidden="true">1</div>
+<div>
+<h3>Trigger: when it runs</h3>
+<p>Something that starts the agent without you. It can be a clock ("every day at 6 p.m.") or an event ("when a new email arrives").</p>
+<p class="example">Your agent: every evening at 6:00 p.m.</p>
+</div>
+</div>
+<div class="block">
+<div class="num" aria-hidden="true">2</div>
+<div>
+<h3>Data: what it looks at</h3>
+<p>Live information pulled from your apps each time it runs. The agent is only as good as this data.</p>
+<p class="example">Your agent: tomorrow's Canvas due dates, plus your recent "submitted" emails.</p>
+</div>
+</div>
+<div class="block">
+<div class="num" aria-hidden="true">3</div>
+<div>
+<h3>AI reasoning: how it decides</h3>
+<p>An AI step that reads the data and makes a judgment using your instructions.</p>
+<p class="example">Your agent: "Is every assignment due tomorrow matched by a submission?"</p>
+</div>
+</div>
+<div class="block">
+<div class="num" aria-hidden="true">4</div>
+<div>
+<h3>Action: what it does</h3>
+<p>The result in the real world: sending a message, adding a calendar event, updating a file. A <strong>filter</strong> in front of the action decides whether it happens at all.</p>
+<p class="example">Your agent: emails you a reminder, but only if something is missing.</p>
+</div>
+</div>
+</div>
+<div class="highlight" role="note">
+<p><strong>Compare with Option A.</strong> The Weekend Scout skill in Gemini has a role, rules and knowledge, but it only runs when you ask it to (or on a simple schedule). This agent adds live data and an action, so it can watch something for you and act on what it finds.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="bridge-heading">
+<h2 id="bridge-heading">2. Building a Data Bridge Without Special Access</h2>
+<p>Professional tools often read Canvas through an <strong>API</strong>, a direct connection that needs a special access key. Most colleges don't give students those keys, for good security reasons. Your agent uses two everyday features instead:</p>
+<table class="task-table" aria-label="The two data signals">
+<thead><tr><th scope="col">Signal</th><th scope="col">Where it comes from</th><th scope="col">What it tells the agent</th></tr></thead>
+<tbody>
+<tr><td>Due dates</td><td>Canvas <strong>Calendar Feed</strong>, a web link that copies your Canvas calendar into Google Calendar</td><td>Which assignments are due tomorrow</td></tr>
+<tr><td>Proof of submission</td><td>An email in your Gmail: a Canvas notification about your submission, or a quick "Submitted:" note you send yourself</td><td>Which assignments you already turned in</td></tr>
+</tbody>
+</table>
+<p>A tool called <strong>Zapier</strong> connects these pieces. It is a visual "if this, then that" builder: you stack steps like building blocks, and its built-in <strong>AI by Zapier</strong> step does the reasoning, so you don't need your own AI account or any code.</p>
+</section>
+
+<section class="section" aria-labelledby="prompt-heading">
+<h2 id="prompt-heading">3. Writing a Prompt That Can Say "Nothing to Do"</h2>
+<p>A chatbot always answers. An agent often needs to decide that <strong>no action is needed</strong>. You will write the AI's instructions so it returns one of two kinds of answer:</p>
+<ul>
+<li><strong>A stop signal:</strong> the single word <code>NONE</code> when nothing is due, or when everything due has been submitted.</li>
+<li><strong>An alert:</strong> a short, friendly reminder naming each missing assignment and its due time.</li>
+</ul>
+<p>A <strong>filter</strong> then checks the answer: if it is <code>NONE</code>, the agent stops quietly. Otherwise it sends the alert. This pattern of a clear stop signal plus a gatekeeper is how real automated systems avoid flooding people with messages.</p>
+</section>
+
+<section class="section" aria-labelledby="fail-heading">
+<h2 id="fail-heading">4. How Automated Agents Fail</h2>
+<p>An agent that runs on its own can be wrong on its own, with no one watching. Part of building one responsibly is predicting where it will go wrong. Watch for these with your agent:</p>
+<table class="task-table" aria-label="Failure modes">
+<thead><tr><th scope="col">Failure mode</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Items with nothing to upload</td><td>A discussion, an in-class activity or an ungraded item shows up as "due" but never produces a submission email, so the agent sends a <strong>false alarm</strong>.</td></tr>
+<tr><td>Names that don't match</td><td>The calendar says "Project 2" but your email says "Proj 2 final". The AI has to guess whether they are the same.</td></tr>
+<tr><td>Only one result</td><td>A search step may return only the most recent matching email or event. If you submitted three things this week, the agent may only "see" one.</td></tr>
+<tr><td>Delays</td><td>Google Calendar can take hours to pick up Canvas changes, and Canvas emails can take up to an hour to arrive.</td></tr>
+<tr><td>The tool changes</td><td>Free trials end, apps rename buttons, and features get retired. Zapier's free trial lasts 14 days; after that, this agent stops running.</td></tr>
+</tbody>
+</table>
+<div class="highlight" role="note">
+<p><strong>The lesson behind the lab:</strong> automation saves effort, but it never removes your responsibility. You still check Canvas yourself. The agent is a safety net, not a replacement.</p>
+</div>
+</section>
+
+<section class="section" aria-labelledby="privacy-heading">
+<h2 id="privacy-heading">5. Privacy and Permissions</h2>
+<p>To work, this agent needs permission to read your Google Calendar and your Gmail. Giving an app that kind of access is a real decision, so make it on purpose:</p>
+<ul>
+<li>Use a <strong>personal</strong> Gmail account, not your school account. School accounts usually block outside apps.</li>
+<li>Give only the permissions the steps ask for.</li>
+<li>When you are done, turn the agent off and <strong>remove Zapier's access</strong> to your Google account. The lab shows you how.</li>
+</ul>
+</section>
+
+<section class="section" aria-labelledby="check-heading">
+<h2 id="check-heading">Check Your Understanding</h2>
+<ol>
+<li>Name the four parts of an automated agent and give the example from your deadline monitor for each.</li>
+<li>Why does the AI step need to be able to answer <code>NONE</code>?</li>
+<li>Describe one situation where your agent would send a false alarm, and one where it would miss something.</li>
+</ol>
+<div class="next-nav">
+<a class="btn secondary" href="IS101_Unit4_AI_Agent_Options.html">← Back to Agent Options</a>
+<a class="btn" href="IS101_Unit4_Canvas_Monitor_Lab.html">Next: Build It (Lab) →</a>
+</div>
+</section>
+
+</main>
+
+<footer>
+<p>© Dr. Mark Taormino &middot; All Rights Reserved</p>
+</footer>
+<script>
+(function(){
+  var p=document.getElementById('printBtn'); if(p) p.addEventListener('click',function(){ window.print(); });
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box=document.getElementById(btn.getAttribute('data-copy')).cloneNode(true);
+      box.querySelectorAll('.prompt-label,.copy-btn').forEach(function(n){n.remove();});
+      var lines=[]; box.childNodes.forEach(function(n){ if(n.nodeType!==1) return;
+        if(n.tagName==='OL') n.querySelectorAll('li').forEach(function(li,k){lines.push((k+1)+'. '+li.textContent.trim());});
+        else if(n.tagName==='UL') n.querySelectorAll('li').forEach(function(li){lines.push('- '+li.textContent.trim());});
+        else lines.push(n.textContent.trim()); });
+      var text=lines.join('\n'); var old=btn.textContent;
+      function done(){ btn.textContent='Copied ✓'; setTimeout(function(){btn.textContent=old;},2000); }
+      function fb(){ var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done(); }
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,fb); else fb();
+    });
+  });
+})();
+</script>
+</body>
+
+</html>
