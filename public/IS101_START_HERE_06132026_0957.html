@@ -1557,6 +1557,17 @@
 .unit-card .card-track { background: #EDE6DA; }
 .fl-status.boarding { color: #15803D; } .fl-status.inflight { color: #9A5B00; } .fl-status.landed { color: #1D4ED8; } .fl-status.hold { color: #B91C1C; }
 .units-grid .btn-primary:focus-visible, .units-grid .unit-card:focus-visible { outline-color: #34506A; }
+
+/* cockpit gauges (Dec 2026) — decorative dial; original progress bar kept for screen readers */
+.unit-card .card-progress { display: flex; align-items: center; gap: 14px; }
+.unit-card .card-progress .gauge { flex: 0 0 auto; width: 132px; height: 132px; }
+.unit-card .card-progress .card-progress-header { flex-direction: column; gap: 4px; justify-content: center; margin: 0; }
+.unit-card .card-progress .card-progress-header span:last-child { font-size: 20px; font-weight: 700; color: #34506A; }
+.unit-card .card-track { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.gauge .needle { transition: transform 0.9s cubic-bezier(.3,1.4,.5,1); transform-origin: 66px 66px; }
+@media (prefers-reduced-motion: reduce) { .gauge .needle { transition: none; } }
+.dep-head, .unit-card .card-body { grid-template-columns: 124px minmax(200px,1fr) minmax(280px,1.5fr) 280px 176px; }
+@media (max-width: 1100px) { .unit-card .card-body { grid-template-columns: 110px minmax(0,1fr); } }
 </style>
 </head>
 <body>
@@ -4092,6 +4103,52 @@ window.addEventListener('DOMContentLoaded', async () => {
       var s = card.classList.contains('locked') ? ['hold','ON HOLD'] : p>=100 ? ['landed','LANDED'] : p>0 ? ['inflight','IN FLIGHT'] : ['boarding','BOARDING'];
       st.className='fl-status '+s[0]; st.textContent=s[1]; }
     upd(); if(window.MutationObserver){ if(pct) new MutationObserver(upd).observe(pct,{childList:true,characterData:true,subtree:true}); new MutationObserver(upd).observe(card,{attributes:true,attributeFilter:['class']}); }
+  });
+})();
+</script>
+
+<script>
+/* cockpit gauges (Dec 2026) — draws a dial from the card's own "X of Y" text */
+(function(){
+  var NS='http://www.w3.org/2000/svg', C=66, FALLBACK={1:6,2:84,3:73,4:4};
+  function pt(a,r){ var t=(a-90)*Math.PI/180; return [C+r*Math.cos(t), C+r*Math.sin(t)]; }
+  function arc(a0,a1,r){ var p0=pt(a0,r), p1=pt(a1,r), L=(a1-a0)>180?1:0; return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+r+' '+r+' 0 '+L+' 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2); }
+  function el(tag,attrs,txt){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(txt!=null) e.textContent=txt; return e; }
+  function ang(v,N){ return -135 + 270*(N? v/N : 0); }
+  function draw(svg,done,N,unit){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el('circle',{cx:C,cy:C,r:64,fill:'#E3DBCD'}));
+    svg.appendChild(el('circle',{cx:C,cy:C,r:59,fill:'#1E2733',stroke:'#9AA6B4','stroke-width':1.5}));
+    var R=48, small=N<=12;
+    if(small){
+      var gap=N>1?3:0, seg=270/N;
+      for(var i=0;i<N;i++){ var a0=-135+i*seg+gap/2, a1=-135+(i+1)*seg-gap/2;
+        svg.appendChild(el('path',{d:arc(a0,a1,R),fill:'none',stroke:i<done?'#22C55E':'#3E4A59','stroke-width':9,'stroke-linecap':'butt'})); }
+      for(var v=0; v<=N; v++){ var a=ang(v,N), p=pt(a,R-15);
+        svg.appendChild(el('text',{x:p[0].toFixed(1),y:(p[1]+4).toFixed(1),'text-anchor':'middle',fill:v<=done&&done>0?'#86EFAC':'#E6EBF1','font-size':11,'font-weight':700,'font-family':'ui-monospace,Menlo,Consolas,monospace'},String(v))); }
+    } else {
+      svg.appendChild(el('path',{d:arc(-135,135,R),fill:'none',stroke:'#3E4A59','stroke-width':9}));
+      if(done>0) svg.appendChild(el('path',{d:arc(-135,ang(Math.min(done,N),N),R),fill:'none',stroke:'#22C55E','stroke-width':9}));
+      var step=N>50?20:10;
+      for(var v2=0; v2<=N; v2+=step/2){ var a2=ang(v2,N), major=(v2%step===0), q0=pt(a2,R+6), q1=pt(a2,R+(major?-1:2));
+        svg.appendChild(el('line',{x1:q0[0].toFixed(1),y1:q0[1].toFixed(1),x2:q1[0].toFixed(1),y2:q1[1].toFixed(1),stroke:'#E6EBF1','stroke-width':major?2:1}));
+        if(major){ var lp=pt(a2,R-15); svg.appendChild(el('text',{x:lp[0].toFixed(1),y:(lp[1]+4).toFixed(1),'text-anchor':'middle',fill:'#E6EBF1','font-size':10.5,'font-weight':700,'font-family':'ui-monospace,Menlo,Consolas,monospace'},String(v2))); } }
+    }
+    svg.appendChild(el('text',{x:C,y:C+24,'text-anchor':'middle',fill:'#FFFFFF','font-size':12,'font-weight':700,'font-family':'ui-monospace,Menlo,Consolas,monospace'},done+'/'+N));
+    svg.appendChild(el('text',{x:C,y:C+36,'text-anchor':'middle',fill:'#AFC0D2','font-size':8,'letter-spacing':'1.5','font-family':'ui-monospace,Menlo,Consolas,monospace'},(unit==2||unit==3)?'SKILLS':'STEPS'));
+    var nd=el('g',{'class':'needle'}); nd.appendChild(el('line',{x1:C,y1:C+8,x2:C,y2:C-44,stroke:'#FFB020','stroke-width':3,'stroke-linecap':'round'})); nd.appendChild(el('circle',{cx:C,cy:C,r:6,fill:'#FFB020',stroke:'#1E2733','stroke-width':2}));
+    svg.appendChild(nd); var target=ang(Math.min(done,N),N);
+    requestAnimationFrame(function(){ nd.style.transform='rotate('+target+'deg)'; });
+  }
+  document.querySelectorAll('.unit-card[data-unit]').forEach(function(card){
+    var n=card.getAttribute('data-unit'), prog=card.querySelector('.card-progress'), lab=document.getElementById('u'+n+'ProgressLabel');
+    if(!prog||!lab||prog.querySelector('.gauge')) return;
+    var svg=el('svg',{'class':'gauge',viewBox:'0 0 132 132','aria-hidden':'true',focusable:'false'}); prog.insertBefore(svg, prog.firstChild);
+    var lastN=FALLBACK[n]||1;
+    function upd(){ var t=(lab.textContent||''), m=t.match(/(\d+)\s+of\s+(\d+)/), d=0, N=lastN;
+      if(m){ d=parseInt(m[1],10); N=parseInt(m[2],10)||lastN; lastN=N; } else { var m2=t.match(/(\d+)/); d=m2?parseInt(m2[1],10):0; }
+      draw(svg,d,N,n); }
+    upd(); if(window.MutationObserver) new MutationObserver(upd).observe(lab,{childList:true,characterData:true,subtree:true});
   });
 })();
 </script>
