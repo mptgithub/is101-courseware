@@ -4134,8 +4134,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         svg.appendChild(el('line',{x1:q0[0].toFixed(1),y1:q0[1].toFixed(1),x2:q1[0].toFixed(1),y2:q1[1].toFixed(1),stroke:'#E6EBF1','stroke-width':major?2:1}));
         if(major){ var lp=pt(a2,R-15); svg.appendChild(el('text',{x:lp[0].toFixed(1),y:(lp[1]+4).toFixed(1),'text-anchor':'middle',fill:'#E6EBF1','font-size':10.5,'font-weight':700,'font-family':'ui-monospace,Menlo,Consolas,monospace'},String(v2))); } }
     }
-    svg.appendChild(el('text',{x:C,y:C+24,'text-anchor':'middle',fill:'#FFFFFF','font-size':12,'font-weight':700,'font-family':'ui-monospace,Menlo,Consolas,monospace'},done+'/'+N));
-    svg.appendChild(el('text',{x:C,y:C+36,'text-anchor':'middle',fill:'#AFC0D2','font-size':8,'letter-spacing':'1.5','font-family':'ui-monospace,Menlo,Consolas,monospace'},(unit==2||unit==3)?'SKILLS':'STEPS'));
+    svg.appendChild(el('text',{x:C,y:C+22,'text-anchor':'middle',fill:'#AFC0D2','font-size':9,'font-weight':700,'letter-spacing':'1.5','font-family':'ui-monospace,Menlo,Consolas,monospace'},(unit==2||unit==3)?'SKILLS':'STEPS'));
     var nd=el('g',{'class':'needle'}); nd.appendChild(el('line',{x1:C,y1:C+8,x2:C,y2:C-44,stroke:'#FFB020','stroke-width':3,'stroke-linecap':'round'})); nd.appendChild(el('circle',{cx:C,cy:C,r:6,fill:'#FFB020',stroke:'#1E2733','stroke-width':2}));
     svg.appendChild(nd); var target=ang(Math.min(done,N),N);
     requestAnimationFrame(function(){ nd.style.transform='rotate('+target+'deg)'; });
