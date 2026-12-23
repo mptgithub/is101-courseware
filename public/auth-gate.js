@@ -83,9 +83,10 @@
     '@media (max-width:980px){.ic-brand{order:-2}.ic-brand-t{font-size:34px}.ic-brand-s{font-size:13px;letter-spacing:.12em}}' +
     /* sign-in fit-to-screen (Dec 2026): title sits over the card; note scales with screen height */
     '#ic-gate{padding:14px 20px;gap:16px 36px}' +
-    '.ic-left{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(440px,100%);margin-top:auto;margin-bottom:auto}' +
+    '.ic-left{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(520px,100%);margin-top:auto;margin-bottom:auto}' +
     '.ic-left .ic-brand{flex-basis:auto;margin:0}' +
-    '.ic-left .ic-brand-t{font-size:clamp(30px,4.6vh,40px)}' +
+    '.ic-left .ic-brand-t{font-size:clamp(30px,4.6vh,40px);white-space:nowrap}' +
+    '@media (max-width:560px){.ic-left .ic-brand-t{white-space:normal}}' +
     '.ic-left .ic-brand-s{font-size:13px;letter-spacing:.14em;margin-top:6px}' +
     '.ic-left #ic-card{margin:0}' +
     '.ic-pad{width:min(700px,100%);padding:40px 26px 14px 60px;font-size:clamp(14px,1.9vh,17px);line-height:1.5;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.5em - 1px),#C9DDEE calc(1.5em - 1px),#C9DDEE 1.5em);background-position:0 37px}' +
