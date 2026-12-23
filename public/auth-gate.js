@@ -75,6 +75,32 @@
     '.ic-pad p{margin:0 0 8px}' +
     '.ic-pad .ic-pad-sign{margin:14px 0 0}' +
     '.ic-pad .ic-pad-sign span{display:inline-block;margin-top:2px;font:400 34px/38px "Covered By Your Grace","Kalam","Segoe Print",cursive;color:#1E3A5F}' +
+    /* sign-in title (Dec 2026) */
+    '.ic-brand{flex-basis:100%;margin:8px 0 0;text-align:center;color:#FFFFFF}' +
+    '.ic-brand-t{display:block;font:400 44px/1.1 "DM Serif Display",Georgia,serif;letter-spacing:.005em}' +
+    '.ic-brand-t em{font-style:italic;color:#F5D98A}' +
+    '.ic-brand-s{display:block;margin-top:8px;font:600 15px/1.4 "DM Sans",system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#C9D6E3}' +
+    '@media (max-width:980px){.ic-brand{order:-2}.ic-brand-t{font-size:34px}.ic-brand-s{font-size:13px;letter-spacing:.12em}}' +
+    /* sign-in fit-to-screen (Dec 2026): title sits over the card; note scales with screen height */
+    '#ic-gate{padding:14px 20px;gap:16px 36px}' +
+    '.ic-left{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(520px,100%);margin-top:auto;margin-bottom:auto}' +
+    '.ic-left .ic-brand{flex-basis:auto;margin:0}' +
+    '.ic-left .ic-brand-t{font-size:clamp(30px,4.6vh,40px);white-space:nowrap}' +
+    '@media (max-width:560px){.ic-left .ic-brand-t{white-space:normal}}' +
+    '.ic-left .ic-brand-s{font-size:13px;letter-spacing:.14em;margin-top:6px}' +
+    '.ic-left #ic-card{margin:0}' +
+    '.ic-pad{width:min(700px,100%);padding:40px 26px 14px 60px;font-size:clamp(14px,1.9vh,17px);line-height:1.5;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.5em - 1px),#C9DDEE calc(1.5em - 1px),#C9DDEE 1.5em);background-position:0 37px}' +
+    '.ic-pad::before{left:46px}' +
+    '.ic-pad h2{font-size:clamp(23px,3.3vh,31px);line-height:1.15;margin:0 0 4px}' +
+    '.ic-pad p{margin:0 0 .35em}' +
+    '.ic-pad .ic-pad-sign{margin:.5em 0 0;line-height:1.3}' +
+    '.ic-pad .ic-pad-sign span{font-size:clamp(26px,3.6vh,34px);line-height:1.05;margin-top:0}' +
+    '@media (max-width:980px){.ic-left{order:-1}}' +
+    /* professor photo on sign-in (Dec 2026) */
+    '.ic-prof{flex:none;align-self:center;margin-top:auto;margin-bottom:auto;padding:0 6px;background:radial-gradient(ellipse 60% 48% at 50% 42%,rgba(140,170,205,.30),rgba(140,170,205,0) 72%)}' +
+    '.ic-prof img{display:block;height:clamp(380px,64vh,600px);width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}' +
+    '@media (max-width:1499px){.ic-prof img{height:clamp(320px,52vh,480px)}.ic-pad{width:min(580px,100%)}.ic-left{width:min(440px,100%)}.ic-left .ic-brand-t{font-size:clamp(28px,4vh,34px)}#ic-gate{gap:16px 24px}}' +
+    '@media (max-width:1180px){.ic-prof{display:none}}' +
     '@media (max-width:980px){#ic-gate>#ic-card{order:-1}.ic-pad{transform:none;padding:46px 20px 22px 44px}.ic-pad::before{left:32px}}';
 
   var IC_NOTE = "<aside class=\"ic-pad\" aria-labelledby=\"ic-pad-title\"><h2 id=\"ic-pad-title\">A Quick Hello Before You Dive In</h2><p>Hey there, and welcome! I’m really glad you’re here. Before you sign on, I’d love to share a little about what you’re stepping into and why I built it for you.</p><p>I’ve been teaching for decades, and for a long time I was stuck using big, one-size-fits-all software that never quite fit my courses. You deserve better than that. I wanted to build something that sees you as an individual, keeps the content fresh, and is actually fun to use. The catch? It would have taken a whole team of programmers and experts. Then AI came along, along with tools for hosting, security, storage, and more, and suddenly it was possible. That was almost three years ago, and I still tweak and improve it every semester as new things come up.</p><p>I’ve shared this at conferences and universities across the country, and thousands of students have learned with it, including students at some very prestigious schools. Some say our students are in good company, but I say those other schools are in good company with our students.</p><p>Here’s what I’m hoping for: that you leave with stronger Digital Literacy and AI Literacy, and that those skills give your whole college journey a boost. No pressure to be perfect. Stay curious, take your time, ask lots of questions, and celebrate the small wins. You’ve got this, and I’m cheering you on.</p><p class=\"ic-pad-sign\">See you inside,<br><span>Professor Mark Taormino</span></p></aside>"; // welcome note-pad (Dec 2026)
@@ -105,7 +131,7 @@
   function ensureGate() {
     if (gate || !document.body) return !!gate;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    try { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Kalam&family=Covered+By+Your+Grace&display=swap'; document.head.appendChild(fl); } catch (e) {} // handwriting fonts for the welcome note (Dec 2026)
+    try { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Kalam&family=Covered+By+Your+Grace&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;600;700&display=swap'; document.head.appendChild(fl); } catch (e) {} // handwriting fonts for the welcome note (Dec 2026)
     gate = document.createElement('div'); gate.id = 'ic-gate';
     gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-labelledby', 'ic-title');
     gate.innerHTML = '<div id="ic-loading">Loading…</div>';
@@ -118,7 +144,7 @@
     if (newMode) mode = newMode;
     onBody(function () {
       ensureGate(); gate.classList.remove('ic-hidden');
-      gate.innerHTML = '<div id="ic-card"></div>' + (mode !== 'reset' ? IC_NOTE : ''); card = document.getElementById('ic-card');
+      gate.innerHTML = (mode !== 'reset' ? '<div class="ic-prof"><img src="/signin-professor.webp" alt="Professor Mark Taormino" width="344" height="642"></div>' : '') + '<div class="ic-left"><p class="ic-brand"><span class="ic-brand-t">Introduction to <em>Computing</em></span><span class="ic-brand-s">A journey to Digital and AI Literacy</span></p><div id="ic-card"></div></div>' + (mode !== 'reset' ? IC_NOTE : ''); card = document.getElementById('ic-card');
       card.innerHTML = cardHtml();
       if (msg) setMsg(msg, isErr);
       card.querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { showForm(b.getAttribute('data-mode')); }); });
