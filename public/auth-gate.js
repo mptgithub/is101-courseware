@@ -64,8 +64,20 @@
     '#ic-card .ic-note{font-size:11.5px;color:#5b6b80;margin-top:18px;text-align:center;line-height:1.5}' +
     '#ic-loading{color:#fff;font-size:15px}' +
     '#wp-nshe,#ep-nshe{display:none!important}' +
-    '.ic-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}';
+    '.ic-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}' +
+    /* welcome note-pad (Dec 2026) */
+    '#ic-gate{flex-wrap:wrap;align-items:flex-start;gap:32px 40px}' +
+    '#ic-gate>#ic-card,#ic-gate>.ic-pad{margin-top:auto;margin-bottom:auto}' +
+    '.ic-pad{position:relative;width:min(600px,100%);box-sizing:border-box;margin:0;padding:50px 30px 26px 66px;background-color:#FFF8C9;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#C9DDEE 25px,#C9DDEE 26px);background-position:0 40px;border-radius:6px;box-shadow:0 20px 44px rgba(0,0,0,.4);transform:rotate(-1.2deg);color:#2A2520;font:400 15px/26px "DM Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:left}' +
+    '.ic-pad::before{content:"";position:absolute;top:30px;bottom:0;left:50px;width:2px;background:#E39A9A}' +
+    '.ic-pad::after{content:"";position:absolute;top:0;left:0;right:0;height:30px;border-radius:6px 6px 0 0;background:radial-gradient(circle at 14px 15px,#0d1b2e 0,#0d1b2e 5px,transparent 6px) 0 0/28px 30px repeat-x,#34506A}' +
+    '.ic-pad h2{margin:0 0 8px;font:700 21px/26px "DM Sans",system-ui,sans-serif;color:#1E3A5F}' +
+    '.ic-pad p{margin:0 0 10px}' +
+    '.ic-pad .ic-pad-sign{margin:14px 0 0}' +
+    '.ic-pad .ic-pad-sign span{display:inline-block;margin-top:2px;font:400 24px/30px "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT",cursive;color:#1E3A5F}' +
+    '@media (max-width:980px){#ic-gate>#ic-card{order:-1}.ic-pad{transform:none;padding:46px 20px 22px 44px}.ic-pad::before{left:32px}}';
 
+  var IC_NOTE = "<aside class=\"ic-pad\" aria-labelledby=\"ic-pad-title\"><h2 id=\"ic-pad-title\">A Quick Hello Before You Dive In</h2><p>Hey there, and welcome! I’m really glad you’re here. Before you sign on, I’d love to share a little about what you’re stepping into and why I built it for you.</p><p>I’ve been teaching for decades, and for a long time I was stuck using big, one-size-fits-all software that never quite fit my courses. You deserve better than that. I wanted to build something that sees you as an individual, keeps the content fresh, and is actually fun to use. The catch? It would have taken a whole team of programmers and experts. Then AI came along, along with tools for hosting, security, storage, and more, and suddenly it was possible. That was almost three years ago, and I still tweak and improve it every semester as new things come up.</p><p>I’ve shared this at conferences and universities across the country, and thousands of students have learned with it, including students at some very prestigious schools. Some say CSN students are in good company, but I say those other schools are in good company with our CSN students.</p><p>Here’s what I’m hoping for: that you leave with stronger Digital Literacy and AI Literacy, and that those skills give your whole college journey a boost. No pressure to be perfect. Stay curious, take your time, ask lots of questions, and celebrate the small wins. You’ve got this, and I’m cheering you on.</p><p class=\"ic-pad-sign\">See you inside,<br><span>Professor Mark Taormino</span></p></aside>"; // welcome note-pad (Dec 2026)
   var mode = 'signin'; // signin | signup | reset
   function cardHtml() {
     var title = mode === 'signup' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Sign in';
@@ -105,7 +117,7 @@
     if (newMode) mode = newMode;
     onBody(function () {
       ensureGate(); gate.classList.remove('ic-hidden');
-      gate.innerHTML = '<div id="ic-card"></div>'; card = document.getElementById('ic-card');
+      gate.innerHTML = '<div id="ic-card"></div>' + (mode !== 'reset' ? IC_NOTE : ''); card = document.getElementById('ic-card');
       card.innerHTML = cardHtml();
       if (msg) setMsg(msg, isErr);
       card.querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { showForm(b.getAttribute('data-mode')); }); });
