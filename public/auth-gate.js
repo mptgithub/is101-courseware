@@ -96,6 +96,11 @@
     '.ic-pad .ic-pad-sign{margin:.5em 0 0;line-height:1.3}' +
     '.ic-pad .ic-pad-sign span{font-size:clamp(26px,3.6vh,34px);line-height:1.05;margin-top:0}' +
     '@media (max-width:980px){.ic-left{order:-1}}' +
+    /* professor photo on sign-in (Dec 2026) */
+    '.ic-prof{flex:none;align-self:center;margin-top:auto;margin-bottom:auto;padding:0 6px;background:radial-gradient(ellipse 60% 48% at 50% 42%,rgba(140,170,205,.30),rgba(140,170,205,0) 72%)}' +
+    '.ic-prof img{display:block;height:clamp(380px,64vh,600px);width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}' +
+    '@media (max-width:1499px){.ic-prof img{height:clamp(320px,52vh,480px)}.ic-pad{width:min(580px,100%)}.ic-left{width:min(440px,100%)}.ic-left .ic-brand-t{font-size:clamp(28px,4vh,34px)}#ic-gate{gap:16px 24px}}' +
+    '@media (max-width:1180px){.ic-prof{display:none}}' +
     '@media (max-width:980px){#ic-gate>#ic-card{order:-1}.ic-pad{transform:none;padding:46px 20px 22px 44px}.ic-pad::before{left:32px}}';
 
   var IC_NOTE = "<aside class=\"ic-pad\" aria-labelledby=\"ic-pad-title\"><h2 id=\"ic-pad-title\">A Quick Hello Before You Dive In</h2><p>Hey there, and welcome! I’m really glad you’re here. Before you sign on, I’d love to share a little about what you’re stepping into and why I built it for you.</p><p>I’ve been teaching for decades, and for a long time I was stuck using big, one-size-fits-all software that never quite fit my courses. You deserve better than that. I wanted to build something that sees you as an individual, keeps the content fresh, and is actually fun to use. The catch? It would have taken a whole team of programmers and experts. Then AI came along, along with tools for hosting, security, storage, and more, and suddenly it was possible. That was almost three years ago, and I still tweak and improve it every semester as new things come up.</p><p>I’ve shared this at conferences and universities across the country, and thousands of students have learned with it, including students at some very prestigious schools. Some say our students are in good company, but I say those other schools are in good company with our students.</p><p>Here’s what I’m hoping for: that you leave with stronger Digital Literacy and AI Literacy, and that those skills give your whole college journey a boost. No pressure to be perfect. Stay curious, take your time, ask lots of questions, and celebrate the small wins. You’ve got this, and I’m cheering you on.</p><p class=\"ic-pad-sign\">See you inside,<br><span>Professor Mark Taormino</span></p></aside>"; // welcome note-pad (Dec 2026)
@@ -139,7 +144,7 @@
     if (newMode) mode = newMode;
     onBody(function () {
       ensureGate(); gate.classList.remove('ic-hidden');
-      gate.innerHTML = '<div class="ic-left"><p class="ic-brand"><span class="ic-brand-t">Introduction to <em>Computing</em></span><span class="ic-brand-s">A journey to Digital and AI Literacy</span></p><div id="ic-card"></div></div>' + (mode !== 'reset' ? IC_NOTE : ''); card = document.getElementById('ic-card');
+      gate.innerHTML = (mode !== 'reset' ? '<div class="ic-prof"><img src="/signin-professor.webp" alt="Professor Mark Taormino" width="344" height="642"></div>' : '') + '<div class="ic-left"><p class="ic-brand"><span class="ic-brand-t">Introduction to <em>Computing</em></span><span class="ic-brand-s">A journey to Digital and AI Literacy</span></p><div id="ic-card"></div></div>' + (mode !== 'reset' ? IC_NOTE : ''); card = document.getElementById('ic-card');
       card.innerHTML = cardHtml();
       if (msg) setMsg(msg, isErr);
       card.querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { showForm(b.getAttribute('data-mode')); }); });
