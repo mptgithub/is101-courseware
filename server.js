@@ -67,6 +67,9 @@ const upload = multer({ storage, fileFilter, limits: { fileSize: 25*1024*1024 } 
 // ── MIDDLEWARE ────────────────────────────────────────────────────────────────
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// Serve the Start Here page at the site root ("/") so the address bar shows just the domain (Dec 2026).
+// The long file name keeps working for old links and bookmarks.
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'IS101_START_HERE_06132026_0957.html'))); // START_HERE at the site root
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ── AUTH HELPERS ──────────────────────────────────────────────────────────────
