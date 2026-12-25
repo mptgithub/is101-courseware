@@ -1657,6 +1657,18 @@
 .units-grid .unit-card .ann-l { display: inline-flex; align-items: center; justify-content: center; cursor: default; }
 .units-grid .unit-card .ann-l:hover { border-color: #5B6B7D; }
 .units-grid .unit-card .ann-l[data-on="true"] { color: #FFFFFF; background: #15803D; border-color: #22C55E; box-shadow: 0 0 8px rgba(34,197,94,0.55); }
+
+/* daytime sky background (Dec 2026) — home and unit pages; clouds stay in the side margins */
+body { background-color: #E8F1FA; background-image: linear-gradient(180deg, #C9DDF0 0%, #DCE9F6 35%, #EEF5FB 75%, #F6FAFD 100%); background-attachment: fixed; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .85;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'><g fill='%23FFFFFF'><ellipse cx='70' cy='52' rx='60' ry='20'/><ellipse cx='95' cy='38' rx='38' ry='26'/><ellipse cx='135' cy='50' rx='45' ry='19'/><ellipse cx='60' cy='42' rx='26' ry='18'/></g></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'><g fill='%23FFFFFF'><ellipse cx='70' cy='52' rx='60' ry='20'/><ellipse cx='95' cy='38' rx='38' ry='26'/><ellipse cx='135' cy='50' rx='45' ry='19'/><ellipse cx='60' cy='42' rx='26' ry='18'/></g></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'><g fill='%23FFFFFF'><ellipse cx='70' cy='52' rx='60' ry='20'/><ellipse cx='95' cy='38' rx='38' ry='26'/><ellipse cx='135' cy='50' rx='45' ry='19'/><ellipse cx='60' cy='42' rx='26' ry='18'/></g></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'><g fill='%23FFFFFF'><ellipse cx='70' cy='52' rx='60' ry='20'/><ellipse cx='95' cy='38' rx='38' ry='26'/><ellipse cx='135' cy='50' rx='45' ry='19'/><ellipse cx='60' cy='42' rx='26' ry='18'/></g></svg>");
+  background-repeat: no-repeat;
+  background-size: 190px auto, 130px auto, 210px auto, 140px auto;
+  background-position: left 2.5% top 32%, left 6% top 70%, right 2% top 48%, right 5.5% top 82%; }
+@media (max-width: 1500px) { body::before { display: none; } }
+/* sky background contrast (Dec 2026): text sitting directly on the blue sky */
+#viewUnit .eyebrow, .view .eyebrow { color: #6B4E14 !important; }
+footer p, .site-footer p { color: #3E4E62 !important; }
 </style>
 </head>
 <body>
