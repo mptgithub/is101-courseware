@@ -460,6 +460,7 @@ app.post('/api/grade/core1', requireStudent, upload.single('file'), async (req, 
     const cmmXml=getXml('word/comments.xml'), fnXml=getXml('word/footnotes.xml');
     const numXml=getXml('word/numbering.xml');
     const allXml=docXml+stylesXml+coreXml+hXml+fXml+cmmXml+fnXml+numXml;
+    const cmxXml=getXml('word/commentsExtended.xml');
     try { fs.unlinkSync(req.file.path); } catch(e) {}
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
@@ -485,7 +486,7 @@ app.post('/api/grade/core1', requireStudent, upload.single('file'), async (req, 
     const h1=(docXml.match(/(?:styleId|w:val)="Heading ?1"/g)||[]).length;
     check(11,4,'Apply Heading 1 to all section headers',h1>=8,'Heading 1 on '+h1+' sections.','Only '+h1+' Heading 1 found - need 8. Fix: Apply Heading 1 to: Executive Summary, Financial Summary, Quarterly Revenue, Client Portfolio, Strategic Objectives, Services Offered, Organizational Structure, and Conclusion.');
     const h2=(docXml.match(/(?:styleId|w:val)="Heading ?2"/g)||[]).length;
-    check(12,4,'Apply Heading 2 to all subsection headers',h2>=1,'Heading 2 on '+h2+' subsections.','No Heading 2. Fix: Click subsection headers > Home > Heading 2.');
+    check(12,4,'Apply Heading 2 to the two subsection headers',h2>=2,'Heading 2 on '+h2+' subsections.','Found '+h2+' Heading 2 paragraph(s) - need 2. Fix: Click Revenue Highlights and Growth and Expansion > Home > Heading 2.');
     const c1SpacingElems=[...docXml.matchAll(/<w:spacing\s+([^>]*)\/>/g)].map(m=>m[1]); const c1Attr=(s,name)=>{const m=s.match(new RegExp('w:'+name+'="(\\d+)"')); return m?parseInt(m[1]):null;};
     const c1LineOk=c1SpacingElems.some(s=>{const line=c1Attr(s,'line'); return /w:lineRule="auto"/.test(s)&&line!==null&&Math.abs(line-276)<=6;});
     const c1AfterOk=c1SpacingElems.some(s=>{const after=c1Attr(s,'after'); return after!==null&&Math.abs(after-120)<=6;});
@@ -514,9 +515,14 @@ app.post('/api/grade/core1', requireStudent, upload.single('file'), async (req, 
     check(27,4,'Insert text box with report tagline on cover page',docXml.includes('w:txbxContent')||docXml.includes('wps:txbx'),'Text box found.','No text box. Fix: Insert > Text Box > Draw Text Box > type tagline.');
     const c1Drw=(docXml.match(/<w:drawing>/g)||[]).length; const c1Dsc=(docXml.match(/descr="[^"]{3,}"/g)||[]).length; check(28,8,'Add alt text to ALL images in the document',c1Drw>0&&c1Dsc>=c1Drw,'Alt text found on all '+c1Drw+' image(s).','Found '+c1Drw+' image(s) but only '+c1Dsc+' with alt text. Fix: Right-click EACH image > Edit Alt Text > type a description.');
     // D6 - 3 tasks - 9 pts
-    const cc=(cmmXml.match(/<w:comment /g)||[]).length;
-    check(29,3,'Add comment on revenue figure requesting verification',cc>=1,''+cc+' comment(s) found.','No comments. Fix: Select revenue figure > Review > New Comment.');
-    check(30,2,'Reply to existing comment in the document',cc>=2,'Reply found ('+cc+' total).','Only '+cc+' comment - reply not found. Fix: Click comment > Reply.');
+    // Starter ships with one comment by "Manager". T29 = a new top-level comment by the student; T30 = a threaded reply to the Manager comment (commentsExtended paraIdParent).
+    const c1Cmts=[...cmmXml.matchAll(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g)].map(m=>{const au=(m[1].match(/w:author="([^"]*)"/)||[])[1]||''; const pids=[...m[2].matchAll(/w14:paraId="([0-9A-Fa-f]+)"/g)].map(x=>x[1].toUpperCase()); return {author:au,paraId:pids.length?pids[pids.length-1]:''};});
+    const c1Parent={}; for(const m of cmxXml.matchAll(/<w15:commentEx\b([^>]*)\/?>/g)){const pid=(m[1].match(/w15:paraId="([0-9A-Fa-f]+)"/)||[])[1]; const par=(m[1].match(/w15:paraIdParent="([0-9A-Fa-f]+)"/)||[])[1]; if(pid&&par) c1Parent[pid.toUpperCase()]=par.toUpperCase();}
+    const c1Mgr=c1Cmts.find(c=>c.author==='Manager');
+    const c1Own=c1Cmts.filter(c=>c.author!=='Manager'&&!c1Parent[c.paraId]).length;
+    const c1Reply=!!c1Mgr&&c1Cmts.some(c=>c!==c1Mgr&&c.paraId&&c1Parent[c.paraId]===c1Mgr.paraId);
+    check(29,3,'Add comment on revenue figure requesting verification',c1Own>=1,'Your comment was found.','No new comment of your own found (the Manager comment and replies do not count). Fix: Select the revenue figure > Review > New Comment.');
+    check(30,2,'Reply to the existing Manager comment',c1Reply,'Reply to the Manager comment found.',c1Mgr?'No reply to the Manager comment found. Fix: In the Manager comment, click Reply and type your response (a separate new comment does not count).':'The Manager comment is missing from your file. Fix: Download a fresh starter file and reply to the Manager comment.');
     check(31,4,'Enable Track Changes and make 3 edits to executive summary',docXml.includes('<w:ins ')||docXml.includes('<w:del '),'Tracked changes found.','No tracked changes. Fix: Review > Track Changes > make 3 edits.');
     const pct=Math.round(earned/total*100);
     const output={score:earned,total,pct,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
