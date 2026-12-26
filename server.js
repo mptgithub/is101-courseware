@@ -460,6 +460,7 @@ app.post('/api/grade/core1', requireStudent, upload.single('file'), async (req, 
     const cmmXml=getXml('word/comments.xml'), fnXml=getXml('word/footnotes.xml');
     const numXml=getXml('word/numbering.xml');
     const allXml=docXml+stylesXml+coreXml+hXml+fXml+cmmXml+fnXml+numXml;
+    const cmxXml=getXml('word/commentsExtended.xml');
     try { fs.unlinkSync(req.file.path); } catch(e) {}
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
@@ -485,7 +486,7 @@ app.post('/api/grade/core1', requireStudent, upload.single('file'), async (req, 
     const h1=(docXml.match(/(?:styleId|w:val)="Heading ?1"/g)||[]).length;
     check(11,4,'Apply Heading 1 to all section headers',h1>=8,'Heading 1 on '+h1+' sections.','Only '+h1+' Heading 1 found - need 8. Fix: Apply Heading 1 to: Executive Summary, Financial Summary, Quarterly Revenue, Client Portfolio, Strategic Objectives, Services Offered, Organizational Structure, and Conclusion.');
     const h2=(docXml.match(/(?:styleId|w:val)="Heading ?2"/g)||[]).length;
-    check(12,4,'Apply Heading 2 to all subsection headers',h2>=1,'Heading 2 on '+h2+' subsections.','No Heading 2. Fix: Click subsection headers > Home > Heading 2.');
+    check(12,4,'Apply Heading 2 to the two subsection headers',h2>=2,'Heading 2 on '+h2+' subsections.','Found '+h2+' Heading 2 paragraph(s) - need 2. Fix: Click Revenue Highlights and Growth and Expansion > Home > Heading 2.');
     const c1SpacingElems=[...docXml.matchAll(/<w:spacing\s+([^>]*)\/>/g)].map(m=>m[1]); const c1Attr=(s,name)=>{const m=s.match(new RegExp('w:'+name+'="(\\d+)"')); return m?parseInt(m[1]):null;};
     const c1LineOk=c1SpacingElems.some(s=>{const line=c1Attr(s,'line'); return /w:lineRule="auto"/.test(s)&&line!==null&&Math.abs(line-276)<=6;});
     const c1AfterOk=c1SpacingElems.some(s=>{const after=c1Attr(s,'after'); return after!==null&&Math.abs(after-120)<=6;});
@@ -514,9 +515,14 @@ app.post('/api/grade/core1', requireStudent, upload.single('file'), async (req, 
     check(27,4,'Insert text box with report tagline on cover page',docXml.includes('w:txbxContent')||docXml.includes('wps:txbx'),'Text box found.','No text box. Fix: Insert > Text Box > Draw Text Box > type tagline.');
     const c1Drw=(docXml.match(/<w:drawing>/g)||[]).length; const c1Dsc=(docXml.match(/descr="[^"]{3,}"/g)||[]).length; check(28,8,'Add alt text to ALL images in the document',c1Drw>0&&c1Dsc>=c1Drw,'Alt text found on all '+c1Drw+' image(s).','Found '+c1Drw+' image(s) but only '+c1Dsc+' with alt text. Fix: Right-click EACH image > Edit Alt Text > type a description.');
     // D6 - 3 tasks - 9 pts
-    const cc=(cmmXml.match(/<w:comment /g)||[]).length;
-    check(29,3,'Add comment on revenue figure requesting verification',cc>=1,''+cc+' comment(s) found.','No comments. Fix: Select revenue figure > Review > New Comment.');
-    check(30,2,'Reply to existing comment in the document',cc>=2,'Reply found ('+cc+' total).','Only '+cc+' comment - reply not found. Fix: Click comment > Reply.');
+    // Starter ships with one comment by "Manager". T29 = a new top-level comment by the student; T30 = a threaded reply to the Manager comment (commentsExtended paraIdParent).
+    const c1Cmts=[...cmmXml.matchAll(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g)].map(m=>{const au=(m[1].match(/w:author="([^"]*)"/)||[])[1]||''; const pids=[...m[2].matchAll(/w14:paraId="([0-9A-Fa-f]+)"/g)].map(x=>x[1].toUpperCase()); return {author:au,paraId:pids.length?pids[pids.length-1]:''};});
+    const c1Parent={}; for(const m of cmxXml.matchAll(/<w15:commentEx\b([^>]*)\/?>/g)){const pid=(m[1].match(/w15:paraId="([0-9A-Fa-f]+)"/)||[])[1]; const par=(m[1].match(/w15:paraIdParent="([0-9A-Fa-f]+)"/)||[])[1]; if(pid&&par) c1Parent[pid.toUpperCase()]=par.toUpperCase();}
+    const c1Mgr=c1Cmts.find(c=>c.author==='Manager');
+    const c1Own=c1Cmts.filter(c=>c.author!=='Manager'&&!c1Parent[c.paraId]).length;
+    const c1Reply=!!c1Mgr&&c1Cmts.some(c=>c!==c1Mgr&&c.paraId&&c1Parent[c.paraId]===c1Mgr.paraId);
+    check(29,3,'Add comment on revenue figure requesting verification',c1Own>=1,'Your comment was found.','No new comment of your own found (the Manager comment and replies do not count). Fix: Select the revenue figure > Review > New Comment.');
+    check(30,2,'Reply to the existing Manager comment',c1Reply,'Reply to the Manager comment found.',c1Mgr?'No reply to the Manager comment found. Fix: In the Manager comment, click Reply and type your response (a separate new comment does not count).':'The Manager comment is missing from your file. Fix: Download a fresh starter file and reply to the Manager comment.');
     check(31,4,'Enable Track Changes and make 3 edits to executive summary',docXml.includes('<w:ins ')||docXml.includes('<w:del '),'Tracked changes found.','No tracked changes. Fix: Review > Track Changes > make 3 edits.');
     const pct=Math.round(earned/total*100);
     const output={score:earned,total,pct,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
@@ -551,6 +557,7 @@ app.post('/api/grade/core2', requireStudent, upload.single('file'), async (req, 
     let hXml=''; for(const _h of ['word/header1.xml','word/header2.xml','word/header3.xml']) hXml+=getXml(_h);
     let fXml=''; for(const _f of ['word/footer1.xml','word/footer2.xml','word/footer3.xml']) fXml+=getXml(_f);
     const cmmXml = getXml('word/comments.xml');
+    const cmxXml = getXml('word/commentsExtended.xml');
     const enXml = getXml('word/endnotes.xml');
     const numXml = getXml('word/numbering.xml');
     const allXml = docXml+stylesXml+coreXml+hXml+fXml+cmmXml+enXml+numXml;
@@ -575,12 +582,14 @@ app.post('/api/grade/core2', requireStudent, upload.single('file'), async (req, 
     const c2StyleOk=c2H1C.length>0&&c2H1C!=='2E74B5'&&c2H1C!=='2F5496'&&c2H1C!=='1F4D78'&&c2H1C!=='365F91'&&c2H1C!=='17375E';
     check(3,2,'Apply the "Shaded" style set',c2StyleOk,'✓ Style set applied (H1 color changed from default).','✗ Style set not detected. Fix: Design → Style Sets → Shaded.');
     check(4,4,'Insert header: "Nevada Valley Healthcare — Employee Training Manual"',(()=>{const _ht=[...hXml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' ').replace(/\s+/g,' '); return (_ht.includes('Nevada Valley')||hXml.includes('NVH'))&&(_ht.includes('Training')||_ht.includes('Manual'));})(),'✓ Header content found.','✗ Header incomplete. Fix: Insert → Header → type full title.');
-    check(5,3,'Insert footer with department name',fXml.length>50,'✓ Footer content found.','✗ Footer empty. Fix: Insert → Footer → Edit Footer → type the department name.');
+    const c2FtTxt=[...fXml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' ');
+    check(5,3,'Insert footer reading "Human Resources Department"',/Human Resources/i.test(c2FtTxt),'✓ Department name found in the footer.','✗ "Human Resources Department" not found in the footer. Fix: Insert → Footer → Edit Footer → type Human Resources Department.');
     check(6,2,'Insert page numbers in the footer',fXml.includes('PAGE')||fXml.includes('fldChar'),'✓ Page numbers in footer.','✗ No page numbers detected. Fix: Insert → Header & Footer → Footer → Edit Footer → Insert → Page Number → Current Position.');
     check(7,3,'Add a "CONFIDENTIAL" watermark',hXml.toUpperCase().includes('CONFIDENTIAL')&&(hXml.includes('v:shape')||hXml.includes('v:textpath')||hXml.includes('mc:AlternateContent')),'✓ Watermark detected.','✗ Fix: Design → Watermark → type CONFIDENTIAL.');
     check(8,3,'Set document properties: Title, Author, Subject, Keywords',/<dc:title>[^<]+<\/dc:title>/.test(coreXml)&&/<dc:creator>[^<]+<\/dc:creator>/.test(coreXml),'✓ Properties set.','✗ Fix: File → Info → Properties panel.');
     check(9,2,'Add custom document property: Department = Human Resources',/name="Department"/.test(cstmXml)&&cstmXml.includes('Human Resources'),'✓ Custom property found.','✗ Fix: File → Info → Properties → Advanced Properties → Custom tab → Name: Department, Value: Human Resources → Add.');
-    const nvh=(docXml.match(/(?<![A-Z])NVH(?![A-Z])/g)||[]).length;
+    const c2BodyText=[...docXml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' '); // visible text only, so alt text like "NVH logo" is not counted
+    const nvh=(c2BodyText.match(/(?<![A-Z])NVH(?![A-Z])/g)||[]).length;
     check(10,2,'Find & Replace: "NVH" → "Nevada Valley Healthcare"',nvh===0,'✓ No NVH abbreviations.',`✗ Found ${nvh} NVH instance(s). Fix: Ctrl+H → Find NVH → Replace Nevada Valley Healthcare.`);
     check(11,2,'Apply Title style',docXml.includes('styleId="Title"')||docXml.includes('w:val="Title"'),'✓ Title style applied.','✗ Fix: Click title → Home → Styles → Title.');
     const h1c=(docXml.match(/(?:styleId|w:val)="Heading ?1"/g)||[]).length;
@@ -606,12 +615,18 @@ app.post('/api/grade/core2', requireStudent, upload.single('file'), async (req, 
     check(26,4,'Insert endnotes citing regulatory sources',/<w:endnote w:id="[1-9]/.test(enXml)&&docXml.includes('w:endnoteReference'),'✓ Endnote(s) found.','✗ Fix: References → Insert Endnote → type regulatory citation.');
     check(27,4,'Insert NVH logo on cover page',docXml.includes('w:drawing')||docXml.includes('a:blip'),'✓ Image found.','✗ Fix: Insert → Pictures → select NVH logo.');
     check(28,2,'Set text wrapping to Square for logo',(docXml.includes('w:drawing')||docXml.includes('a:blip'))&&(['wrapThrough','wrapSquare','wrapTight','wrapTopAndBottom'].some(w=>docXml.includes(w))||docXml.includes('wp:anchor')),'✓ Text wrapping set.','✗ Fix: Insert logo first (T27), then Picture Format → Wrap Text → Square.');
-    check(29,3,'Insert icon representing each department',docXml.includes('w:drawing'),'✓ Graphic element(s) found.','✗ Fix: Insert → Icons → search type → Insert.');
+    const c2Svg=(docXml.match(/svgBlip/g)||[]).length, c2DrwAll=(docXml.match(/<w:drawing>/g)||[]).length;
+    check(29,3,'Insert an icon beside the HR Department and IT Help Desk entries',c2Svg>=2||c2DrwAll>=3,'✓ Icons found.','✗ Fewer than 2 icons found. Fix: Insert → Icons → pick a symbol → Insert, once beside HR Department and once beside IT Help Desk.');
     const c2Drw=(docXml.match(/<w:drawing>/g)||[]).length; const c2Dsc=(docXml.match(/descr="[^"]{3,}"/g)||[]).length; check(30,7,'Add alt text to every image and icon',c2Drw>0&&c2Dsc>=c2Drw,'✓ Alt text on all '+c2Drw+' graphic(s).','✗ Found '+c2Drw+' graphic(s) but only '+c2Dsc+' with alt text. Fix: Right-click EACH image/icon → Edit Alt Text.');
-    const cc=(cmmXml.match(/<w:comment /g)||[]).length;
-    check(31,2,'Add comment on benefits table',cc>=1,`✓ ${cc} comment(s) found.`,'✗ Fix: Select cell → Review → New Comment.');
-    check(32,2,'Reply to comment from department manager',cc>=2,`✓ Reply found (${cc} total).`,`✗ Only ${cc} comment. Fix: Click comment → Reply.`);
-    check(33,4,'Add a comment confirming the benefits figure has been verified',(cmmXml.match(/<w:comment /g)||[]).length>=3,'✓ Confirmation comment found.','✗ Fix: Select the benefits figure → Review → New Comment → confirm it has been verified.');
+    // Starter ships with one comment by "Department Manager". T31/T33 = the student's own top-level comments; T32 = a threaded reply to the manager (commentsExtended paraIdParent).
+    const c2Cmts=[...cmmXml.matchAll(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g)].map(m=>{const au=(m[1].match(/w:author="([^"]*)"/)||[])[1]||''; const pids=[...m[2].matchAll(/w14:paraId="([0-9A-Fa-f]+)"/g)].map(x=>x[1].toUpperCase()); const tx=[...m[2].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(x=>x[1]).join(' '); return {author:au,paraId:pids.length?pids[pids.length-1]:'',text:tx};});
+    const c2Parent={}; for(const m of cmxXml.matchAll(/<w15:commentEx\b([^>]*)\/?>/g)){const pid=(m[1].match(/w15:paraId="([0-9A-Fa-f]+)"/)||[])[1]; const par=(m[1].match(/w15:paraIdParent="([0-9A-Fa-f]+)"/)||[])[1]; if(pid&&par) c2Parent[pid.toUpperCase()]=par.toUpperCase();}
+    const c2Mgr=c2Cmts.find(c=>c.author==='Department Manager');
+    const c2Own=c2Cmts.filter(c=>c.author!=='Department Manager'&&!c2Parent[c.paraId]);
+    const c2Reply=!!c2Mgr&&c2Cmts.some(c=>c!==c2Mgr&&c.paraId&&c2Parent[c.paraId]===c2Mgr.paraId);
+    check(31,2,'Add comment on benefits table',c2Own.length>=1,'✓ Your comment was found.','✗ No new comment of your own found (the Department Manager comment and replies do not count). Fix: Select a cell in the benefits table → Review → New Comment.');
+    check(32,2,'Reply to the comment from the Department Manager',c2Reply,'✓ Reply to the Department Manager comment found.',c2Mgr?'✗ No reply to the Department Manager comment found. Fix: In that comment, click Reply and type your response (a separate new comment does not count).':'✗ The Department Manager comment is missing from your file. Fix: Download a fresh starter file and reply to that comment.');
+    check(33,4,'Add a comment confirming the 401(k) "5% employer match" has been verified',c2Own.some(c=>/verif/i.test(c.text)),'✓ Verification comment found.','✗ No comment of yours says the figure was verified. Fix: Select "5% employer match" → Review → New Comment → state that it has been verified.');
     check(34,5,'Turn on Track Changes; revise PTO policy',docXml.includes('<w:ins ')||docXml.includes('<w:del '),'✓ Tracked changes found.','✗ Fix: Review → Track Changes → make edits.');
     const pct=Math.round(earned/total*100);
     const output={score:earned,total,pct,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
@@ -640,6 +655,7 @@ app.post('/api/grade/var1', requireStudent, upload.single('file'), async (req, r
     let hXml=''; for(const _h of ['word/header1.xml','word/header2.xml','word/header3.xml']) hXml+=getXml(_h);
     let fXml=''; for(const _f of ['word/footer1.xml','word/footer2.xml','word/footer3.xml']) fXml+=getXml(_f);
     const cmmXml=getXml('word/comments.xml'),fnXml=getXml('word/footnotes.xml');
+    const cmxXml=getXml('word/commentsExtended.xml'), setXml=getXml('word/settings.xml');
     const numXml=getXml('word/numbering.xml');
     const allXml=docXml+stylesXml+coreXml+hXml+fXml+cmmXml+fnXml+numXml;
     try { fs.unlinkSync(req.file.path); } catch(e) {}
@@ -661,7 +677,7 @@ app.post('/api/grade/var1', requireStudent, upload.single('file'), async (req, r
     const hHasTitle=/Social Media|Las Vegas|Tourism|SOC/.test(hXml)||hXml.length>100;
     const hHasPage=hXml.includes('PAGE')||hXml.includes('fldChar');
     check(4,4,'Insert running head: title left, page number right',hHasTitle&&hHasPage,'✓ Running head found.',`✗ Title:${hHasTitle} Page#:${hHasPage}. Fix: Insert → Header → title left, page # right.`);
-    check(5,2,'Insert page numbers top-right in header',hHasPage,'✓ Page numbers in header.','✗ Fix: Insert → Page Number → Top of Page → Plain Number 3.');
+    check(5,2,'Hide the running head on the first page (Different First Page)',docXml.includes('<w:titlePg/>')||/<w:titlePg w:val="(1|true|on)"/.test(docXml),'✓ Different First Page is on.','✗ Different First Page is not on. Fix: Double-click the header → Header & Footer tab → Options → check Different First Page.');
     check(6,3,'Set document properties: Title, Author, Subject',/<dc:title>[^<]+<\/dc:title>/.test(coreXml)&&/<dc:creator>[^<]+<\/dc:creator>/.test(coreXml),'✓ Properties set.','✗ Fix: File → Info → Properties.');
     const sm=(docXml.match(/\bSM\b/g)||[]).length;
     check(7,3,'Find & Replace: "SM" → "social media"',sm===0,'✓ No SM abbreviations.',`✗ Found ${sm} SM instance(s). Fix: Ctrl+H → Find: SM → Replace: social media.`);
@@ -672,11 +688,16 @@ app.post('/api/grade/var1', requireStudent, upload.single('file'), async (req, r
     check(10,4,'Apply Heading 2 to all subsections: Prior Research, Research Design, Survey Findings, Research Questions, Key Findings, Second Set of Research Questions',h2c>=6,`✓ Heading 2 on ${h2c}.`,`✗ Only ${h2c} Heading 2 — need 6. Fix: Click each subsection → Home → Heading 2.`);
     check(11,3,'Set line spacing to double (2.0)',(()=>{const m=docXml.match(/w:line="(\d+)"/g);return m&&m.some(v=>parseInt(v.match(/\d+/)[0])>=460&&parseInt(v.match(/\d+/)[0])<=500);})(),'✓ Double spacing found.','✗ Fix: Select all body text → Home → Line Spacing → 2.0.');
     check(12,3,'Set first-line indent 0.5 inches',/w:firstLine="7[012]\d"/.test(docXml)||docXml.includes('w:firstLine="720"'),'✓ First-line indent found.','✗ Fix: Paragraph dialog → Indentation → First line: 0.5".');
-    check(13,4,'Apply Intense Quote character style',stylesXml.includes('Intense Quote')||docXml.includes('Intense'),'✓ Intense Quote style found.','✗ Fix: Select quotation → Home → Styles → Intense Quote.');
+    // Word lists "Intense Quote" in every styles.xml (latent styles), so check the document itself
+    check(13,4,'Apply the Intense Quote style to the thesis statement',/<w:pStyle w:val="IntenseQuote"\/>/.test(docXml),'✓ Intense Quote applied.','✗ Intense Quote is not applied to any paragraph. Fix: Click in the thesis paragraph → Home → Styles → Intense Quote.');
     check(14,2,'Insert page break before References',docXml.includes('w:type="page"'),'✓ Page break found.','✗ Fix: Click before References → Ctrl+Enter.');
     check(15,4,'Create 4-column survey data table',docXml.includes('<w:tbl>'),'✓ Table found.','✗ Fix: Insert → Table → 4 columns.');
-    const v1Tbl=(docXml.match(/<w:tbl>/g)||[]).length; check(16,3,'Merge header row cells',v1Tbl>=1&&docXml.includes('w:gridSpan'),'✓ Merged cells found.','✗ No merged cells. Fix: Create table first (T15), then select top row → Table Layout → Merge Cells.');
-    check(17,3,'Sort data table by response percentage (descending)',docXml.split('<w:tbl>').length>=2,'✓ Multiple tables found — sort verified visually.','✗ Fix: Click inside the survey table → Table Layout → Sort → Column 4 (Percentage) → Descending.');
+    const v1Tbl=(docXml.match(/<w:tbl>/g)||[]).length;
+    // T16: the survey table's Percentage values must run high to low (starter rows are shuffled)
+    const v1Pct=(()=>{for(const t of docXml.split(/<w:tbl>/).slice(1)){const tb=t.split('</w:tbl>')[0]; if(!/Percentage/.test(tb)) continue; const vals=[]; for(const r of tb.split(/<w:tr[ >]/).slice(1)){const tx=[...r.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' '); const m=tx.match(/(\d+)\s*%\s*$/); if(m) vals.push(+m[1]);} return vals;} return [];})();
+    const v1Sorted=v1Pct.length>=4&&v1Pct.every((v,k)=>k===0||v<=v1Pct[k-1]);
+    check(16,3,'Sort the survey table by percentage (descending)',v1Sorted,'✓ Survey table is sorted from highest to lowest percentage.',v1Pct.length<4?'✗ Survey table with a Percentage column not found. Fix: Convert the survey data to a table first (T15).':'✗ Percentages are not in descending order ('+v1Pct.join(', ')+'). Fix: Table Layout → Sort → Header row → Percentage → Descending.');
+    check(17,3,'Add a title row above the header row and merge its cells',v1Tbl>=1&&docXml.includes('w:gridSpan'),'✓ Merged title row found.','✗ No merged cells. Fix: Click the header row → Table Layout → Insert Above → select the new row → Merge Cells.');
     const v1N2A={}; for(const m of numXml.matchAll(/<w:num w:numId="(\d+)"[^>]*>([\s\S]*?)<\/w:num>/g)){const am=m[2].match(/<w:abstractNumId w:val="(\d+)"/); if(am) v1N2A[m[1]]=am[1];}
     const v1A2F={}; for(const m of numXml.matchAll(/<w:abstractNum w:abstractNumId="(\d+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g)){const l0=m[2].match(/<w:lvl w:ilvl="0"[^>]*>([\s\S]*?)<\/w:lvl>/); if(l0){const fm=l0[1].match(/<w:numFmt w:val="([^"]+)"/); if(fm) v1A2F[m[1]]=fm[1];}}
     const v1NRefs=[...docXml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map(m=>m[1]);
@@ -694,9 +715,14 @@ app.post('/api/grade/var1', requireStudent, upload.single('file'), async (req, r
     check(26,4,'Add text to shape for callout box',docXml.includes('wps:')||docXml.includes('w:txbxContent'),'✓ Shape with text found.','✗ Fix: Insert → Shapes → Callouts → draw → type statistic.');
     check(27,4,'Position callout shape in right margin',docXml.includes('wp:anchor')||docXml.includes('positionH'),'✓ Positioned object found.','✗ Fix: Picture Format → Position → right margin.');
     const v1Drw=(docXml.match(/<w:drawing>/g)||[]).length; const v1Dsc=(docXml.match(/descr="[^"]{3,}"/g)||[]).length; check(28,7,'Add alt text to all figures',v1Drw>0&&v1Dsc>=v1Drw,'✓ Alt text on all '+v1Drw+' figure(s).','✗ Found '+v1Drw+' figure(s) but only '+v1Dsc+' with alt text. Fix: Right-click EACH image/shape → Edit Alt Text.');
-    const cc=(cmmXml.match(/<w:comment /g)||[]).length;
-    check(29,2,'Add comment asking professor for feedback',cc>=1,`✓ ${cc} comment(s) found.`,'✗ Fix: Select thesis → Review → New Comment.');
-    check(30,4,'Reply to comment from writing partner',cc>=2,`✓ Reply found (${cc} total).`,`✗ Only ${cc} comment. Fix: Click comment → Reply.`);
+    // Starter ships with one comment by "Writing Partner". T29 = the student's own comment; T30 = a threaded reply to it (commentsExtended paraIdParent).
+    const v1Cmts=[...cmmXml.matchAll(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g)].map(m=>{const au=(m[1].match(/w:author="([^"]*)"/)||[])[1]||''; const pids=[...m[2].matchAll(/w14:paraId="([0-9A-Fa-f]+)"/g)].map(x=>x[1].toUpperCase()); return {author:au,paraId:pids.length?pids[pids.length-1]:''};});
+    const v1Parent={}; for(const m of cmxXml.matchAll(/<w15:commentEx\b([^>]*)\/?>/g)){const pid=(m[1].match(/w15:paraId="([0-9A-Fa-f]+)"/)||[])[1]; const par=(m[1].match(/w15:paraIdParent="([0-9A-Fa-f]+)"/)||[])[1]; if(pid&&par) v1Parent[pid.toUpperCase()]=par.toUpperCase();}
+    const v1Mgr=v1Cmts.find(c=>c.author==='Writing Partner');
+    const v1Own=v1Cmts.filter(c=>c.author!=='Writing Partner'&&!v1Parent[c.paraId]).length;
+    const v1Reply=!!v1Mgr&&v1Cmts.some(c=>c!==v1Mgr&&c.paraId&&v1Parent[c.paraId]===v1Mgr.paraId);
+    check(29,2,'Add comment asking professor for feedback',v1Own>=1,'✓ Your comment was found.','✗ No new comment of your own found (the Writing Partner comment and replies do not count). Fix: Select the thesis → Review → New Comment.');
+    check(30,4,'Reply to the existing comment from the writing partner',v1Reply,'✓ Reply to the Writing Partner comment found.',v1Mgr?'✗ No reply to the Writing Partner comment found. Fix: In that comment, click Reply and type your response (a separate new comment does not count).':'✗ The Writing Partner comment is missing from your file. Fix: Download a fresh starter file and reply to that comment.');
     check(31,4,'Turn on Track Changes; revise methodology',docXml.includes('<w:ins ')||docXml.includes('<w:del '),'✓ Tracked changes found.','✗ Fix: Review → Track Changes → revise methodology.');
     const pct=Math.round(earned/total*100);
     const output={score:earned,total,pct,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
@@ -725,6 +751,7 @@ app.post('/api/grade/var2', requireStudent, upload.single('file'), async (req, r
     let hXml=''; for(const _h of ['word/header1.xml','word/header2.xml','word/header3.xml']) hXml+=getXml(_h);
     let fXml=''; for(const _f of ['word/footer1.xml','word/footer2.xml','word/footer3.xml']) fXml+=getXml(_f);
     const cmmXml=getXml('word/comments.xml'),fnXml=getXml('word/footnotes.xml');
+    const cmxXml=getXml('word/commentsExtended.xml');
     const numXml=getXml('word/numbering.xml');
     const allXml=docXml+stylesXml+coreXml+hXml+fXml+cmmXml+fnXml+numXml;
     try { fs.unlinkSync(req.file.path); } catch(e) {}
@@ -744,8 +771,9 @@ app.post('/api/grade/var2', requireStudent, upload.single('file'), async (req, r
     const v2H1C=(v2H1M&&v2H1M[1]||'').toUpperCase();
     check(3,2,'Apply the "Lines (Stylish)" style set',v2H1C.length>0&&!v2DefaultH1.includes(v2H1C),'✓ Style set applied (H1 color changed from default).','✗ Style set not detected. Fix: Design → Style Sets → Lines (Stylish).');
     check(4,4,'Insert header with Oasis Events and proposal number',hXml.toLowerCase().includes('oasis')||hXml.includes('Proposal')||hXml.length>80,'✓ Header content found.','✗ Fix: Insert → Header → add Oasis Events and proposal number.');
-    check(5,3,'Insert footer: Oasis Events · Confidential · Page X of Y',fXml.toLowerCase().includes('oasis')||fXml.toLowerCase().includes('confidential')||fXml.length>50,'✓ Footer content found.','✗ Fix: Insert → Footer → type footer text.');
-    check(6,2,'Insert page numbers in footer',fXml.includes('PAGE')||fXml.includes('fldChar'),'✓ Page numbers in footer.','✗ Fix: Insert → Page Number → Bottom of Page.');
+    const v2FtTxt=[...fXml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' ');
+    check(5,3,'Insert footer: Oasis Events · Confidential',/oasis/i.test(v2FtTxt)&&/confidential/i.test(v2FtTxt),'✓ Footer text found.','✗ The footer must read "Oasis Events · Confidential". Fix: Insert → Footer → Edit Footer → type Oasis Events · Confidential.');
+    check(6,2,'Add "Page X of Y" to the footer',/PAGE\b/.test(fXml.replace(/NUMPAGES/g,''))&&/NUMPAGES/.test(fXml),'✓ Page X of Y found in the footer.','✗ The footer needs both the page number and the total page count. Fix: Insert → Page Number → Current Position → Page X of Y.');
     check(7,3,'Add a light "PROPOSAL" watermark',hXml.toUpperCase().includes('PROPOSAL')&&(hXml.includes('v:shape')||hXml.includes('v:textpath')||hXml.includes('mc:AlternateContent')),'✓ Watermark detected.','✗ Fix: Design → Watermark → type PROPOSAL.');
     check(8,3,'Set document properties: Title and Company',/<dc:title>[^<]+<\/dc:title>/.test(coreXml)&&/<dc:creator>[^<]+<\/dc:creator>/.test(coreXml),'✓ Properties set.','✗ Fix: File → Info → Properties.');
     const tbd=(docXml.match(/\bTBD\b/g)||[]).length;
@@ -756,16 +784,24 @@ app.post('/api/grade/var2', requireStudent, upload.single('file'), async (req, r
     const h2c=(docXml.match(/(?:styleId|w:val)="Heading ?2"/g)||[]).length;
     check(12,4,'Apply Heading 2 to all subsections: Proposal Overview, Date and Venue',h2c>=2,`✓ Heading 2 on ${h2c}.`,`✗ Only ${h2c} Heading 2 — need 2. Fix: Click Proposal Overview and Date and Venue → Home → Heading 2.`);
     check(13,2,'Set body text line spacing to 1.5',(()=>{const m=docXml.match(/w:line="(\d+)"/g);return m&&m.some(v=>parseInt(v.match(/\d+/)[0])>=330&&parseInt(v.match(/\d+/)[0])<=360);})(),'✓ 1.5 line spacing found.','✗ Fix: Select body text → Home → Line Spacing → 1.5.');
-    check(14,3,'Apply text effects (shadow, glow, or reflection) to proposal title',docXml.includes('w:effect')||docXml.includes('w:shadow')||docXml.includes('a:outerShdw')||docXml.includes('a:glow')||docXml.includes('a:reflection'),'✓ Text effect found.','✗ Fix: Select title → Home → Font dialog → Text Effects → Shadow (or Glow/Reflection).');
+    // Word's Font → Text Effects writes w14:shadow / w14:glow / w14:reflection / w14:textOutline inside the run properties (same rule as the Word practice grader)
+    const v2Rpr=[...docXml.matchAll(/<w:rPr>([\s\S]*?)<\/w:rPr>/g)].map(m=>m[1]);
+    const v2TextFx=v2Rpr.some(r=>r.includes('w14:shadow')||r.includes('w14:glow')||r.includes('w14:reflection')||r.includes('w14:textOutline')||r.includes('<w:shadow/>')||r.includes('<w:shadow '));
+    check(14,3,'Apply text effects (shadow, glow, or reflection) to proposal title',v2TextFx,'✓ Text effect found.','✗ Fix: Select title → Home → Font group → Text Effects → Shadow, Glow, or Reflection.');
     check(15,4,'Insert section break before Budget; change to Landscape',(docXml.match(/<w:sectPr[ >]/g)||[]).length>=2 && docXml.includes('w:orient="landscape"'),'✓ Section break with Landscape section found.','✗ No Landscape section break. Fix: Layout → Breaks → Next Page before Budget, then set that section to Layout → Orientation → Landscape.');
     check(16,4,'Create 5-column budget table',docXml.includes('<w:tbl>'),'✓ Table found.','✗ Fix: Insert → Table → 5 columns.');
-    const vv2Tbl=(docXml.match(/<w:tbl>/g)||[]).length; check(17,3,'Merge header row cells for "Budget Summary"',vv2Tbl>=1&&docXml.includes('w:gridSpan'),'✓ Merged cells found.','✗ No merged cells. Fix: Create the budget table first, then select the top row → Table Layout → Merge Cells.');
-    check(18,3,'Sort vendor table by cost (ascending)',docXml.split('<w:tbl>').length>=2,'✓ Multiple tables found — sort verified visually.','✗ Fix: Click inside the vendor table → Table Layout → Sort → Cost column → Ascending.');
+    const vv2Tbl=(docXml.match(/<w:tbl>/g)||[]).length; check(17,3,'Add a title row above the budget table header and merge its cells',vv2Tbl>=1&&docXml.includes('w:gridSpan'),'✓ Merged cells found.','✗ No merged cells. Fix: Create the budget table first, then select the top row → Table Layout → Merge Cells.');
+    const v2Cost=(()=>{for(const t of docXml.split(/<w:tbl>/).slice(1)){const tb=t.split('</w:tbl>')[0]; if(!/Contact/.test(tb)) continue; const vals=[]; for(const r of tb.split(/<w:tr[ >]/).slice(1)){const tx=[...r.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' '); const m=tx.match(/\$\s*([\d,]+)/); if(m) vals.push(+m[1].replace(/,/g,''));} return vals;} return [];})();
+    const v2Sorted=v2Cost.length>=4&&v2Cost.every((v,k)=>k===0||v>=v2Cost[k-1]);
+    check(18,3,'Sort vendor table by cost (ascending)',v2Sorted,'✓ Vendor table is sorted from lowest to highest cost.',v2Cost.length<4?'✗ Vendor table with a Cost column not found. Fix: Convert the vendor list to a table first.':'✗ Costs are not in ascending order ('+v2Cost.map(v=>'$'+v.toLocaleString()).join(', ')+'). Fix: Table Layout → Sort → Cost → Ascending.');
     const v2N2A={}; for(const m of numXml.matchAll(/<w:num w:numId="(\d+)"[^>]*>([\s\S]*?)<\/w:num>/g)){const am=m[2].match(/<w:abstractNumId w:val="(\d+)"/); if(am) v2N2A[m[1]]=am[1];}
     const v2A2F={}; for(const m of numXml.matchAll(/<w:abstractNum w:abstractNumId="(\d+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g)){const l0=m[2].match(/<w:lvl w:ilvl="0"[^>]*>([\s\S]*?)<\/w:lvl>/); if(l0){const fm=l0[1].match(/<w:numFmt w:val="([^"]+)"/); if(fm) v2A2F[m[1]]=fm[1];}}
     const v2NRefs=[...docXml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map(m=>m[1]);
     const v2NumCount=v2NRefs.filter(id=>v2A2F[v2N2A[id]]==='decimal').length; const v2BulCount=v2NRefs.filter(id=>v2A2F[v2N2A[id]]==='bullet').length;
-    const v2DefaultBulletChars=['●','○','■']; const v2LvlTexts=[...numXml.matchAll(/<w:lvlText w:val="([^"]*)"/g)].map(m=>m[1]); const v2HasCustomBulletChar=v2LvlTexts.some(t=>t.length>0&&!v2DefaultBulletChars.includes(t));
+    // Word's own default bullets (Symbol \uF0B7, Courier "o", Wingdings \uF0A7) and numbered-list text like "%1." do not count as a custom bullet
+    const v2DefaultBulletChars=['\uF0B7','o','\uF0A7','\uF0D8','\uF076','•','●','○','■','▪','-','–'];
+    const v2BulletLvlTexts=[...numXml.matchAll(/<w:lvl\b[\s\S]*?<\/w:lvl>/g)].map(m=>m[0]).filter(l=>/<w:numFmt w:val="bullet"/.test(l)).map(l=>(l.match(/<w:lvlText w:val="([^"]*)"/)||[])[1]||'');
+    const v2HasCustomBulletChar=v2BulletLvlTexts.some(t=>t.length>0&&!v2DefaultBulletChars.includes(t));
     check(19,2,'Create numbered timeline of event activities',v2NumCount>=3,`✓ List items (${v2NumCount}).`,'✗ Fix: Select timeline → Home → Numbering.');
     check(20,2,'Create bulleted list of services',v2BulCount>=1,'✓ Bulleted list found.','✗ Fix: Select services → Home → Bullets.');
     check(21,3,'Change bullet format for premium services to custom symbol',v2BulCount>=1&&v2HasCustomBulletChar,'✓ Custom bullet format detected.','✗ Fix: Home → Bullets dropdown → Define New Bullet → Symbol → choose a custom symbol.');
@@ -777,10 +813,15 @@ app.post('/api/grade/var2', requireStudent, upload.single('file'), async (req, r
     const v2HasImg=docXml.includes('w:drawing')||docXml.includes('a:blip'); check(26,2,'Set text wrapping to Square',v2HasImg&&['wrapThrough','wrapSquare','wrapTight','wrapTopAndBottom'].some(w=>docXml.includes(w)),'✓ Wrapping set.','✗ Fix: Insert the floor plan image first, then Picture Format → Wrap Text → Square.');
     check(27,4,'Insert text box with Oasis Events tagline',docXml.includes('w:txbxContent')||docXml.includes('wps:txbx'),'✓ Text box found.','✗ Fix: Insert → Text Box → Draw Text Box → type tagline.');
     const vv2Drw=(docXml.match(/<w:drawing>/g)||[]).length; const vv2Dsc=(docXml.match(/descr="[^"]{3,}"/g)||[]).length; check(28,8,'Add alt text to all graphics',vv2Drw>0&&vv2Dsc>=vv2Drw,'✓ Alt text on all '+vv2Drw+' graphic(s).','✗ Found '+vv2Drw+' graphic(s) but only '+vv2Dsc+' with alt text. Fix: Right-click EACH image/shape → Edit Alt Text.');
-    const cc=(cmmXml.match(/<w:comment /g)||[]).length;
-    check(29,2,'Add comment on budget table',cc>=1,`✓ ${cc} comment(s).`,'✗ Fix: Select cell → Review → New Comment.');
-    check(30,2,'Reply to comment from sales manager',cc>=2,`✓ Reply found (${cc} total).`,`✗ Only ${cc}. Fix: Click comment → Reply.`);
-    check(31,3,'Add a comment confirming the budget item has been approved',(cmmXml.match(/<w:comment /g)||[]).length>=3,'✓ Confirmation comment found.','✗ Fix: Select the budget item → Review → New Comment → confirm it has been approved.');
+    // Starter ships with one comment by "Sales Manager". T29/T31 = the student's own comments (T31 must say approved); T30 = a threaded reply to the Sales Manager.
+    const v2Cmts=[...cmmXml.matchAll(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g)].map(m=>{const au=(m[1].match(/w:author="([^"]*)"/)||[])[1]||''; const pids=[...m[2].matchAll(/w14:paraId="([0-9A-Fa-f]+)"/g)].map(x=>x[1].toUpperCase()); const tx=[...m[2].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(x=>x[1]).join(' '); return {author:au,paraId:pids.length?pids[pids.length-1]:'',text:tx};});
+    const v2Parent={}; for(const m of cmxXml.matchAll(/<w15:commentEx\b([^>]*)\/?>/g)){const pid=(m[1].match(/w15:paraId="([0-9A-Fa-f]+)"/)||[])[1]; const par=(m[1].match(/w15:paraIdParent="([0-9A-Fa-f]+)"/)||[])[1]; if(pid&&par) v2Parent[pid.toUpperCase()]=par.toUpperCase();}
+    const v2Mgr=v2Cmts.find(c=>c.author==='Sales Manager');
+    const v2Own=v2Cmts.filter(c=>c.author!=='Sales Manager'&&!v2Parent[c.paraId]);
+    const v2Reply=!!v2Mgr&&v2Cmts.some(c=>c!==v2Mgr&&c.paraId&&v2Parent[c.paraId]===v2Mgr.paraId);
+    check(29,2,'Add comment on budget table',v2Own.length>=1,'✓ Your comment was found.','✗ No new comment of your own found (the Sales Manager comment and replies do not count). Fix: Click in the budget table → Review → New Comment.');
+    check(30,2,'Reply to the existing comment from the sales manager',v2Reply,'✓ Reply to the Sales Manager comment found.',v2Mgr?'✗ No reply to the Sales Manager comment found. Fix: In that comment, click Reply and type your response (a separate new comment does not count).':'✗ The Sales Manager comment is missing from your file. Fix: Download a fresh starter file and reply to that comment.');
+    check(31,3,'Add a comment confirming the budget item has been approved',v2Own.some(c=>/approv/i.test(c.text)),'✓ Approval comment found.','✗ No comment of yours says the item was approved. Fix: Select a budget line item → Review → New Comment → state that it has been approved.');
     check(32,4,'Enable Track Changes; revise contract terms',docXml.includes('<w:ins ')||docXml.includes('<w:del '),'✓ Tracked changes found.','✗ Fix: Review → Track Changes → revise contract section.');
     const pct=Math.round(earned/total*100);
     const output={score:earned,total,pct,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
@@ -817,8 +858,8 @@ app.post('/api/grade/project5', requireStudent, upload.single('file'), async (re
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
 
-    check(1,5,'Apply a light blue page color to the cover page',
-      docXml.includes('w:background')||allXml.includes('w:fill'),
+    check(1,5,'Apply a light blue page color to the document',
+      /<w:background\b/.test(docXml),
       '✓ Page color found.','✗ No page color found. Fix: Design → Page Color → choose a light blue.');
 
     check(2,5,'Add a box border around the entire document',
@@ -856,7 +897,10 @@ app.post('/api/grade/project5', requireStudent, upload.single('file'), async (re
       ticketPriorityInTable,
       '✓ Ticket priority table found.','✗ Ticket priority list is not yet a table. Fix: Select the list → Insert → Table → Convert Text to Table.');
 
-    const softwareVersionStillTable = /Microsoft Office[\s\S]{0,4000}?<\/w:tbl>/.test(docXml);
+    // "Microsoft Office" is still inside a table only if the last <w:tbl> before it opened after the last </w:tbl> before it
+    // (the old 4,000-character window also caught the Equipment table that follows, so correct work could fail)
+    const p5MsIdx = docXml.indexOf('Microsoft Office');
+    const softwareVersionStillTable = p5MsIdx>=0 && docXml.lastIndexOf('<w:tbl>', p5MsIdx) > docXml.lastIndexOf('</w:tbl>', p5MsIdx);
     check(8,8,'Convert the outdated software version table back to plain text',
       docXml.includes('Microsoft Office') && !softwareVersionStillTable,
       '✓ Software version table converted to text.','✗ Software version table is still a table. Fix: Click in table → Layout → Convert to Text.');
@@ -916,14 +960,17 @@ app.post('/api/grade/project5', requireStudent, upload.single('file'), async (re
       softwareTables>=2,
       '✓ Software inventory table has been split.','✗ Software inventory table is still one table. Fix: Click in a middle row of the software inventory table → Layout → Split Table.');
 
-    const hasWingdingsFont = docXml.includes('Wingdings') || numXml.includes('Wingdings');
-    const hasPUAChar = /[\uF000-\uF0FF]/.test(docXml) || /[\uF000-\uF0FF]/.test(numXml);
+    // Word's ordinary bullet list already uses Wingdings (\uF0A7) for level 3, so look for an actual checkmark bullet:
+    // Wingdings \uF0FC / \uF0FE, Wingdings 2 \uF050 / \uF052, or the Unicode ✓ ✔ ☑
+    const p5BulletLvls=[...numXml.matchAll(/<w:lvl\b[\s\S]*?<\/w:lvl>/g)].map(m=>m[0]).filter(l=>/<w:numFmt w:val="bullet"/.test(l));
+    const p5Check=p5BulletLvls.some(l=>{const t=(l.match(/<w:lvlText w:val="([^"]*)"/)||[])[1]||''; return ['\uF0FC','\uF0FE','\u2713','\u2714','\u2611'].includes(t) || (/Wingdings 2/.test(l) && ['\uF050','\uF052'].includes(t));});
+    const hasWingdingsFont = p5Check, hasPUAChar = p5Check;
     check(13,8,'Apply a custom bullet character (checkmark) to the quick-fix list',
       hasWingdingsFont && hasPUAChar,
       '✓ Custom bullet character found.','✗ No custom bullet character found. Fix: Select quick-fix list → Home → Bullets → Define New Bullet → Symbol → choose a checkmark (Wingdings).');
 
     check(14,8,'Insert a rounded rectangle shape to highlight the emergency contact box',
-      docXml.includes('wps:')||docXml.includes('roundRect')||docXml.includes('mc:AlternateContent'),
+      /prst="roundRect"/.test(docXml)||/arcsize=/i.test(docXml),
       '✓ Shape found.','✗ No shape found. Fix: Insert → Shapes → Rounded Rectangle → draw around emergency contact text.');
 
     // NOTE: this save call was missing here (unlike every other project grader,
@@ -1059,35 +1106,43 @@ app.post('/api/grade/excel-core2', requireStudent, upload.single('file'), async 
     const H = xlHelpers(zip);
     try { fs.unlinkSync(req.file.path); } catch(e){}
     const roster = H.sheet(1);
+    // Roster table is found by its column headers (Ctrl+T names it Table1; the instructions never ask for a name)
+    const xc2Roster=H.tables.find(t=>/name="Department"/.test(t)&&/name="Staff Name"/.test(t));
+    // Number format actually applied to given roster cells
+    const xc2Fmts={}; for(const m of H.styles.matchAll(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g)) xc2Fmts[m[1]]=m[2].replace(/&quot;/g,'"');
+    const xc2CellFmt=(ref)=>{const m=roster.match(new RegExp('<c r="'+ref+'"[^>]*\\ss="(\\d+)"'))||roster.match(new RegExp('<c r="'+ref+'" s="(\\d+)"')); if(!m) return ''; const x=H.XFS[+m[1]]||''; const id=(x.match(/numFmtId="(\d+)"/)||[])[1]||'0'; return xc2Fmts[id]!==undefined?xc2Fmts[id]:('builtin:'+id);};
+    const xc2Rows=[4,5,6,7,8,9,10,11];
+    const xc2Cur=xc2Rows.filter(r=>{const f=xc2CellFmt('D'+r); return /\$/.test(f)||/^builtin:(5|6|7|8|44)$/.test(f);}).length>=6;
+    const xc2Pct=xc2Rows.filter(r=>{const f=xc2CellFmt('F'+r); return /%/.test(f)||/^builtin:(9|10)$/.test(f);}).length>=6;
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
 
-    check(1,4,'Set column width and row height',(roster.includes('customWidth="1"')||roster.includes('customWidth="true"'))&&(roster.includes('customHeight="1"')||roster.includes('customHeight="true"')),'Sizes set.','Set Department column width to 28 and header row height to 30.');
-    check(2,5,'Add header and footer',/<oddHeader>[\s\S]*\S[\s\S]*<\/oddHeader>/.test(roster)||(roster.includes('Staffing')&&roster.includes('<oddHeader')),'Header/footer added.','Add a header and a footer with the sheet name.');
+    check(1,4,'Adjust column widths and row heights for readability',(roster.includes('customWidth="1"')||roster.includes('customWidth="true"'))&&(roster.includes('customHeight="1"')||roster.includes('customHeight="true"')),'Column widths and row heights set.','Set at least one column width and one row height (double-click or drag a column border; right-click a row → Row Height).');
+    check(2,5,'Add a header with the department name and a footer with page numbers',/<oddHeader>[^<]*\S[^<]*<\/oddHeader>/.test(roster)&&/<oddFooter>[^<]*&amp;P[^<]*<\/oddFooter>/.test(roster),'Header and footer added.','Add a header (Nevada Valley Healthcare — Staffing) and a footer with the page number (Page Layout → Page Setup → Header/Footer).');
     check(3,4,'Switch to Page Layout view',H.names.some(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)&&H.P[n].includes('view="pageLayout"')),'Page Layout view set.','Switch the Certifications sheet to Page Layout view (View tab). Leave Roster in Normal view: Freeze Panes (Task 18) is not available in Page Layout view.');
     check(4,3,'Set print area',H.wbxml.includes('Print_Area'),'Print area set.','Set the print area to the roster range.');
     check(5,3,'Configure print to fit one page wide',roster.includes('fitToPage="1"')||roster.includes('fitToPage="true"'),'Fit-to-page set.','Configure print settings to fit all columns on one page wide.');
-    check(6,5,'Add comment on PTO column',H.hasComments,'Comment added.','Add a comment on the PTO column (Review > New Comment).');
+    check(6,5,'Insert a cell comment on any roster cell',H.hasComments,'Comment added.','Add a comment or note to any roster cell (right-click → New Comment / New Note).');
     check(7,5,'AutoFill shift weeks',(roster+H.shared).includes('Week 12'),'Series filled.','AutoFill the shift-week series through Week 12.');
     check(8,3,'Apply a named cell style to title',H.XFS.some((x,i)=>H.usedStyles(roster).has(i)&&/xfId="[1-9]/.test(x)),'Cell style applied.','Apply a named cell style (e.g. Title/Heading) to the workbook title.');
     check(9,4,'Apply borders to roster grid',H.anyXf(roster,x=>(/applyBorder="(1|true)"/.test(x))&&((x.match(/borderId="(\d+)"/)||[])[1]!=='0')),'Borders applied.','Apply borders to the roster grid (Format Cells > Border).');
-    check(10,3,'Format Hourly Rate as Currency',(()=>{for(const i of H.usedStyles(roster)){if(i<H.XFS.length){const m=H.XFS[i].match(/numFmtId="(\d+)"/);if(m&&m[1]!=='0'&&m[1]!=='164')return true;}}return /formatCode="[^"]*\$[^"]*"/.test(H.styles);})(),'Currency applied.','Format the Hourly Rate column as Currency.');
+    check(10,3,'Format Hourly Rate as Currency',xc2Cur,'Currency applied to Hourly Rate.','Apply Currency format to the Hourly Rate cells (D4:D11): Home → Number → Currency.');
     check(11,5,'Add column sparklines',roster.toLowerCase().includes('sparkline'),'Sparklines added.','Add column sparklines for weekly shift counts.');
     check(12,3,'Merge & center banner',roster.includes('<mergeCell ref="A1:'),'Banner merged.','Merge and center the title banner starting at A1 across the data columns.');
-    check(13,5,'Convert roster to Table',H.tables.some(t=>t.includes('RosterTable')),'Roster table created.','Convert the staffing roster to an Excel Table (Ctrl+T) and name it RosterTable.');
-    check(14,4,'Enable Banded Rows + Header Row options',H.tables.some(t=>t.includes('RosterTable')&&t.includes('showRowStripes="1"')),'Style options enabled.','Enable Banded Rows and Header Row on the roster table specifically (Table Design > Style Options).');
+    check(13,5,'Convert roster to Table',!!xc2Roster,'Roster table created.','Convert the staffing roster (from the Department header through the last staff row) to an Excel Table (Ctrl+T).');
+    check(14,4,'Enable Banded Rows + Header Row options',!!xc2Roster&&xc2Roster.includes('showRowStripes="1"')&&!/headerRowCount="0"/.test(xc2Roster),'Style options enabled.','Enable Banded Rows and Header Row on the roster table (Table Design → Table Style Options).');
     check(15,5,'Convert certifications table to range',!H.tables.some(t=>t.includes('CertTable')),'Certifications converted to range.','Convert the old certifications table back to a range (Table Design > Convert to Range).');
-    check(16,4,'Apply a table style',H.tables.some(t=>t.includes('RosterTable')&&/tableStyleInfo name="TableStyle\w+"/.test(t)),'Table style applied.','Apply a table style to the roster table specifically (Table Design > Table Styles).');
-    check(17,3,'Filter to Emergency department',roster.includes('<filterColumn')||H.tables.some(t=>t.includes('<filterColumn')),'Filter applied.','Filter the roster to the Emergency department: click the Department dropdown → select Emergency.');
+    check(16,4,'Apply a table style',!!xc2Roster&&/tableStyleInfo name="TableStyle\w+"/.test(xc2Roster),'Table style applied.','Apply a table style to the roster table (Table Design → Table Styles).');
+    check(17,3,'Filter to Emergency department',/<filterColumn[\s\S]*?val="Emergency"/.test(roster+H.tables.join('')),'Filter applied.','Filter the roster to the Emergency department: click the Department dropdown → select only Emergency.');
     check(18,3,'Freeze first column',roster.includes('state="frozen"'),'Column frozen.','Freeze the first column (View > Freeze Panes > Freeze First Column).');
     check(19,3,'Vertically center cells',H.anyXf(roster,x=>x.includes('vertical="center"')),'Cells centered.','Vertically center all cells in the roster.');
     check(20,2,'Wrap text in Responsibilities',H.anyXf(roster,x=>x.includes('wrapText="1"')||x.includes('wrapText="true"')),'Wrap enabled.','Wrap text in the Responsibilities column.');
-    check(21,4,'Apply color scale',roster.includes('<conditionalFormatting')&&(roster.includes('colorScale')||roster.includes('cfvo')),'Color scale applied.','Apply a color scale to the weekly hours columns.');
-    check(22,5,'Create Bar chart',H.charts.length>=1,'Chart created.','Create a Bar chart of headcount by department.');
+    check(21,4,'Apply a Color Scale conditional format to a numeric column',roster.includes('<conditionalFormatting')&&roster.includes('colorScale'),'Color scale applied.','Apply a Color Scale to a numeric column such as Coverage % or PTO Days (Home → Conditional Formatting → Color Scales).');
+    check(22,5,'Create a bar chart of staffing data',H.charts.length>=1,'Chart created.','Create a bar chart of staffing data (Insert → Charts → Bar).');
     check(23,5,'Move chart to its own sheet',H.chartsheets.length>=1,'Chart sheet created.','Move the chart to its own chart sheet (Chart Design > Move Chart > New sheet).');
-    check(24,4,'Apply a chart style',H.chartXml.includes('<c:style ')||(H.chartXml.includes('<mc:Choice')&&H.chartXml.toLowerCase().includes('style')),'Chart style applied.','Apply a chart style to the headcount chart.');
-    check(25,3,'Set workbook properties',/<dc:title>\s*\S[\s\S]*?<\/dc:title>/.test(H.core)&&/<dc:creator>\s*\S[\s\S]*?<\/dc:creator>/.test(H.core),'Properties set.','Set Title, Author, and Subject workbook properties.');
-    check(26,3,'Apply Percentage format to Coverage %',/formatCode="[^"]*%[^"]*"/.test(H.styles)||H.XFS.some((x,i)=>H.usedStyles(roster).has(i)&&/numFmtId="(9|10)"/.test(x)),'Percentage applied.','Apply Percentage format to the Coverage % column.');
+    check(24,4,'Apply a chart style',H.chartXml.includes('<c:style ')||(H.chartXml.includes('<mc:Choice')&&H.chartXml.toLowerCase().includes('style')),'Chart style applied.','Apply a chart style (Chart Design → Chart Styles).');
+    check(25,3,'Set workbook properties: Title and Author',/<dc:title>\s*\S[\s\S]*?<\/dc:title>/.test(H.core)&&/<dc:creator>\s*\S[\s\S]*?<\/dc:creator>/.test(H.core),'Properties set.','Set the Title and Author properties (File → Info → Properties).');
+    check(26,3,'Apply Percentage format to Coverage %',xc2Pct,'Percentage applied to Coverage %.','Apply Percent Style to the Coverage % cells (F4:F11): Home → Number → Percent Style.');
 
     const pct=Math.round(earned/total*100);
     stmts.savePracticeGrade.run(req.nsheId,'ExcelCore2',null,earned,total,JSON.stringify(results));
@@ -1110,6 +1165,13 @@ app.post('/api/grade/excel-var1', requireStudent, upload.single('file'), async (
     const F = H.formulas(grades);
     const Fj = F.join(' ').toUpperCase();
     const fn = (...xs) => xs.some(x => Fj.includes(x.toUpperCase()));
+    // Style actually applied to given cells (score centering, Percent format)
+    const xv1Fmts={}; for(const m of H.styles.matchAll(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g)) xv1Fmts[m[1]]=m[2];
+    const xv1Xf=(ref)=>{const m=grades.match(new RegExp('<c r="'+ref+'"[^>]*?\\ss="(\\d+)"')); return m?(H.XFS[+m[1]]||''):'';};
+    const xv1Rows=[4,5,6,7,8,9,10,11];
+    const xv1Centered=['C','D','E','F','G'].every(c=>xv1Rows.filter(r=>/horizontal="center"/.test(xv1Xf(c+r))).length>=6);
+    const xv1Pct=xv1Rows.filter(r=>{const x=xv1Xf('J'+r); const id=(x.match(/numFmtId="(\d+)"/)||[])[1]||'0'; return id==='9'||id==='10'||/%/.test(xv1Fmts[id]||'');}).length>=6;
+    const xv1Cf=[...grades.matchAll(/<conditionalFormatting sqref="([^"]*)">([\s\S]*?)<\/conditionalFormatting>/g)].some(m=>/H4/.test(m[1])&&/operator="lessThan"/.test(m[2])&&/<formula>180<\/formula>/.test(m[2]));
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
 
@@ -1117,7 +1179,7 @@ app.post('/api/grade/excel-var1', requireStudent, upload.single('file'), async (
     check(1,3,'Freeze header row and name column',grades.includes('state="frozen"'),'Panes frozen.','Click cell B4, then View → Freeze Panes → Freeze Panes.');
     check(2,3,'Add comment on feedback column',H.hasComments,'Comment added.','Right-click any cell in the Feedback column (M) → Insert Comment.');
     check(3,3,'Bold and shade header row',H.anyXf(grades,x=>(/applyFill="(1|true)"/.test(x))&&((x.match(/fillId="(\d+)"/)||[])[1]!=='0')),'Header shaded.','Bold and shade the header row.');
-    check(4,8,'Center score columns',H.anyXf(grades,x=>x.includes('horizontal="center"')),'Scores centered.','Center the score columns (C through G).');
+    check(4,8,'Center score columns',xv1Centered,'Scores centered.','Center the score cells in columns C through G (rows 4–11): Home → Alignment → Center.');
     check(5,2,'Wrap text in feedback column',H.anyXf(grades,x=>x.includes('wrapText="1"')||x.includes('wrapText="true"')),'Wrap enabled.','Wrap text in the Feedback column (M).');
 
     // FORMULAS (T6-T16)
@@ -1146,16 +1208,16 @@ app.post('/api/grade/excel-var1', requireStudent, upload.single('file'), async (
     })(),'Nested IF assigns correct letter grades.','Use nested IF in column L checking Total (H) against 270=A, 240=B, 210=C, 180=D, below=F.');
     check(12,6,'VLOOKUP student grade',(H.cellStr(grades,'P10')||'')==='B','VLOOKUP returns correct grade for Cruz.','Type Cruz in cell P9. In P10, write a VLOOKUP that searches for the name in P9, looks through the student data (A4:L11), and returns the letter grade from column 12. Use FALSE for exact match.');
     check(13,5,'IFERROR wrapping VLOOKUP',F.some(f=>f.toUpperCase().indexOf('IFERROR(')>=0&&f.toUpperCase().indexOf('VLOOKUP(')>=0),'IFERROR wraps VLOOKUP correctly.','Wrap your VLOOKUP in P10 with IFERROR. If the name is not found, show Not Found instead of an error.');
-    check(14,3,'Reference GradeScale in a formula',/<definedName[^>]*\bname="GradeScale"/.test(H.wbxml)||Fj.includes('GRADESCALE'),'GradeScale named range exists.','This is satisfied when you create the GradeScale named range in Task 9.');
+    check(14,3,'Use the GradeScale name in a formula',Fj.includes('GRADESCALE'),'A formula uses the GradeScale name.','In P13, type =VLOOKUP(H4,GradeScale,2,TRUE) so the formula uses the GradeScale named range.');
     check(15,4,'COUNTIF for A grades',H.cellVal(grades,'P6')===0,'COUNTIF correctly counts A grades (should be 0).','Use COUNTIF near cell P6 to count cells in Letter column (L4:L11) containing A.');
     check(16,3,'TODAY report date',H.cellVal(grades,'R1')>40000||fn('TODAY(','NOW('),'TODAY produces a date.','Put =TODAY() in cell R1 next to the Report Generated label.');
 
     // FORMATTING (T17-T21)
-    check(17,2,'Percent format on percentage columns',/formatCode="[^"]*%[^"]*"/.test(H.styles)||H.XFS.some((x,i)=>H.usedStyles(grades).has(i)&&/numFmtId="(9|10)"/.test(x)),'Percent applied.','Format the Percent column (J) with Percent format.');
-    check(18,3,'Conditional formatting on failing totals',grades.includes('<conditionalFormatting'),'Conditional formatting found.','Highlight Total scores (column H) below 180 with a red fill.');
+    check(17,2,'Format the Percent column with the Percent number format',xv1Pct,'Percent applied to column J.','Apply Percent Style to the Percent cells (J4:J11): Home → Number → Percent Style.');
+    check(18,3,'Highlight failing totals with conditional formatting',xv1Cf,'Totals below 180 are highlighted.','Select H4:H11 → Conditional Formatting → Highlight Cell Rules → Less Than → 180 → red fill.');
     check(19,3,'Convert grade data to Table',H.tables.length>=1,'Table created.','Click in the grade data → Ctrl+T, Insert → Table, or Home → Format as Table.');
     check(20,3,'Sort by Total then Last Name',(grades.includes('<sortState')||H.tables.some(t=>t.includes('<sortState')))&&((grades.match(/<sortCondition/g)||[]).length>=2||H.tables.some(t=>(t.match(/<sortCondition/g)||[]).length>=2)),'Multi-sort applied.','Data → Sort → Sort by Total (Largest to Smallest) → Add Level → Then by Last Name (A to Z).');
-    check(21,3,'Filter to failing students',grades.includes('<filterColumn')||H.tables.some(t=>t.includes('<filterColumn')),'Filter applied.','Filter the Letter column (L) to show only F grades.');
+    check(21,3,'Filter to failing students',/<filterColumn[\s\S]*?val="F"/.test(grades+H.tables.join('')),'Filter shows F grades.','Filter the Letter column (L) to show only F grades.');
 
     // CHARTS (T22-T24)
     check(22,4,'Create Column chart',H.charts.length>=1,'Chart created.','Create a Column chart of class average by assignment.');
@@ -1163,7 +1225,7 @@ app.post('/api/grade/excel-var1', requireStudent, upload.single('file'), async (
     check(24,3,'Add chart alt text',/descr="[^"]{5,}"/.test(H.drawings),'Alt text added.','Add alt text to the chart (right-click → Edit Alt Text).');
 
     // FINISHING (T25-T26)
-    check(25,4,'Add header and footer',/<oddHeader>[\s\S]*\S[\s\S]*<\/oddHeader>/.test(grades)||(grades.includes('Grade Book')&&grades.includes('<oddHeader')),'Header/footer added.','Page Layout → Page Setup dialog → Header/Footer tab. Do NOT use Insert → Header & Footer.');
+    check(25,4,'Add a header with the course name and a footer with page number',/<oddHeader>[^<]*\S[^<]*<\/oddHeader>/.test(grades)&&/<oddFooter>[^<]*&amp;P[^<]*<\/oddFooter>/.test(grades),'Header and footer added.','Page Layout → Page Setup dialog → Header/Footer tab: header SOC 101 Grade Book, footer with the page number. Do NOT use Insert → Header & Footer.');
     check(26,3,'Set workbook properties',/<dc:title>\s*\S[\s\S]*?<\/dc:title>/.test(H.core)&&/<dc:creator>\s*\S[\s\S]*?<\/dc:creator>/.test(H.core),'Properties set.','File → Info → set Title and Author.');
 
     const pct=Math.round(earned/total*100);
@@ -1187,6 +1249,13 @@ app.post('/api/grade/excel-var2', requireStudent, upload.single('file'), async (
     const F = H.formulas(inv);
     const Fj = F.join(' ').toUpperCase();
     const fn = (...xs) => xs.some(x => Fj.includes(x.toUpperCase()));
+    const xv2Fmts={}; for(const m of H.styles.matchAll(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g)) xv2Fmts[m[1]]=m[2].replace(/&quot;/g,'"');
+    const xv2Fmt=(ref)=>{const m=inv.match(new RegExp('<c r="'+ref+'"[^>]*?\\ss="(\\d+)"')); if(!m) return ''; const x=H.XFS[+m[1]]||''; const id=(x.match(/numFmtId="(\d+)"/)||[])[1]||'0'; return xv2Fmts[id]!==undefined?xv2Fmts[id]:('builtin:'+id);};
+    const xv2IsCur=(f)=>/\$/.test(f)||/^builtin:(5|6|7|8|44)$/.test(f);
+    const xv2Rows=[4,5,6,7,8,9,10,11];
+    const xv2Cur=xv2Rows.filter(r=>xv2IsCur(xv2Fmt('E'+r))).length>=6&&xv2Rows.filter(r=>xv2IsCur(xv2Fmt('F'+r))).length>=6;
+    // the inventory table must start at A3, reach at least column F (Line Total) and row 11
+    const xv2Cover=H.tables.some(t=>{const m=t.match(/<table\b[^>]*\sref="A3:([A-Z]+)(\d+)"/); return !!m && m[1]>='F' && m[1].length===1 && +m[2]>=11;});
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
 
@@ -1196,9 +1265,9 @@ app.post('/api/grade/excel-var2', requireStudent, upload.single('file'), async (
       var vals=new Set(); for(var r=4;r<=11;r++){var v=H.cellVal(inv,'A'+r);if(v)vals.add(v);}
       return vals.has(1)&&vals.has(2)&&vals.has(3)&&vals.has(4)&&vals.has(5)&&vals.size>=5;
     })(),'SEQUENCE generates correct IDs.','Use SEQUENCE in cell A4 to generate 8 sequential IDs (1-8).');
-    check(4,4,'Currency on Unit Cost and Line Total',(()=>{for(const i of H.usedStyles(inv)){if(i<H.XFS.length){const m=H.XFS[i].match(/numFmtId="(\d+)"/);if(m&&m[1]!=='0'&&m[1]!=='164')return true;}}return /formatCode="[^"]*\$[^"]*"/.test(H.styles);})(),'Currency applied.','Format Unit Cost and Line Total as Currency.');
+    check(4,4,'Currency on Unit Cost and Line Total',xv2Cur,'Currency applied to Unit Cost and Line Total.','Format E4:E11 and F4:F11 as Currency (Home → Number → Currency).');
     check(5,3,'Convert inventory to Table',H.tables.length>=1,'Table created.','Convert the inventory list to an Excel Table (Ctrl+T, Insert → Table, or Home → Format as Table).');
-    check(6,4,'Add Line Total column to table',H.tables.some(t=>/ref="A3:[A-Z]+1[012]"/.test(t)),'Column added.','Add a Line Total column to the inventory table.');
+    check(6,4,'Confirm the table covers every item and the Line Total column',xv2Cover,'Table covers A3 through Line Total and all 8 items.','Make sure the table range starts at A3 and covers columns A–I and rows 4–11 (Table Design → Resize Table → A3:I11).');
     check(7,4,'Add Total Row summing Line Total',(function(){
       return H.tables.some(function(t){
         if(!(t.includes('totalsRowShown="1"')||t.includes('totalsRowCount="1"'))) return false;
@@ -1233,12 +1302,12 @@ app.post('/api/grade/excel-var2', requireStudent, upload.single('file'), async (
       for(var r=4;r<=11;r++){if(H.cellVal(inv,'T'+r)===2026&&H.cellVal(inv,'U'+r)===9&&H.cellVal(inv,'V'+r)===15)return true;}
       return H.cellVal(inv,'T4')===2026&&H.cellVal(inv,'U4')===9&&H.cellVal(inv,'V4')===15;
     })(),'Date breakdown is correct.','Use YEAR, MONTH, and DAY on the Event Date (column K) and place results in columns T, U, V.');
-    check(17,5,'Icon set on reorder level',inv.includes('<conditionalFormatting')&&(inv.includes('iconSet')||inv.includes('cfRule')),'Icon set applied.','Flag items below reorder level with an icon set.');
+    check(17,5,'Icon set on reorder level',/<conditionalFormatting sqref="D4[^"]*">[\s\S]*?<iconSet/.test(inv)||/<x14:conditionalFormatting[\s\S]*?<x14:iconSet[\s\S]*?<xm:sqref>D4/.test(inv),'Icon set applied to Qty.','Select D4:D11 → Conditional Formatting → Icon Sets → choose a style.');
     check(18,4,'Name range "PriceList"',/<definedName[^>]*\bname="PriceList"/.test(H.wbxml),'Named range defined.','Define a named range called PriceList.');
     check(19,4,'Create Pie chart',H.charts.length>=1,'Chart created.','Create a Pie chart of spend by category.');
     check(20,4,'Apply a chart style',H.chartXml.includes('<c:style ')||(H.chartXml.includes('<mc:Choice')&&H.chartXml.toLowerCase().includes('style')),'Chart style applied.','Apply a chart style to the spend chart.');
     check(21,3,'Add chart alt text',/descr="[^"]{5,}"/.test(H.drawings),'Alt text added.','Add alternative text to the spend chart.');
-    check(22,4,'Add header and footer',/<oddHeader>[\s\S]*\S[\s\S]*<\/oddHeader>/.test(inv)||(inv.includes('Oasis')&&inv.includes('<oddHeader')),'Header/footer added.','Add a header with the company name and a footer page number.');
+    check(22,4,'Add a header with the company name and a footer with page number',/<oddHeader>[^<]*\S[^<]*<\/oddHeader>/.test(inv)&&/<oddFooter>[^<]*&amp;P[^<]*<\/oddFooter>/.test(inv),'Header and footer added.','Page Layout → Page Setup dialog → Header/Footer: header Oasis Events, footer with the page number.');
     check(23,3,'Merge & center title banner',inv.includes('<mergeCell ref="A1:'),'Banner merged.','Merge and center the title banner starting at A1 across the data columns.');
     check(24,3,'Freeze header row',inv.includes('state="frozen"'),'Panes frozen.','Freeze the inventory header row.');
     check(25,3,'Sort by category then item name',(inv.includes('<sortState')||H.tables.some(t=>t.includes('<sortState')))&&((inv.match(/<sortCondition/g)||[]).length>=2||H.tables.some(t=>(t.match(/<sortCondition/g)||[]).length>=2)),'Multi-sort applied.','Sort inventory by category then item name: Data → Sort → Add Level.');
@@ -2638,12 +2707,12 @@ app.post('/api/grade/project6', requireStudent, upload.single('file'), async (re
     const p6ShapeStart = docXml.indexOf('PullQuoteShape');
     const p6ShapeEnd = p6ShapeStart >= 0 ? docXml.indexOf('</wps:wsp>', p6ShapeStart) : -1;
     const p6ShapeXml = (p6ShapeStart >= 0 && p6ShapeEnd >= 0) ? docXml.slice(p6ShapeStart, p6ShapeEnd + 10) : '';
-    check(8,7,"Format the pull-quote callout shape's fill and outline",p6ShapeXml.includes('a:solidFill') && !p6ShapeXml.includes('a:noFill'),'✓ Shape formatting found.','✗ Shape still has no fill, or shape not found. Fix: select the callout shape → Shape Format → Shape Fill / Shape Outline.');
+    check(8,7,"Format the pull-quote callout shape's fill and outline",/<wps:spPr>[\s\S]*?<a:solidFill>/.test(p6ShapeXml.replace(/<a:ln[\s\S]*?<\/a:ln>/g,'')) && /<a:ln\b[^>]*>[\s\S]*?<a:solidFill>[\s\S]*?<\/a:ln>/.test(p6ShapeXml),'✓ Shape formatting found.','✗ Shape still needs both a fill color and an outline color, or shape not found. Fix: select the callout shape → Shape Format → Shape Fill / Shape Outline.');
     const p6TxbxMatch = /<wps:txbx><w:txbxContent>([\s\S]*?)<\/w:txbxContent><\/wps:txbx>/.exec(p6ShapeXml);
     const p6TxbxText = p6TxbxMatch ? p6TxbxMatch[1].replace(/<[^>]+>/g, '').trim() : '';
     check(9,7,'Add the pull-quote text inside the callout text box',p6TxbxText.length > 0,'✓ Text box contains text.','✗ Text box is still empty, or shape not found. Fix: click inside the callout shape and type the pull-quote text.');
     // 10. delete-comment — known comment id=1 (Copyeditor) is gone
-    check(10,7,"Delete the copyeditor's outdated (already-addressed) comment",!commentsXml.includes('<w:comment w:id="1"'),'✓ Outdated comment removed.','✗ The copyeditor\'s comment is still present. Fix: right-click the comment → Delete Comment.');
+    check(10,7,"Delete the copyeditor's outdated (already-addressed) comment",!/Already confirmed this stat/.test(commentsXml),'✓ Outdated comment removed.','✗ The copyeditor\'s comment is still present. Fix: right-click the comment → Delete Comment.');
     // 11. resolve-comment — the starter's placeholder paraId "R2HEAD01" is
     // not valid hex and does not survive a real Word save (Word regenerates
     // w14:paraId on edit). Look up the headline comment's CURRENT paraId via
