@@ -655,6 +655,7 @@ app.post('/api/grade/var1', requireStudent, upload.single('file'), async (req, r
     let hXml=''; for(const _h of ['word/header1.xml','word/header2.xml','word/header3.xml']) hXml+=getXml(_h);
     let fXml=''; for(const _f of ['word/footer1.xml','word/footer2.xml','word/footer3.xml']) fXml+=getXml(_f);
     const cmmXml=getXml('word/comments.xml'),fnXml=getXml('word/footnotes.xml');
+    const cmxXml=getXml('word/commentsExtended.xml'), setXml=getXml('word/settings.xml');
     const numXml=getXml('word/numbering.xml');
     const allXml=docXml+stylesXml+coreXml+hXml+fXml+cmmXml+fnXml+numXml;
     try { fs.unlinkSync(req.file.path); } catch(e) {}
@@ -676,7 +677,7 @@ app.post('/api/grade/var1', requireStudent, upload.single('file'), async (req, r
     const hHasTitle=/Social Media|Las Vegas|Tourism|SOC/.test(hXml)||hXml.length>100;
     const hHasPage=hXml.includes('PAGE')||hXml.includes('fldChar');
     check(4,4,'Insert running head: title left, page number right',hHasTitle&&hHasPage,'✓ Running head found.',`✗ Title:${hHasTitle} Page#:${hHasPage}. Fix: Insert → Header → title left, page # right.`);
-    check(5,2,'Insert page numbers top-right in header',hHasPage,'✓ Page numbers in header.','✗ Fix: Insert → Page Number → Top of Page → Plain Number 3.');
+    check(5,2,'Hide the running head on the first page (Different First Page)',docXml.includes('<w:titlePg/>')||/<w:titlePg w:val="(1|true|on)"/.test(docXml),'✓ Different First Page is on.','✗ Different First Page is not on. Fix: Double-click the header → Header & Footer tab → Options → check Different First Page.');
     check(6,3,'Set document properties: Title, Author, Subject',/<dc:title>[^<]+<\/dc:title>/.test(coreXml)&&/<dc:creator>[^<]+<\/dc:creator>/.test(coreXml),'✓ Properties set.','✗ Fix: File → Info → Properties.');
     const sm=(docXml.match(/\bSM\b/g)||[]).length;
     check(7,3,'Find & Replace: "SM" → "social media"',sm===0,'✓ No SM abbreviations.',`✗ Found ${sm} SM instance(s). Fix: Ctrl+H → Find: SM → Replace: social media.`);
@@ -687,11 +688,16 @@ app.post('/api/grade/var1', requireStudent, upload.single('file'), async (req, r
     check(10,4,'Apply Heading 2 to all subsections: Prior Research, Research Design, Survey Findings, Research Questions, Key Findings, Second Set of Research Questions',h2c>=6,`✓ Heading 2 on ${h2c}.`,`✗ Only ${h2c} Heading 2 — need 6. Fix: Click each subsection → Home → Heading 2.`);
     check(11,3,'Set line spacing to double (2.0)',(()=>{const m=docXml.match(/w:line="(\d+)"/g);return m&&m.some(v=>parseInt(v.match(/\d+/)[0])>=460&&parseInt(v.match(/\d+/)[0])<=500);})(),'✓ Double spacing found.','✗ Fix: Select all body text → Home → Line Spacing → 2.0.');
     check(12,3,'Set first-line indent 0.5 inches',/w:firstLine="7[012]\d"/.test(docXml)||docXml.includes('w:firstLine="720"'),'✓ First-line indent found.','✗ Fix: Paragraph dialog → Indentation → First line: 0.5".');
-    check(13,4,'Apply Intense Quote character style',stylesXml.includes('Intense Quote')||docXml.includes('Intense'),'✓ Intense Quote style found.','✗ Fix: Select quotation → Home → Styles → Intense Quote.');
+    // Word lists "Intense Quote" in every styles.xml (latent styles), so check the document itself
+    check(13,4,'Apply the Intense Quote style to the thesis statement',/<w:pStyle w:val="IntenseQuote"\/>/.test(docXml),'✓ Intense Quote applied.','✗ Intense Quote is not applied to any paragraph. Fix: Click in the thesis paragraph → Home → Styles → Intense Quote.');
     check(14,2,'Insert page break before References',docXml.includes('w:type="page"'),'✓ Page break found.','✗ Fix: Click before References → Ctrl+Enter.');
     check(15,4,'Create 4-column survey data table',docXml.includes('<w:tbl>'),'✓ Table found.','✗ Fix: Insert → Table → 4 columns.');
-    const v1Tbl=(docXml.match(/<w:tbl>/g)||[]).length; check(16,3,'Merge header row cells',v1Tbl>=1&&docXml.includes('w:gridSpan'),'✓ Merged cells found.','✗ No merged cells. Fix: Create table first (T15), then select top row → Table Layout → Merge Cells.');
-    check(17,3,'Sort data table by response percentage (descending)',docXml.split('<w:tbl>').length>=2,'✓ Multiple tables found — sort verified visually.','✗ Fix: Click inside the survey table → Table Layout → Sort → Column 4 (Percentage) → Descending.');
+    const v1Tbl=(docXml.match(/<w:tbl>/g)||[]).length;
+    // T16: the survey table's Percentage values must run high to low (starter rows are shuffled)
+    const v1Pct=(()=>{for(const t of docXml.split(/<w:tbl>/).slice(1)){const tb=t.split('</w:tbl>')[0]; if(!/Percentage/.test(tb)) continue; const vals=[]; for(const r of tb.split(/<w:tr[ >]/).slice(1)){const tx=[...r.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' '); const m=tx.match(/(\d+)\s*%\s*$/); if(m) vals.push(+m[1]);} return vals;} return [];})();
+    const v1Sorted=v1Pct.length>=4&&v1Pct.every((v,k)=>k===0||v<=v1Pct[k-1]);
+    check(16,3,'Sort the survey table by percentage (descending)',v1Sorted,'✓ Survey table is sorted from highest to lowest percentage.',v1Pct.length<4?'✗ Survey table with a Percentage column not found. Fix: Convert the survey data to a table first (T15).':'✗ Percentages are not in descending order ('+v1Pct.join(', ')+'). Fix: Table Layout → Sort → Header row → Percentage → Descending.');
+    check(17,3,'Add a title row above the header row and merge its cells',v1Tbl>=1&&docXml.includes('w:gridSpan'),'✓ Merged title row found.','✗ No merged cells. Fix: Click the header row → Table Layout → Insert Above → select the new row → Merge Cells.');
     const v1N2A={}; for(const m of numXml.matchAll(/<w:num w:numId="(\d+)"[^>]*>([\s\S]*?)<\/w:num>/g)){const am=m[2].match(/<w:abstractNumId w:val="(\d+)"/); if(am) v1N2A[m[1]]=am[1];}
     const v1A2F={}; for(const m of numXml.matchAll(/<w:abstractNum w:abstractNumId="(\d+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g)){const l0=m[2].match(/<w:lvl w:ilvl="0"[^>]*>([\s\S]*?)<\/w:lvl>/); if(l0){const fm=l0[1].match(/<w:numFmt w:val="([^"]+)"/); if(fm) v1A2F[m[1]]=fm[1];}}
     const v1NRefs=[...docXml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map(m=>m[1]);
@@ -709,9 +715,14 @@ app.post('/api/grade/var1', requireStudent, upload.single('file'), async (req, r
     check(26,4,'Add text to shape for callout box',docXml.includes('wps:')||docXml.includes('w:txbxContent'),'✓ Shape with text found.','✗ Fix: Insert → Shapes → Callouts → draw → type statistic.');
     check(27,4,'Position callout shape in right margin',docXml.includes('wp:anchor')||docXml.includes('positionH'),'✓ Positioned object found.','✗ Fix: Picture Format → Position → right margin.');
     const v1Drw=(docXml.match(/<w:drawing>/g)||[]).length; const v1Dsc=(docXml.match(/descr="[^"]{3,}"/g)||[]).length; check(28,7,'Add alt text to all figures',v1Drw>0&&v1Dsc>=v1Drw,'✓ Alt text on all '+v1Drw+' figure(s).','✗ Found '+v1Drw+' figure(s) but only '+v1Dsc+' with alt text. Fix: Right-click EACH image/shape → Edit Alt Text.');
-    const cc=(cmmXml.match(/<w:comment /g)||[]).length;
-    check(29,2,'Add comment asking professor for feedback',cc>=1,`✓ ${cc} comment(s) found.`,'✗ Fix: Select thesis → Review → New Comment.');
-    check(30,4,'Reply to comment from writing partner',cc>=2,`✓ Reply found (${cc} total).`,`✗ Only ${cc} comment. Fix: Click comment → Reply.`);
+    // Starter ships with one comment by "Writing Partner". T29 = the student's own comment; T30 = a threaded reply to it (commentsExtended paraIdParent).
+    const v1Cmts=[...cmmXml.matchAll(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g)].map(m=>{const au=(m[1].match(/w:author="([^"]*)"/)||[])[1]||''; const pids=[...m[2].matchAll(/w14:paraId="([0-9A-Fa-f]+)"/g)].map(x=>x[1].toUpperCase()); return {author:au,paraId:pids.length?pids[pids.length-1]:''};});
+    const v1Parent={}; for(const m of cmxXml.matchAll(/<w15:commentEx\b([^>]*)\/?>/g)){const pid=(m[1].match(/w15:paraId="([0-9A-Fa-f]+)"/)||[])[1]; const par=(m[1].match(/w15:paraIdParent="([0-9A-Fa-f]+)"/)||[])[1]; if(pid&&par) v1Parent[pid.toUpperCase()]=par.toUpperCase();}
+    const v1Mgr=v1Cmts.find(c=>c.author==='Writing Partner');
+    const v1Own=v1Cmts.filter(c=>c.author!=='Writing Partner'&&!v1Parent[c.paraId]).length;
+    const v1Reply=!!v1Mgr&&v1Cmts.some(c=>c!==v1Mgr&&c.paraId&&v1Parent[c.paraId]===v1Mgr.paraId);
+    check(29,2,'Add comment asking professor for feedback',v1Own>=1,'✓ Your comment was found.','✗ No new comment of your own found (the Writing Partner comment and replies do not count). Fix: Select the thesis → Review → New Comment.');
+    check(30,4,'Reply to the existing comment from the writing partner',v1Reply,'✓ Reply to the Writing Partner comment found.',v1Mgr?'✗ No reply to the Writing Partner comment found. Fix: In that comment, click Reply and type your response (a separate new comment does not count).':'✗ The Writing Partner comment is missing from your file. Fix: Download a fresh starter file and reply to that comment.');
     check(31,4,'Turn on Track Changes; revise methodology',docXml.includes('<w:ins ')||docXml.includes('<w:del '),'✓ Tracked changes found.','✗ Fix: Review → Track Changes → revise methodology.');
     const pct=Math.round(earned/total*100);
     const output={score:earned,total,pct,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
