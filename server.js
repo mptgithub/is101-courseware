@@ -1249,6 +1249,13 @@ app.post('/api/grade/excel-var2', requireStudent, upload.single('file'), async (
     const F = H.formulas(inv);
     const Fj = F.join(' ').toUpperCase();
     const fn = (...xs) => xs.some(x => Fj.includes(x.toUpperCase()));
+    const xv2Fmts={}; for(const m of H.styles.matchAll(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g)) xv2Fmts[m[1]]=m[2].replace(/&quot;/g,'"');
+    const xv2Fmt=(ref)=>{const m=inv.match(new RegExp('<c r="'+ref+'"[^>]*?\\ss="(\\d+)"')); if(!m) return ''; const x=H.XFS[+m[1]]||''; const id=(x.match(/numFmtId="(\d+)"/)||[])[1]||'0'; return xv2Fmts[id]!==undefined?xv2Fmts[id]:('builtin:'+id);};
+    const xv2IsCur=(f)=>/\$/.test(f)||/^builtin:(5|6|7|8|44)$/.test(f);
+    const xv2Rows=[4,5,6,7,8,9,10,11];
+    const xv2Cur=xv2Rows.filter(r=>xv2IsCur(xv2Fmt('E'+r))).length>=6&&xv2Rows.filter(r=>xv2IsCur(xv2Fmt('F'+r))).length>=6;
+    // the inventory table must start at A3, reach at least column F (Line Total) and row 11
+    const xv2Cover=H.tables.some(t=>{const m=t.match(/<table\b[^>]*\sref="A3:([A-Z]+)(\d+)"/); return !!m && m[1]>='F' && m[1].length===1 && +m[2]>=11;});
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
 
@@ -1258,9 +1265,9 @@ app.post('/api/grade/excel-var2', requireStudent, upload.single('file'), async (
       var vals=new Set(); for(var r=4;r<=11;r++){var v=H.cellVal(inv,'A'+r);if(v)vals.add(v);}
       return vals.has(1)&&vals.has(2)&&vals.has(3)&&vals.has(4)&&vals.has(5)&&vals.size>=5;
     })(),'SEQUENCE generates correct IDs.','Use SEQUENCE in cell A4 to generate 8 sequential IDs (1-8).');
-    check(4,4,'Currency on Unit Cost and Line Total',(()=>{for(const i of H.usedStyles(inv)){if(i<H.XFS.length){const m=H.XFS[i].match(/numFmtId="(\d+)"/);if(m&&m[1]!=='0'&&m[1]!=='164')return true;}}return /formatCode="[^"]*\$[^"]*"/.test(H.styles);})(),'Currency applied.','Format Unit Cost and Line Total as Currency.');
+    check(4,4,'Currency on Unit Cost and Line Total',xv2Cur,'Currency applied to Unit Cost and Line Total.','Format E4:E11 and F4:F11 as Currency (Home → Number → Currency).');
     check(5,3,'Convert inventory to Table',H.tables.length>=1,'Table created.','Convert the inventory list to an Excel Table (Ctrl+T, Insert → Table, or Home → Format as Table).');
-    check(6,4,'Add Line Total column to table',H.tables.some(t=>/ref="A3:[A-Z]+1[012]"/.test(t)),'Column added.','Add a Line Total column to the inventory table.');
+    check(6,4,'Confirm the table covers every item and the Line Total column',xv2Cover,'Table covers A3 through Line Total and all 8 items.','Make sure the table range starts at A3 and covers columns A–I and rows 4–11 (Table Design → Resize Table → A3:I11).');
     check(7,4,'Add Total Row summing Line Total',(function(){
       return H.tables.some(function(t){
         if(!(t.includes('totalsRowShown="1"')||t.includes('totalsRowCount="1"'))) return false;
@@ -1295,12 +1302,12 @@ app.post('/api/grade/excel-var2', requireStudent, upload.single('file'), async (
       for(var r=4;r<=11;r++){if(H.cellVal(inv,'T'+r)===2026&&H.cellVal(inv,'U'+r)===9&&H.cellVal(inv,'V'+r)===15)return true;}
       return H.cellVal(inv,'T4')===2026&&H.cellVal(inv,'U4')===9&&H.cellVal(inv,'V4')===15;
     })(),'Date breakdown is correct.','Use YEAR, MONTH, and DAY on the Event Date (column K) and place results in columns T, U, V.');
-    check(17,5,'Icon set on reorder level',inv.includes('<conditionalFormatting')&&(inv.includes('iconSet')||inv.includes('cfRule')),'Icon set applied.','Flag items below reorder level with an icon set.');
+    check(17,5,'Icon set on reorder level',/<conditionalFormatting sqref="D4[^"]*">[\s\S]*?<iconSet/.test(inv)||/<x14:conditionalFormatting[\s\S]*?<x14:iconSet[\s\S]*?<xm:sqref>D4/.test(inv),'Icon set applied to Qty.','Select D4:D11 → Conditional Formatting → Icon Sets → choose a style.');
     check(18,4,'Name range "PriceList"',/<definedName[^>]*\bname="PriceList"/.test(H.wbxml),'Named range defined.','Define a named range called PriceList.');
     check(19,4,'Create Pie chart',H.charts.length>=1,'Chart created.','Create a Pie chart of spend by category.');
     check(20,4,'Apply a chart style',H.chartXml.includes('<c:style ')||(H.chartXml.includes('<mc:Choice')&&H.chartXml.toLowerCase().includes('style')),'Chart style applied.','Apply a chart style to the spend chart.');
     check(21,3,'Add chart alt text',/descr="[^"]{5,}"/.test(H.drawings),'Alt text added.','Add alternative text to the spend chart.');
-    check(22,4,'Add header and footer',/<oddHeader>[\s\S]*\S[\s\S]*<\/oddHeader>/.test(inv)||(inv.includes('Oasis')&&inv.includes('<oddHeader')),'Header/footer added.','Add a header with the company name and a footer page number.');
+    check(22,4,'Add a header with the company name and a footer with page number',/<oddHeader>[^<]*\S[^<]*<\/oddHeader>/.test(inv)&&/<oddFooter>[^<]*&amp;P[^<]*<\/oddFooter>/.test(inv),'Header and footer added.','Page Layout → Page Setup dialog → Header/Footer: header Oasis Events, footer with the page number.');
     check(23,3,'Merge & center title banner',inv.includes('<mergeCell ref="A1:'),'Banner merged.','Merge and center the title banner starting at A1 across the data columns.');
     check(24,3,'Freeze header row',inv.includes('state="frozen"'),'Panes frozen.','Freeze the inventory header row.');
     check(25,3,'Sort by category then item name',(inv.includes('<sortState')||H.tables.some(t=>t.includes('<sortState')))&&((inv.match(/<sortCondition/g)||[]).length>=2||H.tables.some(t=>(t.match(/<sortCondition/g)||[]).length>=2)),'Multi-sort applied.','Sort inventory by category then item name: Data → Sort → Add Level.');
