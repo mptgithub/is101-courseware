@@ -557,6 +557,7 @@ app.post('/api/grade/core2', requireStudent, upload.single('file'), async (req, 
     let hXml=''; for(const _h of ['word/header1.xml','word/header2.xml','word/header3.xml']) hXml+=getXml(_h);
     let fXml=''; for(const _f of ['word/footer1.xml','word/footer2.xml','word/footer3.xml']) fXml+=getXml(_f);
     const cmmXml = getXml('word/comments.xml');
+    const cmxXml = getXml('word/commentsExtended.xml');
     const enXml = getXml('word/endnotes.xml');
     const numXml = getXml('word/numbering.xml');
     const allXml = docXml+stylesXml+coreXml+hXml+fXml+cmmXml+enXml+numXml;
@@ -581,12 +582,14 @@ app.post('/api/grade/core2', requireStudent, upload.single('file'), async (req, 
     const c2StyleOk=c2H1C.length>0&&c2H1C!=='2E74B5'&&c2H1C!=='2F5496'&&c2H1C!=='1F4D78'&&c2H1C!=='365F91'&&c2H1C!=='17375E';
     check(3,2,'Apply the "Shaded" style set',c2StyleOk,'✓ Style set applied (H1 color changed from default).','✗ Style set not detected. Fix: Design → Style Sets → Shaded.');
     check(4,4,'Insert header: "Nevada Valley Healthcare — Employee Training Manual"',(()=>{const _ht=[...hXml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' ').replace(/\s+/g,' '); return (_ht.includes('Nevada Valley')||hXml.includes('NVH'))&&(_ht.includes('Training')||_ht.includes('Manual'));})(),'✓ Header content found.','✗ Header incomplete. Fix: Insert → Header → type full title.');
-    check(5,3,'Insert footer with department name',fXml.length>50,'✓ Footer content found.','✗ Footer empty. Fix: Insert → Footer → Edit Footer → type the department name.');
+    const c2FtTxt=[...fXml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' ');
+    check(5,3,'Insert footer reading "Human Resources Department"',/Human Resources/i.test(c2FtTxt),'✓ Department name found in the footer.','✗ "Human Resources Department" not found in the footer. Fix: Insert → Footer → Edit Footer → type Human Resources Department.');
     check(6,2,'Insert page numbers in the footer',fXml.includes('PAGE')||fXml.includes('fldChar'),'✓ Page numbers in footer.','✗ No page numbers detected. Fix: Insert → Header & Footer → Footer → Edit Footer → Insert → Page Number → Current Position.');
     check(7,3,'Add a "CONFIDENTIAL" watermark',hXml.toUpperCase().includes('CONFIDENTIAL')&&(hXml.includes('v:shape')||hXml.includes('v:textpath')||hXml.includes('mc:AlternateContent')),'✓ Watermark detected.','✗ Fix: Design → Watermark → type CONFIDENTIAL.');
     check(8,3,'Set document properties: Title, Author, Subject, Keywords',/<dc:title>[^<]+<\/dc:title>/.test(coreXml)&&/<dc:creator>[^<]+<\/dc:creator>/.test(coreXml),'✓ Properties set.','✗ Fix: File → Info → Properties panel.');
     check(9,2,'Add custom document property: Department = Human Resources',/name="Department"/.test(cstmXml)&&cstmXml.includes('Human Resources'),'✓ Custom property found.','✗ Fix: File → Info → Properties → Advanced Properties → Custom tab → Name: Department, Value: Human Resources → Add.');
-    const nvh=(docXml.match(/(?<![A-Z])NVH(?![A-Z])/g)||[]).length;
+    const c2BodyText=[...docXml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' '); // visible text only, so alt text like "NVH logo" is not counted
+    const nvh=(c2BodyText.match(/(?<![A-Z])NVH(?![A-Z])/g)||[]).length;
     check(10,2,'Find & Replace: "NVH" → "Nevada Valley Healthcare"',nvh===0,'✓ No NVH abbreviations.',`✗ Found ${nvh} NVH instance(s). Fix: Ctrl+H → Find NVH → Replace Nevada Valley Healthcare.`);
     check(11,2,'Apply Title style',docXml.includes('styleId="Title"')||docXml.includes('w:val="Title"'),'✓ Title style applied.','✗ Fix: Click title → Home → Styles → Title.');
     const h1c=(docXml.match(/(?:styleId|w:val)="Heading ?1"/g)||[]).length;
@@ -612,12 +615,18 @@ app.post('/api/grade/core2', requireStudent, upload.single('file'), async (req, 
     check(26,4,'Insert endnotes citing regulatory sources',/<w:endnote w:id="[1-9]/.test(enXml)&&docXml.includes('w:endnoteReference'),'✓ Endnote(s) found.','✗ Fix: References → Insert Endnote → type regulatory citation.');
     check(27,4,'Insert NVH logo on cover page',docXml.includes('w:drawing')||docXml.includes('a:blip'),'✓ Image found.','✗ Fix: Insert → Pictures → select NVH logo.');
     check(28,2,'Set text wrapping to Square for logo',(docXml.includes('w:drawing')||docXml.includes('a:blip'))&&(['wrapThrough','wrapSquare','wrapTight','wrapTopAndBottom'].some(w=>docXml.includes(w))||docXml.includes('wp:anchor')),'✓ Text wrapping set.','✗ Fix: Insert logo first (T27), then Picture Format → Wrap Text → Square.');
-    check(29,3,'Insert icon representing each department',docXml.includes('w:drawing'),'✓ Graphic element(s) found.','✗ Fix: Insert → Icons → search type → Insert.');
+    const c2Svg=(docXml.match(/svgBlip/g)||[]).length, c2DrwAll=(docXml.match(/<w:drawing>/g)||[]).length;
+    check(29,3,'Insert an icon beside the HR Department and IT Help Desk entries',c2Svg>=2||c2DrwAll>=3,'✓ Icons found.','✗ Fewer than 2 icons found. Fix: Insert → Icons → pick a symbol → Insert, once beside HR Department and once beside IT Help Desk.');
     const c2Drw=(docXml.match(/<w:drawing>/g)||[]).length; const c2Dsc=(docXml.match(/descr="[^"]{3,}"/g)||[]).length; check(30,7,'Add alt text to every image and icon',c2Drw>0&&c2Dsc>=c2Drw,'✓ Alt text on all '+c2Drw+' graphic(s).','✗ Found '+c2Drw+' graphic(s) but only '+c2Dsc+' with alt text. Fix: Right-click EACH image/icon → Edit Alt Text.');
-    const cc=(cmmXml.match(/<w:comment /g)||[]).length;
-    check(31,2,'Add comment on benefits table',cc>=1,`✓ ${cc} comment(s) found.`,'✗ Fix: Select cell → Review → New Comment.');
-    check(32,2,'Reply to comment from department manager',cc>=2,`✓ Reply found (${cc} total).`,`✗ Only ${cc} comment. Fix: Click comment → Reply.`);
-    check(33,4,'Add a comment confirming the benefits figure has been verified',(cmmXml.match(/<w:comment /g)||[]).length>=3,'✓ Confirmation comment found.','✗ Fix: Select the benefits figure → Review → New Comment → confirm it has been verified.');
+    // Starter ships with one comment by "Department Manager". T31/T33 = the student's own top-level comments; T32 = a threaded reply to the manager (commentsExtended paraIdParent).
+    const c2Cmts=[...cmmXml.matchAll(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g)].map(m=>{const au=(m[1].match(/w:author="([^"]*)"/)||[])[1]||''; const pids=[...m[2].matchAll(/w14:paraId="([0-9A-Fa-f]+)"/g)].map(x=>x[1].toUpperCase()); const tx=[...m[2].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(x=>x[1]).join(' '); return {author:au,paraId:pids.length?pids[pids.length-1]:'',text:tx};});
+    const c2Parent={}; for(const m of cmxXml.matchAll(/<w15:commentEx\b([^>]*)\/?>/g)){const pid=(m[1].match(/w15:paraId="([0-9A-Fa-f]+)"/)||[])[1]; const par=(m[1].match(/w15:paraIdParent="([0-9A-Fa-f]+)"/)||[])[1]; if(pid&&par) c2Parent[pid.toUpperCase()]=par.toUpperCase();}
+    const c2Mgr=c2Cmts.find(c=>c.author==='Department Manager');
+    const c2Own=c2Cmts.filter(c=>c.author!=='Department Manager'&&!c2Parent[c.paraId]);
+    const c2Reply=!!c2Mgr&&c2Cmts.some(c=>c!==c2Mgr&&c.paraId&&c2Parent[c.paraId]===c2Mgr.paraId);
+    check(31,2,'Add comment on benefits table',c2Own.length>=1,'✓ Your comment was found.','✗ No new comment of your own found (the Department Manager comment and replies do not count). Fix: Select a cell in the benefits table → Review → New Comment.');
+    check(32,2,'Reply to the comment from the Department Manager',c2Reply,'✓ Reply to the Department Manager comment found.',c2Mgr?'✗ No reply to the Department Manager comment found. Fix: In that comment, click Reply and type your response (a separate new comment does not count).':'✗ The Department Manager comment is missing from your file. Fix: Download a fresh starter file and reply to that comment.');
+    check(33,4,'Add a comment confirming the 401(k) "5% employer match" has been verified',c2Own.some(c=>/verif/i.test(c.text)),'✓ Verification comment found.','✗ No comment of yours says the figure was verified. Fix: Select "5% employer match" → Review → New Comment → state that it has been verified.');
     check(34,5,'Turn on Track Changes; revise PTO policy',docXml.includes('<w:ins ')||docXml.includes('<w:del '),'✓ Tracked changes found.','✗ Fix: Review → Track Changes → make edits.');
     const pct=Math.round(earned/total*100);
     const output={score:earned,total,pct,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
