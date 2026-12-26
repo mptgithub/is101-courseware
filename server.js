@@ -2685,12 +2685,12 @@ app.post('/api/grade/project6', requireStudent, upload.single('file'), async (re
     const p6ShapeStart = docXml.indexOf('PullQuoteShape');
     const p6ShapeEnd = p6ShapeStart >= 0 ? docXml.indexOf('</wps:wsp>', p6ShapeStart) : -1;
     const p6ShapeXml = (p6ShapeStart >= 0 && p6ShapeEnd >= 0) ? docXml.slice(p6ShapeStart, p6ShapeEnd + 10) : '';
-    check(8,7,"Format the pull-quote callout shape's fill and outline",p6ShapeXml.includes('a:solidFill') && !p6ShapeXml.includes('a:noFill'),'✓ Shape formatting found.','✗ Shape still has no fill, or shape not found. Fix: select the callout shape → Shape Format → Shape Fill / Shape Outline.');
+    check(8,7,"Format the pull-quote callout shape's fill and outline",/<wps:spPr>[\s\S]*?<a:solidFill>/.test(p6ShapeXml.replace(/<a:ln[\s\S]*?<\/a:ln>/g,'')) && /<a:ln\b[^>]*>[\s\S]*?<a:solidFill>[\s\S]*?<\/a:ln>/.test(p6ShapeXml),'✓ Shape formatting found.','✗ Shape still needs both a fill color and an outline color, or shape not found. Fix: select the callout shape → Shape Format → Shape Fill / Shape Outline.');
     const p6TxbxMatch = /<wps:txbx><w:txbxContent>([\s\S]*?)<\/w:txbxContent><\/wps:txbx>/.exec(p6ShapeXml);
     const p6TxbxText = p6TxbxMatch ? p6TxbxMatch[1].replace(/<[^>]+>/g, '').trim() : '';
     check(9,7,'Add the pull-quote text inside the callout text box',p6TxbxText.length > 0,'✓ Text box contains text.','✗ Text box is still empty, or shape not found. Fix: click inside the callout shape and type the pull-quote text.');
     // 10. delete-comment — known comment id=1 (Copyeditor) is gone
-    check(10,7,"Delete the copyeditor's outdated (already-addressed) comment",!commentsXml.includes('<w:comment w:id="1"'),'✓ Outdated comment removed.','✗ The copyeditor\'s comment is still present. Fix: right-click the comment → Delete Comment.');
+    check(10,7,"Delete the copyeditor's outdated (already-addressed) comment",!/Already confirmed this stat/.test(commentsXml),'✓ Outdated comment removed.','✗ The copyeditor\'s comment is still present. Fix: right-click the comment → Delete Comment.');
     // 11. resolve-comment — the starter's placeholder paraId "R2HEAD01" is
     // not valid hex and does not survive a real Word save (Word regenerates
     // w14:paraId on edit). Look up the headline comment's CURRENT paraId via
