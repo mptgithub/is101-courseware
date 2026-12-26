@@ -751,6 +751,7 @@ app.post('/api/grade/var2', requireStudent, upload.single('file'), async (req, r
     let hXml=''; for(const _h of ['word/header1.xml','word/header2.xml','word/header3.xml']) hXml+=getXml(_h);
     let fXml=''; for(const _f of ['word/footer1.xml','word/footer2.xml','word/footer3.xml']) fXml+=getXml(_f);
     const cmmXml=getXml('word/comments.xml'),fnXml=getXml('word/footnotes.xml');
+    const cmxXml=getXml('word/commentsExtended.xml');
     const numXml=getXml('word/numbering.xml');
     const allXml=docXml+stylesXml+coreXml+hXml+fXml+cmmXml+fnXml+numXml;
     try { fs.unlinkSync(req.file.path); } catch(e) {}
@@ -770,8 +771,9 @@ app.post('/api/grade/var2', requireStudent, upload.single('file'), async (req, r
     const v2H1C=(v2H1M&&v2H1M[1]||'').toUpperCase();
     check(3,2,'Apply the "Lines (Stylish)" style set',v2H1C.length>0&&!v2DefaultH1.includes(v2H1C),'✓ Style set applied (H1 color changed from default).','✗ Style set not detected. Fix: Design → Style Sets → Lines (Stylish).');
     check(4,4,'Insert header with Oasis Events and proposal number',hXml.toLowerCase().includes('oasis')||hXml.includes('Proposal')||hXml.length>80,'✓ Header content found.','✗ Fix: Insert → Header → add Oasis Events and proposal number.');
-    check(5,3,'Insert footer: Oasis Events · Confidential · Page X of Y',fXml.toLowerCase().includes('oasis')||fXml.toLowerCase().includes('confidential')||fXml.length>50,'✓ Footer content found.','✗ Fix: Insert → Footer → type footer text.');
-    check(6,2,'Insert page numbers in footer',fXml.includes('PAGE')||fXml.includes('fldChar'),'✓ Page numbers in footer.','✗ Fix: Insert → Page Number → Bottom of Page.');
+    const v2FtTxt=[...fXml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' ');
+    check(5,3,'Insert footer: Oasis Events · Confidential',/oasis/i.test(v2FtTxt)&&/confidential/i.test(v2FtTxt),'✓ Footer text found.','✗ The footer must read "Oasis Events · Confidential". Fix: Insert → Footer → Edit Footer → type Oasis Events · Confidential.');
+    check(6,2,'Add "Page X of Y" to the footer',/PAGE\b/.test(fXml.replace(/NUMPAGES/g,''))&&/NUMPAGES/.test(fXml),'✓ Page X of Y found in the footer.','✗ The footer needs both the page number and the total page count. Fix: Insert → Page Number → Current Position → Page X of Y.');
     check(7,3,'Add a light "PROPOSAL" watermark',hXml.toUpperCase().includes('PROPOSAL')&&(hXml.includes('v:shape')||hXml.includes('v:textpath')||hXml.includes('mc:AlternateContent')),'✓ Watermark detected.','✗ Fix: Design → Watermark → type PROPOSAL.');
     check(8,3,'Set document properties: Title and Company',/<dc:title>[^<]+<\/dc:title>/.test(coreXml)&&/<dc:creator>[^<]+<\/dc:creator>/.test(coreXml),'✓ Properties set.','✗ Fix: File → Info → Properties.');
     const tbd=(docXml.match(/\bTBD\b/g)||[]).length;
@@ -782,16 +784,24 @@ app.post('/api/grade/var2', requireStudent, upload.single('file'), async (req, r
     const h2c=(docXml.match(/(?:styleId|w:val)="Heading ?2"/g)||[]).length;
     check(12,4,'Apply Heading 2 to all subsections: Proposal Overview, Date and Venue',h2c>=2,`✓ Heading 2 on ${h2c}.`,`✗ Only ${h2c} Heading 2 — need 2. Fix: Click Proposal Overview and Date and Venue → Home → Heading 2.`);
     check(13,2,'Set body text line spacing to 1.5',(()=>{const m=docXml.match(/w:line="(\d+)"/g);return m&&m.some(v=>parseInt(v.match(/\d+/)[0])>=330&&parseInt(v.match(/\d+/)[0])<=360);})(),'✓ 1.5 line spacing found.','✗ Fix: Select body text → Home → Line Spacing → 1.5.');
-    check(14,3,'Apply text effects (shadow, glow, or reflection) to proposal title',docXml.includes('w:effect')||docXml.includes('w:shadow')||docXml.includes('a:outerShdw')||docXml.includes('a:glow')||docXml.includes('a:reflection'),'✓ Text effect found.','✗ Fix: Select title → Home → Font dialog → Text Effects → Shadow (or Glow/Reflection).');
+    // Word's Font → Text Effects writes w14:shadow / w14:glow / w14:reflection / w14:textOutline inside the run properties (same rule as the Word practice grader)
+    const v2Rpr=[...docXml.matchAll(/<w:rPr>([\s\S]*?)<\/w:rPr>/g)].map(m=>m[1]);
+    const v2TextFx=v2Rpr.some(r=>r.includes('w14:shadow')||r.includes('w14:glow')||r.includes('w14:reflection')||r.includes('w14:textOutline')||r.includes('<w:shadow/>')||r.includes('<w:shadow '));
+    check(14,3,'Apply text effects (shadow, glow, or reflection) to proposal title',v2TextFx,'✓ Text effect found.','✗ Fix: Select title → Home → Font group → Text Effects → Shadow, Glow, or Reflection.');
     check(15,4,'Insert section break before Budget; change to Landscape',(docXml.match(/<w:sectPr[ >]/g)||[]).length>=2 && docXml.includes('w:orient="landscape"'),'✓ Section break with Landscape section found.','✗ No Landscape section break. Fix: Layout → Breaks → Next Page before Budget, then set that section to Layout → Orientation → Landscape.');
     check(16,4,'Create 5-column budget table',docXml.includes('<w:tbl>'),'✓ Table found.','✗ Fix: Insert → Table → 5 columns.');
-    const vv2Tbl=(docXml.match(/<w:tbl>/g)||[]).length; check(17,3,'Merge header row cells for "Budget Summary"',vv2Tbl>=1&&docXml.includes('w:gridSpan'),'✓ Merged cells found.','✗ No merged cells. Fix: Create the budget table first, then select the top row → Table Layout → Merge Cells.');
-    check(18,3,'Sort vendor table by cost (ascending)',docXml.split('<w:tbl>').length>=2,'✓ Multiple tables found — sort verified visually.','✗ Fix: Click inside the vendor table → Table Layout → Sort → Cost column → Ascending.');
+    const vv2Tbl=(docXml.match(/<w:tbl>/g)||[]).length; check(17,3,'Add a title row above the budget table header and merge its cells',vv2Tbl>=1&&docXml.includes('w:gridSpan'),'✓ Merged cells found.','✗ No merged cells. Fix: Create the budget table first, then select the top row → Table Layout → Merge Cells.');
+    const v2Cost=(()=>{for(const t of docXml.split(/<w:tbl>/).slice(1)){const tb=t.split('</w:tbl>')[0]; if(!/Contact/.test(tb)) continue; const vals=[]; for(const r of tb.split(/<w:tr[ >]/).slice(1)){const tx=[...r.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m=>m[1]).join(' '); const m=tx.match(/\$\s*([\d,]+)/); if(m) vals.push(+m[1].replace(/,/g,''));} return vals;} return [];})();
+    const v2Sorted=v2Cost.length>=4&&v2Cost.every((v,k)=>k===0||v>=v2Cost[k-1]);
+    check(18,3,'Sort vendor table by cost (ascending)',v2Sorted,'✓ Vendor table is sorted from lowest to highest cost.',v2Cost.length<4?'✗ Vendor table with a Cost column not found. Fix: Convert the vendor list to a table first.':'✗ Costs are not in ascending order ('+v2Cost.map(v=>'$'+v.toLocaleString()).join(', ')+'). Fix: Table Layout → Sort → Cost → Ascending.');
     const v2N2A={}; for(const m of numXml.matchAll(/<w:num w:numId="(\d+)"[^>]*>([\s\S]*?)<\/w:num>/g)){const am=m[2].match(/<w:abstractNumId w:val="(\d+)"/); if(am) v2N2A[m[1]]=am[1];}
     const v2A2F={}; for(const m of numXml.matchAll(/<w:abstractNum w:abstractNumId="(\d+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g)){const l0=m[2].match(/<w:lvl w:ilvl="0"[^>]*>([\s\S]*?)<\/w:lvl>/); if(l0){const fm=l0[1].match(/<w:numFmt w:val="([^"]+)"/); if(fm) v2A2F[m[1]]=fm[1];}}
     const v2NRefs=[...docXml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map(m=>m[1]);
     const v2NumCount=v2NRefs.filter(id=>v2A2F[v2N2A[id]]==='decimal').length; const v2BulCount=v2NRefs.filter(id=>v2A2F[v2N2A[id]]==='bullet').length;
-    const v2DefaultBulletChars=['●','○','■']; const v2LvlTexts=[...numXml.matchAll(/<w:lvlText w:val="([^"]*)"/g)].map(m=>m[1]); const v2HasCustomBulletChar=v2LvlTexts.some(t=>t.length>0&&!v2DefaultBulletChars.includes(t));
+    // Word's own default bullets (Symbol \uF0B7, Courier "o", Wingdings \uF0A7) and numbered-list text like "%1." do not count as a custom bullet
+    const v2DefaultBulletChars=['\uF0B7','o','\uF0A7','\uF0D8','\uF076','•','●','○','■','▪','-','–'];
+    const v2BulletLvlTexts=[...numXml.matchAll(/<w:lvl\b[\s\S]*?<\/w:lvl>/g)].map(m=>m[0]).filter(l=>/<w:numFmt w:val="bullet"/.test(l)).map(l=>(l.match(/<w:lvlText w:val="([^"]*)"/)||[])[1]||'');
+    const v2HasCustomBulletChar=v2BulletLvlTexts.some(t=>t.length>0&&!v2DefaultBulletChars.includes(t));
     check(19,2,'Create numbered timeline of event activities',v2NumCount>=3,`✓ List items (${v2NumCount}).`,'✗ Fix: Select timeline → Home → Numbering.');
     check(20,2,'Create bulleted list of services',v2BulCount>=1,'✓ Bulleted list found.','✗ Fix: Select services → Home → Bullets.');
     check(21,3,'Change bullet format for premium services to custom symbol',v2BulCount>=1&&v2HasCustomBulletChar,'✓ Custom bullet format detected.','✗ Fix: Home → Bullets dropdown → Define New Bullet → Symbol → choose a custom symbol.');
@@ -803,10 +813,15 @@ app.post('/api/grade/var2', requireStudent, upload.single('file'), async (req, r
     const v2HasImg=docXml.includes('w:drawing')||docXml.includes('a:blip'); check(26,2,'Set text wrapping to Square',v2HasImg&&['wrapThrough','wrapSquare','wrapTight','wrapTopAndBottom'].some(w=>docXml.includes(w)),'✓ Wrapping set.','✗ Fix: Insert the floor plan image first, then Picture Format → Wrap Text → Square.');
     check(27,4,'Insert text box with Oasis Events tagline',docXml.includes('w:txbxContent')||docXml.includes('wps:txbx'),'✓ Text box found.','✗ Fix: Insert → Text Box → Draw Text Box → type tagline.');
     const vv2Drw=(docXml.match(/<w:drawing>/g)||[]).length; const vv2Dsc=(docXml.match(/descr="[^"]{3,}"/g)||[]).length; check(28,8,'Add alt text to all graphics',vv2Drw>0&&vv2Dsc>=vv2Drw,'✓ Alt text on all '+vv2Drw+' graphic(s).','✗ Found '+vv2Drw+' graphic(s) but only '+vv2Dsc+' with alt text. Fix: Right-click EACH image/shape → Edit Alt Text.');
-    const cc=(cmmXml.match(/<w:comment /g)||[]).length;
-    check(29,2,'Add comment on budget table',cc>=1,`✓ ${cc} comment(s).`,'✗ Fix: Select cell → Review → New Comment.');
-    check(30,2,'Reply to comment from sales manager',cc>=2,`✓ Reply found (${cc} total).`,`✗ Only ${cc}. Fix: Click comment → Reply.`);
-    check(31,3,'Add a comment confirming the budget item has been approved',(cmmXml.match(/<w:comment /g)||[]).length>=3,'✓ Confirmation comment found.','✗ Fix: Select the budget item → Review → New Comment → confirm it has been approved.');
+    // Starter ships with one comment by "Sales Manager". T29/T31 = the student's own comments (T31 must say approved); T30 = a threaded reply to the Sales Manager.
+    const v2Cmts=[...cmmXml.matchAll(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g)].map(m=>{const au=(m[1].match(/w:author="([^"]*)"/)||[])[1]||''; const pids=[...m[2].matchAll(/w14:paraId="([0-9A-Fa-f]+)"/g)].map(x=>x[1].toUpperCase()); const tx=[...m[2].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(x=>x[1]).join(' '); return {author:au,paraId:pids.length?pids[pids.length-1]:'',text:tx};});
+    const v2Parent={}; for(const m of cmxXml.matchAll(/<w15:commentEx\b([^>]*)\/?>/g)){const pid=(m[1].match(/w15:paraId="([0-9A-Fa-f]+)"/)||[])[1]; const par=(m[1].match(/w15:paraIdParent="([0-9A-Fa-f]+)"/)||[])[1]; if(pid&&par) v2Parent[pid.toUpperCase()]=par.toUpperCase();}
+    const v2Mgr=v2Cmts.find(c=>c.author==='Sales Manager');
+    const v2Own=v2Cmts.filter(c=>c.author!=='Sales Manager'&&!v2Parent[c.paraId]);
+    const v2Reply=!!v2Mgr&&v2Cmts.some(c=>c!==v2Mgr&&c.paraId&&v2Parent[c.paraId]===v2Mgr.paraId);
+    check(29,2,'Add comment on budget table',v2Own.length>=1,'✓ Your comment was found.','✗ No new comment of your own found (the Sales Manager comment and replies do not count). Fix: Click in the budget table → Review → New Comment.');
+    check(30,2,'Reply to the existing comment from the sales manager',v2Reply,'✓ Reply to the Sales Manager comment found.',v2Mgr?'✗ No reply to the Sales Manager comment found. Fix: In that comment, click Reply and type your response (a separate new comment does not count).':'✗ The Sales Manager comment is missing from your file. Fix: Download a fresh starter file and reply to that comment.');
+    check(31,3,'Add a comment confirming the budget item has been approved',v2Own.some(c=>/approv/i.test(c.text)),'✓ Approval comment found.','✗ No comment of yours says the item was approved. Fix: Select a budget line item → Review → New Comment → state that it has been approved.');
     check(32,4,'Enable Track Changes; revise contract terms',docXml.includes('<w:ins ')||docXml.includes('<w:del '),'✓ Tracked changes found.','✗ Fix: Review → Track Changes → revise contract section.');
     const pct=Math.round(earned/total*100);
     const output={score:earned,total,pct,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
