@@ -858,8 +858,8 @@ app.post('/api/grade/project5', requireStudent, upload.single('file'), async (re
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
 
-    check(1,5,'Apply a light blue page color to the cover page',
-      docXml.includes('w:background')||allXml.includes('w:fill'),
+    check(1,5,'Apply a light blue page color to the document',
+      /<w:background\b/.test(docXml),
       '✓ Page color found.','✗ No page color found. Fix: Design → Page Color → choose a light blue.');
 
     check(2,5,'Add a box border around the entire document',
@@ -897,7 +897,10 @@ app.post('/api/grade/project5', requireStudent, upload.single('file'), async (re
       ticketPriorityInTable,
       '✓ Ticket priority table found.','✗ Ticket priority list is not yet a table. Fix: Select the list → Insert → Table → Convert Text to Table.');
 
-    const softwareVersionStillTable = /Microsoft Office[\s\S]{0,4000}?<\/w:tbl>/.test(docXml);
+    // "Microsoft Office" is still inside a table only if the last <w:tbl> before it opened after the last </w:tbl> before it
+    // (the old 4,000-character window also caught the Equipment table that follows, so correct work could fail)
+    const p5MsIdx = docXml.indexOf('Microsoft Office');
+    const softwareVersionStillTable = p5MsIdx>=0 && docXml.lastIndexOf('<w:tbl>', p5MsIdx) > docXml.lastIndexOf('</w:tbl>', p5MsIdx);
     check(8,8,'Convert the outdated software version table back to plain text',
       docXml.includes('Microsoft Office') && !softwareVersionStillTable,
       '✓ Software version table converted to text.','✗ Software version table is still a table. Fix: Click in table → Layout → Convert to Text.');
@@ -957,14 +960,17 @@ app.post('/api/grade/project5', requireStudent, upload.single('file'), async (re
       softwareTables>=2,
       '✓ Software inventory table has been split.','✗ Software inventory table is still one table. Fix: Click in a middle row of the software inventory table → Layout → Split Table.');
 
-    const hasWingdingsFont = docXml.includes('Wingdings') || numXml.includes('Wingdings');
-    const hasPUAChar = /[\uF000-\uF0FF]/.test(docXml) || /[\uF000-\uF0FF]/.test(numXml);
+    // Word's ordinary bullet list already uses Wingdings (\uF0A7) for level 3, so look for an actual checkmark bullet:
+    // Wingdings \uF0FC / \uF0FE, Wingdings 2 \uF050 / \uF052, or the Unicode ✓ ✔ ☑
+    const p5BulletLvls=[...numXml.matchAll(/<w:lvl\b[\s\S]*?<\/w:lvl>/g)].map(m=>m[0]).filter(l=>/<w:numFmt w:val="bullet"/.test(l));
+    const p5Check=p5BulletLvls.some(l=>{const t=(l.match(/<w:lvlText w:val="([^"]*)"/)||[])[1]||''; return ['\uF0FC','\uF0FE','\u2713','\u2714','\u2611'].includes(t) || (/Wingdings 2/.test(l) && ['\uF050','\uF052'].includes(t));});
+    const hasWingdingsFont = p5Check, hasPUAChar = p5Check;
     check(13,8,'Apply a custom bullet character (checkmark) to the quick-fix list',
       hasWingdingsFont && hasPUAChar,
       '✓ Custom bullet character found.','✗ No custom bullet character found. Fix: Select quick-fix list → Home → Bullets → Define New Bullet → Symbol → choose a checkmark (Wingdings).');
 
     check(14,8,'Insert a rounded rectangle shape to highlight the emergency contact box',
-      docXml.includes('wps:')||docXml.includes('roundRect')||docXml.includes('mc:AlternateContent'),
+      /prst="roundRect"/.test(docXml)||/arcsize=/i.test(docXml),
       '✓ Shape found.','✗ No shape found. Fix: Insert → Shapes → Rounded Rectangle → draw around emergency contact text.');
 
     // NOTE: this save call was missing here (unlike every other project grader,
