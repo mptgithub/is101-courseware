@@ -1165,6 +1165,13 @@ app.post('/api/grade/excel-var1', requireStudent, upload.single('file'), async (
     const F = H.formulas(grades);
     const Fj = F.join(' ').toUpperCase();
     const fn = (...xs) => xs.some(x => Fj.includes(x.toUpperCase()));
+    // Style actually applied to given cells (score centering, Percent format)
+    const xv1Fmts={}; for(const m of H.styles.matchAll(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g)) xv1Fmts[m[1]]=m[2];
+    const xv1Xf=(ref)=>{const m=grades.match(new RegExp('<c r="'+ref+'"[^>]*?\\ss="(\\d+)"')); return m?(H.XFS[+m[1]]||''):'';};
+    const xv1Rows=[4,5,6,7,8,9,10,11];
+    const xv1Centered=['C','D','E','F','G'].every(c=>xv1Rows.filter(r=>/horizontal="center"/.test(xv1Xf(c+r))).length>=6);
+    const xv1Pct=xv1Rows.filter(r=>{const x=xv1Xf('J'+r); const id=(x.match(/numFmtId="(\d+)"/)||[])[1]||'0'; return id==='9'||id==='10'||/%/.test(xv1Fmts[id]||'');}).length>=6;
+    const xv1Cf=[...grades.matchAll(/<conditionalFormatting sqref="([^"]*)">([\s\S]*?)<\/conditionalFormatting>/g)].some(m=>/H4/.test(m[1])&&/operator="lessThan"/.test(m[2])&&/<formula>180<\/formula>/.test(m[2]));
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
 
@@ -1172,7 +1179,7 @@ app.post('/api/grade/excel-var1', requireStudent, upload.single('file'), async (
     check(1,3,'Freeze header row and name column',grades.includes('state="frozen"'),'Panes frozen.','Click cell B4, then View → Freeze Panes → Freeze Panes.');
     check(2,3,'Add comment on feedback column',H.hasComments,'Comment added.','Right-click any cell in the Feedback column (M) → Insert Comment.');
     check(3,3,'Bold and shade header row',H.anyXf(grades,x=>(/applyFill="(1|true)"/.test(x))&&((x.match(/fillId="(\d+)"/)||[])[1]!=='0')),'Header shaded.','Bold and shade the header row.');
-    check(4,8,'Center score columns',H.anyXf(grades,x=>x.includes('horizontal="center"')),'Scores centered.','Center the score columns (C through G).');
+    check(4,8,'Center score columns',xv1Centered,'Scores centered.','Center the score cells in columns C through G (rows 4–11): Home → Alignment → Center.');
     check(5,2,'Wrap text in feedback column',H.anyXf(grades,x=>x.includes('wrapText="1"')||x.includes('wrapText="true"')),'Wrap enabled.','Wrap text in the Feedback column (M).');
 
     // FORMULAS (T6-T16)
@@ -1201,16 +1208,16 @@ app.post('/api/grade/excel-var1', requireStudent, upload.single('file'), async (
     })(),'Nested IF assigns correct letter grades.','Use nested IF in column L checking Total (H) against 270=A, 240=B, 210=C, 180=D, below=F.');
     check(12,6,'VLOOKUP student grade',(H.cellStr(grades,'P10')||'')==='B','VLOOKUP returns correct grade for Cruz.','Type Cruz in cell P9. In P10, write a VLOOKUP that searches for the name in P9, looks through the student data (A4:L11), and returns the letter grade from column 12. Use FALSE for exact match.');
     check(13,5,'IFERROR wrapping VLOOKUP',F.some(f=>f.toUpperCase().indexOf('IFERROR(')>=0&&f.toUpperCase().indexOf('VLOOKUP(')>=0),'IFERROR wraps VLOOKUP correctly.','Wrap your VLOOKUP in P10 with IFERROR. If the name is not found, show Not Found instead of an error.');
-    check(14,3,'Reference GradeScale in a formula',/<definedName[^>]*\bname="GradeScale"/.test(H.wbxml)||Fj.includes('GRADESCALE'),'GradeScale named range exists.','This is satisfied when you create the GradeScale named range in Task 9.');
+    check(14,3,'Use the GradeScale name in a formula',Fj.includes('GRADESCALE'),'A formula uses the GradeScale name.','In P13, type =VLOOKUP(H4,GradeScale,2,TRUE) so the formula uses the GradeScale named range.');
     check(15,4,'COUNTIF for A grades',H.cellVal(grades,'P6')===0,'COUNTIF correctly counts A grades (should be 0).','Use COUNTIF near cell P6 to count cells in Letter column (L4:L11) containing A.');
     check(16,3,'TODAY report date',H.cellVal(grades,'R1')>40000||fn('TODAY(','NOW('),'TODAY produces a date.','Put =TODAY() in cell R1 next to the Report Generated label.');
 
     // FORMATTING (T17-T21)
-    check(17,2,'Percent format on percentage columns',/formatCode="[^"]*%[^"]*"/.test(H.styles)||H.XFS.some((x,i)=>H.usedStyles(grades).has(i)&&/numFmtId="(9|10)"/.test(x)),'Percent applied.','Format the Percent column (J) with Percent format.');
-    check(18,3,'Conditional formatting on failing totals',grades.includes('<conditionalFormatting'),'Conditional formatting found.','Highlight Total scores (column H) below 180 with a red fill.');
+    check(17,2,'Format the Percent column with the Percent number format',xv1Pct,'Percent applied to column J.','Apply Percent Style to the Percent cells (J4:J11): Home → Number → Percent Style.');
+    check(18,3,'Highlight failing totals with conditional formatting',xv1Cf,'Totals below 180 are highlighted.','Select H4:H11 → Conditional Formatting → Highlight Cell Rules → Less Than → 180 → red fill.');
     check(19,3,'Convert grade data to Table',H.tables.length>=1,'Table created.','Click in the grade data → Ctrl+T, Insert → Table, or Home → Format as Table.');
     check(20,3,'Sort by Total then Last Name',(grades.includes('<sortState')||H.tables.some(t=>t.includes('<sortState')))&&((grades.match(/<sortCondition/g)||[]).length>=2||H.tables.some(t=>(t.match(/<sortCondition/g)||[]).length>=2)),'Multi-sort applied.','Data → Sort → Sort by Total (Largest to Smallest) → Add Level → Then by Last Name (A to Z).');
-    check(21,3,'Filter to failing students',grades.includes('<filterColumn')||H.tables.some(t=>t.includes('<filterColumn')),'Filter applied.','Filter the Letter column (L) to show only F grades.');
+    check(21,3,'Filter to failing students',/<filterColumn[\s\S]*?val="F"/.test(grades+H.tables.join('')),'Filter shows F grades.','Filter the Letter column (L) to show only F grades.');
 
     // CHARTS (T22-T24)
     check(22,4,'Create Column chart',H.charts.length>=1,'Chart created.','Create a Column chart of class average by assignment.');
@@ -1218,7 +1225,7 @@ app.post('/api/grade/excel-var1', requireStudent, upload.single('file'), async (
     check(24,3,'Add chart alt text',/descr="[^"]{5,}"/.test(H.drawings),'Alt text added.','Add alt text to the chart (right-click → Edit Alt Text).');
 
     // FINISHING (T25-T26)
-    check(25,4,'Add header and footer',/<oddHeader>[\s\S]*\S[\s\S]*<\/oddHeader>/.test(grades)||(grades.includes('Grade Book')&&grades.includes('<oddHeader')),'Header/footer added.','Page Layout → Page Setup dialog → Header/Footer tab. Do NOT use Insert → Header & Footer.');
+    check(25,4,'Add a header with the course name and a footer with page number',/<oddHeader>[^<]*\S[^<]*<\/oddHeader>/.test(grades)&&/<oddFooter>[^<]*&amp;P[^<]*<\/oddFooter>/.test(grades),'Header and footer added.','Page Layout → Page Setup dialog → Header/Footer tab: header SOC 101 Grade Book, footer with the page number. Do NOT use Insert → Header & Footer.');
     check(26,3,'Set workbook properties',/<dc:title>\s*\S[\s\S]*?<\/dc:title>/.test(H.core)&&/<dc:creator>\s*\S[\s\S]*?<\/dc:creator>/.test(H.core),'Properties set.','File → Info → set Title and Author.');
 
     const pct=Math.round(earned/total*100);
