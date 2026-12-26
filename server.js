@@ -1106,35 +1106,43 @@ app.post('/api/grade/excel-core2', requireStudent, upload.single('file'), async 
     const H = xlHelpers(zip);
     try { fs.unlinkSync(req.file.path); } catch(e){}
     const roster = H.sheet(1);
+    // Roster table is found by its column headers (Ctrl+T names it Table1; the instructions never ask for a name)
+    const xc2Roster=H.tables.find(t=>/name="Department"/.test(t)&&/name="Staff Name"/.test(t));
+    // Number format actually applied to given roster cells
+    const xc2Fmts={}; for(const m of H.styles.matchAll(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g)) xc2Fmts[m[1]]=m[2].replace(/&quot;/g,'"');
+    const xc2CellFmt=(ref)=>{const m=roster.match(new RegExp('<c r="'+ref+'"[^>]*\\ss="(\\d+)"'))||roster.match(new RegExp('<c r="'+ref+'" s="(\\d+)"')); if(!m) return ''; const x=H.XFS[+m[1]]||''; const id=(x.match(/numFmtId="(\d+)"/)||[])[1]||'0'; return xc2Fmts[id]!==undefined?xc2Fmts[id]:('builtin:'+id);};
+    const xc2Rows=[4,5,6,7,8,9,10,11];
+    const xc2Cur=xc2Rows.filter(r=>{const f=xc2CellFmt('D'+r); return /\$/.test(f)||/^builtin:(5|6|7|8|44)$/.test(f);}).length>=6;
+    const xc2Pct=xc2Rows.filter(r=>{const f=xc2CellFmt('F'+r); return /%/.test(f)||/^builtin:(9|10)$/.test(f);}).length>=6;
     const results=[]; let earned=0, total=0;
     const check=(task,pts,desc,passed,fp,ff)=>{total+=pts;if(passed)earned+=pts;results.push({task,pts_possible:pts,pts_earned:passed?pts:0,description:desc,passed,feedback:passed?fp:ff});};
 
-    check(1,4,'Set column width and row height',(roster.includes('customWidth="1"')||roster.includes('customWidth="true"'))&&(roster.includes('customHeight="1"')||roster.includes('customHeight="true"')),'Sizes set.','Set Department column width to 28 and header row height to 30.');
-    check(2,5,'Add header and footer',/<oddHeader>[\s\S]*\S[\s\S]*<\/oddHeader>/.test(roster)||(roster.includes('Staffing')&&roster.includes('<oddHeader')),'Header/footer added.','Add a header and a footer with the sheet name.');
+    check(1,4,'Adjust column widths and row heights for readability',(roster.includes('customWidth="1"')||roster.includes('customWidth="true"'))&&(roster.includes('customHeight="1"')||roster.includes('customHeight="true"')),'Column widths and row heights set.','Set at least one column width and one row height (double-click or drag a column border; right-click a row → Row Height).');
+    check(2,5,'Add a header with the department name and a footer with page numbers',/<oddHeader>[^<]*\S[^<]*<\/oddHeader>/.test(roster)&&/<oddFooter>[^<]*&amp;P[^<]*<\/oddFooter>/.test(roster),'Header and footer added.','Add a header (Nevada Valley Healthcare — Staffing) and a footer with the page number (Page Layout → Page Setup → Header/Footer).');
     check(3,4,'Switch to Page Layout view',H.names.some(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)&&H.P[n].includes('view="pageLayout"')),'Page Layout view set.','Switch the Certifications sheet to Page Layout view (View tab). Leave Roster in Normal view: Freeze Panes (Task 18) is not available in Page Layout view.');
     check(4,3,'Set print area',H.wbxml.includes('Print_Area'),'Print area set.','Set the print area to the roster range.');
     check(5,3,'Configure print to fit one page wide',roster.includes('fitToPage="1"')||roster.includes('fitToPage="true"'),'Fit-to-page set.','Configure print settings to fit all columns on one page wide.');
-    check(6,5,'Add comment on PTO column',H.hasComments,'Comment added.','Add a comment on the PTO column (Review > New Comment).');
+    check(6,5,'Insert a cell comment on any roster cell',H.hasComments,'Comment added.','Add a comment or note to any roster cell (right-click → New Comment / New Note).');
     check(7,5,'AutoFill shift weeks',(roster+H.shared).includes('Week 12'),'Series filled.','AutoFill the shift-week series through Week 12.');
     check(8,3,'Apply a named cell style to title',H.XFS.some((x,i)=>H.usedStyles(roster).has(i)&&/xfId="[1-9]/.test(x)),'Cell style applied.','Apply a named cell style (e.g. Title/Heading) to the workbook title.');
     check(9,4,'Apply borders to roster grid',H.anyXf(roster,x=>(/applyBorder="(1|true)"/.test(x))&&((x.match(/borderId="(\d+)"/)||[])[1]!=='0')),'Borders applied.','Apply borders to the roster grid (Format Cells > Border).');
-    check(10,3,'Format Hourly Rate as Currency',(()=>{for(const i of H.usedStyles(roster)){if(i<H.XFS.length){const m=H.XFS[i].match(/numFmtId="(\d+)"/);if(m&&m[1]!=='0'&&m[1]!=='164')return true;}}return /formatCode="[^"]*\$[^"]*"/.test(H.styles);})(),'Currency applied.','Format the Hourly Rate column as Currency.');
+    check(10,3,'Format Hourly Rate as Currency',xc2Cur,'Currency applied to Hourly Rate.','Apply Currency format to the Hourly Rate cells (D4:D11): Home → Number → Currency.');
     check(11,5,'Add column sparklines',roster.toLowerCase().includes('sparkline'),'Sparklines added.','Add column sparklines for weekly shift counts.');
     check(12,3,'Merge & center banner',roster.includes('<mergeCell ref="A1:'),'Banner merged.','Merge and center the title banner starting at A1 across the data columns.');
-    check(13,5,'Convert roster to Table',H.tables.some(t=>t.includes('RosterTable')),'Roster table created.','Convert the staffing roster to an Excel Table (Ctrl+T) and name it RosterTable.');
-    check(14,4,'Enable Banded Rows + Header Row options',H.tables.some(t=>t.includes('RosterTable')&&t.includes('showRowStripes="1"')),'Style options enabled.','Enable Banded Rows and Header Row on the roster table specifically (Table Design > Style Options).');
+    check(13,5,'Convert roster to Table',!!xc2Roster,'Roster table created.','Convert the staffing roster (from the Department header through the last staff row) to an Excel Table (Ctrl+T).');
+    check(14,4,'Enable Banded Rows + Header Row options',!!xc2Roster&&xc2Roster.includes('showRowStripes="1"')&&!/headerRowCount="0"/.test(xc2Roster),'Style options enabled.','Enable Banded Rows and Header Row on the roster table (Table Design → Table Style Options).');
     check(15,5,'Convert certifications table to range',!H.tables.some(t=>t.includes('CertTable')),'Certifications converted to range.','Convert the old certifications table back to a range (Table Design > Convert to Range).');
-    check(16,4,'Apply a table style',H.tables.some(t=>t.includes('RosterTable')&&/tableStyleInfo name="TableStyle\w+"/.test(t)),'Table style applied.','Apply a table style to the roster table specifically (Table Design > Table Styles).');
-    check(17,3,'Filter to Emergency department',roster.includes('<filterColumn')||H.tables.some(t=>t.includes('<filterColumn')),'Filter applied.','Filter the roster to the Emergency department: click the Department dropdown → select Emergency.');
+    check(16,4,'Apply a table style',!!xc2Roster&&/tableStyleInfo name="TableStyle\w+"/.test(xc2Roster),'Table style applied.','Apply a table style to the roster table (Table Design → Table Styles).');
+    check(17,3,'Filter to Emergency department',/<filterColumn[\s\S]*?val="Emergency"/.test(roster+H.tables.join('')),'Filter applied.','Filter the roster to the Emergency department: click the Department dropdown → select only Emergency.');
     check(18,3,'Freeze first column',roster.includes('state="frozen"'),'Column frozen.','Freeze the first column (View > Freeze Panes > Freeze First Column).');
     check(19,3,'Vertically center cells',H.anyXf(roster,x=>x.includes('vertical="center"')),'Cells centered.','Vertically center all cells in the roster.');
     check(20,2,'Wrap text in Responsibilities',H.anyXf(roster,x=>x.includes('wrapText="1"')||x.includes('wrapText="true"')),'Wrap enabled.','Wrap text in the Responsibilities column.');
-    check(21,4,'Apply color scale',roster.includes('<conditionalFormatting')&&(roster.includes('colorScale')||roster.includes('cfvo')),'Color scale applied.','Apply a color scale to the weekly hours columns.');
-    check(22,5,'Create Bar chart',H.charts.length>=1,'Chart created.','Create a Bar chart of headcount by department.');
+    check(21,4,'Apply a Color Scale conditional format to a numeric column',roster.includes('<conditionalFormatting')&&roster.includes('colorScale'),'Color scale applied.','Apply a Color Scale to a numeric column such as Coverage % or PTO Days (Home → Conditional Formatting → Color Scales).');
+    check(22,5,'Create a bar chart of staffing data',H.charts.length>=1,'Chart created.','Create a bar chart of staffing data (Insert → Charts → Bar).');
     check(23,5,'Move chart to its own sheet',H.chartsheets.length>=1,'Chart sheet created.','Move the chart to its own chart sheet (Chart Design > Move Chart > New sheet).');
-    check(24,4,'Apply a chart style',H.chartXml.includes('<c:style ')||(H.chartXml.includes('<mc:Choice')&&H.chartXml.toLowerCase().includes('style')),'Chart style applied.','Apply a chart style to the headcount chart.');
-    check(25,3,'Set workbook properties',/<dc:title>\s*\S[\s\S]*?<\/dc:title>/.test(H.core)&&/<dc:creator>\s*\S[\s\S]*?<\/dc:creator>/.test(H.core),'Properties set.','Set Title, Author, and Subject workbook properties.');
-    check(26,3,'Apply Percentage format to Coverage %',/formatCode="[^"]*%[^"]*"/.test(H.styles)||H.XFS.some((x,i)=>H.usedStyles(roster).has(i)&&/numFmtId="(9|10)"/.test(x)),'Percentage applied.','Apply Percentage format to the Coverage % column.');
+    check(24,4,'Apply a chart style',H.chartXml.includes('<c:style ')||(H.chartXml.includes('<mc:Choice')&&H.chartXml.toLowerCase().includes('style')),'Chart style applied.','Apply a chart style (Chart Design → Chart Styles).');
+    check(25,3,'Set workbook properties: Title and Author',/<dc:title>\s*\S[\s\S]*?<\/dc:title>/.test(H.core)&&/<dc:creator>\s*\S[\s\S]*?<\/dc:creator>/.test(H.core),'Properties set.','Set the Title and Author properties (File → Info → Properties).');
+    check(26,3,'Apply Percentage format to Coverage %',xc2Pct,'Percentage applied to Coverage %.','Apply Percent Style to the Coverage % cells (F4:F11): Home → Number → Percent Style.');
 
     const pct=Math.round(earned/total*100);
     stmts.savePracticeGrade.run(req.nsheId,'ExcelCore2',null,earned,total,JSON.stringify(results));
