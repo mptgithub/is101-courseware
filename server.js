@@ -69,8 +69,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 // Serve the Start Here page at the site root ("/") so the address bar shows just the domain (Dec 2026).
 // The long file name keeps working for old links and bookmarks.
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'IS101_START_HERE_06132026_0957.html'))); // START_HERE at the site root
-app.use(express.static(path.join(__dirname, 'public')));
+// Pages, scripts and styles: browsers must check for a newer copy every time (no-cache), so a refresh always shows the latest version.
+// Downloads (docx, xlsx, pdf, images) keep the default.
+const NO_CACHE_RE = /\.(html?|js|css)$/i;
+app.get('/', (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(__dirname, 'public', 'IS101_START_HERE_06132026_0957.html')); }); // START_HERE at the site root
+app.use(express.static(path.join(__dirname, 'public'), { setHeaders: (res, filePath) => { if (NO_CACHE_RE.test(filePath)) res.setHeader('Cache-Control', 'no-cache'); } }));
 
 // ── AUTH HELPERS ──────────────────────────────────────────────────────────────
 function requireStudent(req, res, next) {
