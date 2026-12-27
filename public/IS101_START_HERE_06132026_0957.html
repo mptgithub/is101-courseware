@@ -1469,6 +1469,7 @@
 @media (min-width: 901px) {
   .unit-sidebar { top: 64px; min-height: calc(100vh - 64px); max-height: calc(100vh - 64px); overflow-y: auto; }
 }
+#viewUnit nav .self-check-note { margin: 0 0 12px; padding: 10px 12px; }
 .self-check-note .scn-title { font-weight: 700; font-size: 13.5px; color: var(--white); margin-bottom: 4px; }
 .self-check-note p { font-size: 12.5px; line-height: 1.5; margin: 0; }
 .mid-jump-btn.locked .jp-sub { color: #bff0d2; }
@@ -1887,6 +1888,10 @@ footer p, .site-footer p { color: #3E4E62 !important; }
       <h2 class="nav-title" id="navTitle">Navigation</h2>
       <p class="nav-intro" id="navIntro">Practice first, then do the projects.</p>
       <div class="nav-step" id="navStepPractice"><span class="nav-num" aria-hidden="true">1</span><span class="nav-step-t"><span class="sr-only">Step 1: </span><span id="sidebarNavLabel">Skill Groups</span><span class="nav-step-sub">Practice the skills</span></span></div>
+<div class="self-check-note" id="selfCheckNote" style="display:none">
+<div class="scn-title"><span aria-hidden="true">✅</span> Self-check</div>
+<p>Already know a skill? Just mark it complete by clicking its circle. Low effort, but worth double-checking.</p>
+</div>
       <div id="sidebarGroupNav"><!-- filled dynamically --></div>
       <div class="nav-step" id="navStepMid" style="display:none"><span class="nav-num" aria-hidden="true">2</span><span class="nav-step-t"><span class="sr-only">Step 2: </span>Fun with Functions<span class="nav-step-sub">Put functions to work</span></span></div>
       <button class="jump-projects-btn mid-jump-btn locked" id="midJumpBtn" onclick="jumpToMid()" style="display:none">
@@ -1897,10 +1902,6 @@ footer p, .site-footer p { color: #3E4E62 !important; }
         <span class="jp-txt">Jump to Projects</span>
       </button>
       </nav>
-<div class="self-check-note" id="selfCheckNote" style="display:none">
-<div class="scn-title"><span aria-hidden="true">✅</span> Self-check</div>
-<p>Already know a skill? Just mark it complete by clicking its circle. Low effort, but worth double-checking.</p>
-</div>
     </aside>
 
     <div class="unit-content">
