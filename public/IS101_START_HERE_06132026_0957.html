@@ -1454,6 +1454,17 @@
     padding: 12px 14px;
     color: rgba(255,255,255,0.92);
   }
+/* NAVIGATION stack in the unit sidebar: 1 practice → 2 Fun with Functions → 3 projects */
+.nav-title { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-bright); margin: 0 0 4px; padding-bottom: 8px; border-bottom: 2px solid rgba(255,255,255,0.18); }
+.nav-intro { font-size: 12.5px; color: rgba(255,255,255,0.85); margin: 8px 0 16px; line-height: 1.45; }
+.nav-step { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; }
+#navStepPractice { margin-top: 4px; }
+.nav-num { width: 28px; height: 28px; border-radius: 50%; background: var(--gold-bright); color: var(--navy); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.nav-step.no-num .nav-num { display: none; }
+.nav-step-t { display: flex; flex-direction: column; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fff; }
+.nav-step-sub { font-size: 11.5px; font-weight: 500; text-transform: none; letter-spacing: 0; color: rgba(255,255,255,0.75); margin-top: 1px; }
+.nav-step.no-num .nav-step-sub { display: none; }
+#viewUnit nav .jump-projects-btn { margin-bottom: 6px; }
 /* Sidebar stays below the sticky header and scrolls on short screens, so everything in it is reachable */
 @media (min-width: 901px) {
   .unit-sidebar { top: 64px; min-height: calc(100vh - 64px); max-height: calc(100vh - 64px); overflow-y: auto; }
@@ -1872,14 +1883,20 @@ footer p, .site-footer p { color: #3E4E62 !important; }
 
     <!-- Sidebar: Jump to Projects + group/topic navigation -->
     <aside class="unit-sidebar">
+      <nav aria-labelledby="navTitle">
+      <h2 class="nav-title" id="navTitle">Navigation</h2>
+      <p class="nav-intro" id="navIntro">Practice first, then do the projects.</p>
+      <div class="nav-step" id="navStepPractice"><span class="nav-num" aria-hidden="true">1</span><span class="nav-step-t"><span class="sr-only">Step 1: </span><span id="sidebarNavLabel">Skill Groups</span><span class="nav-step-sub">Practice the skills</span></span></div>
+      <div id="sidebarGroupNav"><!-- filled dynamically --></div>
+      <div class="nav-step" id="navStepMid" style="display:none"><span class="nav-num" aria-hidden="true">2</span><span class="nav-step-t"><span class="sr-only">Step 2: </span>Fun with Functions<span class="nav-step-sub">Put functions to work</span></span></div>
       <button class="jump-projects-btn mid-jump-btn locked" id="midJumpBtn" onclick="jumpToMid()" style="display:none">
 <span class="jp-txt">Fun with Functions</span>
 </button>
+      <div class="nav-step" id="navStepProjects" style="display:none"><span class="nav-num" aria-hidden="true" id="navNumProjects">3</span><span class="nav-step-t"><span class="sr-only" id="navSrProjects">Step 3: </span>Projects<span class="nav-step-sub">Show what you learned</span></span></div>
 <button class="jump-projects-btn" id="jumpProjectsBtn" onclick="jumpToProjects()">
         <span class="jp-txt">Jump to Projects</span>
       </button>
-      <div class="sidebar-nav-label" id="sidebarNavLabel">Skill Groups</div>
-      <div id="sidebarGroupNav"><!-- filled dynamically --></div>
+      </nav>
 <div class="self-check-note" id="selfCheckNote" style="display:none">
 <div class="scn-title"><span aria-hidden="true">✅</span> Self-check</div>
 <p>Already know a skill? Just mark it complete by clicking its circle. Low effort, but worth double-checking.</p>
@@ -2797,6 +2814,15 @@ const midJumpBtn = document.getElementById('midJumpBtn');
 if (midJumpBtn) midJumpBtn.style.display = unit.midJump ? 'block' : 'none';
 const selfCheckNote = document.getElementById('selfCheckNote');
 if (selfCheckNote) selfCheckNote.style.display = unit.type === 'topics' ? 'none' : 'block';
+  // NAVIGATION: numbered path (1 practice, 2 Fun with Functions if the unit has it, then projects)
+  const navSteps = !!unit.jumpTarget;
+  document.getElementById('navIntro').style.display = navSteps ? 'block' : 'none';
+  document.getElementById('navStepPractice').classList.toggle('no-num', !navSteps);
+  document.getElementById('navStepMid').style.display = unit.midJump ? 'flex' : 'none';
+  document.getElementById('navStepProjects').style.display = navSteps ? 'flex' : 'none';
+  const projNum = unit.midJump ? 3 : 2;
+  document.getElementById('navNumProjects').textContent = projNum;
+  document.getElementById('navSrProjects').textContent = 'Step ' + projNum + ': ';
 
   // Collapse/expand-all toolbar only makes sense for skill-group units (2 & 3)
   document.getElementById('contentToolbar').style.display = unit.type === 'topics' ? 'none' : 'flex';
