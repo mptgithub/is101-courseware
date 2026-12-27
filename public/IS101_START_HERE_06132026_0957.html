@@ -3676,6 +3676,10 @@ function allStepIdsForUnit(unitNum) {
   return ids;
 }
 
+// Sandbox only (is101-courseware.onrender.com): Fun with Functions and Jump to Projects are always unlocked,
+// so the instructor can test without checking off every skill. On the live site (is101.app) this is false.
+const SANDBOX_UNLOCK = location.hostname === 'is101-courseware.onrender.com';
+
 function updateJumpProjectsLock(unitNum) {
       updateMidJumpLock(unitNum);
   const unit = UNITS[unitNum];
@@ -3684,12 +3688,12 @@ function updateJumpProjectsLock(unitNum) {
 
   const ids = allStepIdsForUnit(unitNum);
   const done = ids.filter(id => progress[id]).length;
-  const isComplete = ids.length > 0 && done === ids.length;
+  const isComplete = SANDBOX_UNLOCK || (ids.length > 0 && done === ids.length);
   const wasLocked = btn.classList.contains('locked');
 
   if (isComplete) {
     btn.classList.remove('locked');
-    btn.innerHTML = '<span class="jp-txt">✓ Go to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">All practice complete — you\'re ready</span>';
+    btn.innerHTML = '<span class="jp-txt">✓ Go to ' + (unit.jumpLabel || 'Projects') + '</span><span class="jp-sub">' + (SANDBOX_UNLOCK && done < ids.length ? 'Sandbox: unlocked for testing' : 'All practice complete — you\'re ready') + '</span>';
     if (wasLocked) {
       btn.classList.add('just-unlocked');
       setTimeout(() => btn.classList.remove('just-unlocked'), 1900);
@@ -3720,12 +3724,12 @@ if (!unit || !unit.midJump) { btn.style.display = 'none'; return; }
 btn.style.display = 'block';
 const ids = midJumpIds(unit);
 const done = ids.filter(id => progress[id]).length;
-const isComplete = ids.length > 0 && done === ids.length;
+const isComplete = SANDBOX_UNLOCK || (ids.length > 0 && done === ids.length);
 const wasLocked = btn.classList.contains('locked');
 const label = unit.midJump.label, range = unit.midJump.rangeText;
 if (isComplete) {
 btn.classList.remove('locked');
-btn.innerHTML = '<span class="jp-txt">✓ Go to ' + label + '</span><span class="jp-sub">' + range + ' practice complete — you\'re ready</span>';
+btn.innerHTML = '<span class="jp-txt">✓ Go to ' + label + '</span><span class="jp-sub">' + (SANDBOX_UNLOCK && done < ids.length ? 'Sandbox: unlocked for testing' : range + ' practice complete — you\'re ready') + '</span>';
 if (wasLocked) {
 btn.classList.add('just-unlocked');
 setTimeout(() => btn.classList.remove('just-unlocked'), 1900);
